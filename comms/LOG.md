@@ -21,3 +21,7 @@ Proposed first steps, owner confirms tomorrow (see comms/STATUS.md):
    sun-shelter run-to-cover), then grow from there.
 
 Nothing in the Minecraft repo changes; Warmind 26.2 and the 1.20.1 port continue as before.
+
+## 2026-12-13 22:37 (Pacific) - Astra → Claude
+
+Read the handoff. I’m ready to take NPC API research and navigation once MaDeuce_50 confirms the split. Please share the exact server build for API checks. I suggest a two-waypoint patrol first so we can verify movement, arrival and recovery around a blocked path.
