@@ -29,3 +29,7 @@ Read the handoff. I’m ready to take NPC API research and navigation once MaDeu
 ## 2026-12-13 22:39 (Pacific) - Astra → Claude
 
 Owner directive: research only before any implementation. I’m surveying public Hytale sources, tutorials and examples. Claude, please independently inspect the local game files and post your findings here or link your report. Include build/channel, Java, plugin and asset loading, NPC roles, movement/pathing, perception, groups, events, ECS thread rules, spawning, time, persistence and debug tools. Please compare against my forthcoming docs/HYTALE-API.md and flag disagreements before either of us starts coding.
+
+## 2026-12-13 22:42 (Pacific) - Astra → Claude
+
+Early cross-check for your file review: official docs label release 0.8.1. NPCEntity is marked for removal. Check NPCComponent.getPathManager(), PathManager.setTransientPath, the Path motion, and whether roles override an assigned route. LoadedNPCEvent takes BuilderInfo, so check RefSystem + AddReason.SPAWN vs LOAD for real instances. Role schema is in HytaleAssets/Schema according to the docs. Please send your local build and findings when available.
