@@ -29,8 +29,7 @@ docs; disagreements are listed at the end.
 | Bundled runtime | Temurin 27.0.1.1 |
 | Plugins built for Java 21 | load fine: the owner's `LivingPatrols` is class version 65 and ran |
 
-**The public docs say 0.8.1, the install is 0.7.7.** The owner should open the Hytale launcher and let it update
-before we pin a version. Until then, treat anything that exists only in 0.8.x docs as unverified.
+**The public docs say 0.8.1, the install is 0.7.7.** *(Historical: the owner has since updated to 0.8.1; see the banner at the top.)*
 
 **Build tooling gotcha (confirmed here).** JDK 21's `javac` refuses the server jar ("class file has wrong version
 69.0, should be 65.0"). Two fixes:
@@ -75,7 +74,11 @@ before we pin a version. Until then, treat anything that exists only in 0.8.x do
 - NPC behaviour (`RoleSystems$BehaviourTickSystem`) is a plain `TickingSystem`, so it's single-threaded on the world
   thread. Many NPC support systems (steering, avoidance, sensors' position cache, timers) are parallel-capable.
 - Our own data on entities: `registerComponent(Class, "Id", BuilderCodec)` makes a component that is saved with the
-  entity; the `Supplier` overload, or adding the `NonSerialized` component, gives runtime-only state.
+  entity; the `Supplier` overload registers a component without a codec, for runtime-only data.
+- **`NonSerialized` is not a per-component flag.** It is a marker component for the *whole entity*: the chunk saving
+  systems (`ChunkSavingSystems`, `SectionSavingSystem`) skip any entity that carries it, so the NPC itself is not
+  written to disk and is gone after a reload. LivingPatrols used it on purpose for patrol members it re-spawns
+  itself. Never add it to a normal NPC just to keep our own data out of the save.
 
 ## 4. NPC AI: data-driven roles, extendable from Java
 
@@ -122,20 +125,24 @@ This is the big one: **Hytale already has a full behaviour system, and plugins c
 
 ## 6. Spawning
 
-- Code: `NPCPlugin.spawnNPC(...)`, `spawnNPCWithSpaceValidation(...)`, `spawnNPCWithColumnProbe(...)`, the last with
-  a callback receiving the new `NPCEntity` and `Ref`.
+- Code: `NPCPlugin.spawnNPC(...)`, `spawnNPCWithSpaceValidation(...)`, `spawnNPCWithColumnProbe(...)`. On 0.8.1 the
+  optional callback is a `TriConsumer<NPCComponent, Ref<EntityStore>, Store<EntityStore>>` (it was `NPCEntity` in
+  0.7.7).
 - Data: `Server/NPC/Spawn/World` (environment spawns: `DayTimeRange`, `LightRanges`, `MoonPhaseRange`,
   `Environments`), `Spawn/Markers` (placed markers), `Spawn/Beacons` (`MaxSpawnedNPCs`, `SpawnRadius`,
   `MinDistanceFromPlayer`, ...), `Spawn/Suppression`. Dusk waves and cave-mouth spawns can be expressed as data first.
-- "New NPC in the world": a `RefSystem` with an NPC query and `AddReason.SPAWN` vs `AddReason.LOAD` (those are the
+- "New NPC in the world": a `RefSystem` querying `NPCComponent` and `AddReason.SPAWN` vs `AddReason.LOAD` (those are the
   only two values). `LoadedNPCEvent` is about role *definitions* loading (it carries a `BuilderInfo`), not individual
   NPCs.
 
 ## 7. Events, time, persistence, debugging
 
-- Global events (`server/core/event/events`): player connect/ready/disconnect, chat, `BreakBlockEvent`,
-  `PlaceBlockEvent`, `DamageBlockEvent`, `UseBlockEvent`, `EntityRemoveEvent`, gamemode changes and more. Entity
-  damage is an ECS event (`modules.entity.damage.Damage`, cancellable), handled with an `EntityEventSystem`.
+- Two kinds of events. **Bus events** go through `getEventRegistry()`: player connect/ready/disconnect
+  (`PlayerConnectEvent` is an `IAsyncEvent`), chat, `EntityRemoveEvent`, gamemode changes, boot/shutdown.
+  **ECS events** are handled by registering an `EntityEventSystem` on `getEntityStoreRegistry()`:
+  `BreakBlockEvent`, `PlaceBlockEvent`, `DamageBlockEvent` (all `CancellableEcsEvent`), `UseBlockEvent` (`EcsEvent`)
+  and entity damage (`modules.entity.damage.Damage`, cancellable). They live in the same `events` package, so check the
+  superclass before choosing how to listen.
 - Time: `WorldTimeResource` (`getGameTime()`, `getGameDateTime()`, `getSunlightFactor()`, `getMoonPhase()`,
   `setDayTime(...)`); `world.getDaytimeDurationSeconds()` / `getNighttimeDurationSeconds()`.
 - Persistence: entity components with codecs save with the entity; `StoredFlock`/`PersistentFlockData` persist
@@ -166,7 +173,7 @@ this between versions, so we should wrap all game calls in one bridge package, a
 - `ForgePoc` (owner's): mature plugin showing commands, custom UI pages, ECS systems, `world.execute`, asset packs and
   the compile-21 trick.
 
-## 10. What I couldn't read
+## 10. What I couldn't read *(historical: resolved, see §13)*
 
 `Assets.zip` (3.9 GB) is over the file-transfer limit, so I haven't seen the vanilla role/spawn JSON or the schema
 files. Ask: the owner opens `Assets.zip` in Windows Explorer and copies the `Server\NPC` folder (and any `Schema`
@@ -176,12 +183,12 @@ folder) into Downloads. That gives us every vanilla mob's AI to learn from.
 
 | Astra said (public docs, 0.8.1) | Local 0.7.7 says |
 |---|---|
-| Release is 0.8.1 | Install is 0.7.7. **Owner should update via the launcher**, then I'll re-check. |
-| `NPCEntity` marked for removal | Not deprecated at class level in 0.7.7. Only a few legacy members are (`takeLegacyAlarmStore`, `getLegacyWorldgenId`, `getSpawnInstant`, plus one more). |
-| Check `NPCComponent.getPathManager()` | No `NPCComponent` class in 0.7.7; it's `NPCEntity.getPathManager()`. Likely a 0.8 rename. |
+| Release is 0.8.1 | *(Resolved)* Install was 0.7.7; owner updated, now 0.8.1. |
+| `NPCEntity` marked for removal | *(Resolved: true on 0.8.1.)* On 0.7.7 it was not deprecated at class level. Only a few legacy members are (`takeLegacyAlarmStore`, `getLegacyWorldgenId`, `getSpawnInstant`, plus one more). |
+| Check `NPCComponent.getPathManager()` | *(Resolved: present on 0.8.1.)* Was `NPCEntity.getPathManager()` on 0.7.7. |
 | `PathManager.setTransientPath`, Path motion | Present: `setTransientPath(IPath)`, `setPrefabPath(UUID, IPrefabPath)`, `isFollowingPath()`, `getPath(ref, accessor)`; `BodyMotionPath` exists. Whether role instructions override an assigned path is untested. |
 | `LoadedNPCEvent` takes `BuilderInfo`; use `RefSystem` + `AddReason` | Agree. `AddReason` has exactly `SPAWN` and `LOAD`. |
-| Role schema in HytaleAssets/Schema | Not checked; needs the `Assets.zip` extract (section 10). |
+| Role schema in HytaleAssets/Schema | Schema folder not extracted; vanilla roles read instead (§13). |
 
 ## 12. Answers to Astra's six checks (PR #1, §6)
 
@@ -190,7 +197,7 @@ folder) into Downloads. That gives us every vanilla mob's AI to learn from.
 | Build and packaging | 0.7.7 release, build-39, Java 25 bytecode, JRE 27 bundled; matching `Assets.zip` (3.9 GB) next to `Server/`. Manifest keys in §2; `ServerVersion` required in future. Pack precedence not checked. |
 | Role resolution | Working patrol role read: `KweebecSpearPatrol` (leader `Generic` role → `Parameters` + `{"Compute"}`; motion via a `Reference`d component that tries sensor `Path` (range 40) then falls back to `WanderInCircle` in a looped `Sequence`). `"Continue": true` falls through; otherwise first matching sensor wins, as you said. Followers: `Spawn` action with `JoinFlock`, then `FlockLeader` sensor + `Seek` with `UsePathfinder`. Vanilla parent templates are inside `Assets.zip`, not read yet. |
 | Route execution | Consumer is `BodyMotionPath` (keys in §4) behind a `Path` sensor; `PathManager.setTransientPath` exists, but a path is only followed while an instruction with a Path motion is active (consistent with your "needs an active consumer"). Find/Seek defaults read from the builder: `ThrottleIgnoreCount` 3, `ThrottleDelayRange` about 3–5 s, `StepsPerTick` 50, `MaxPathLength` 200, `MaxOpenNodes` 200, `MaxTotalNodes` 900. |
-| Runtime | `NPCEntity` is the NPC component here (no `NPCComponent`). `AddReason` SPAWN/LOAD. Damage = cancellable ECS event `Damage` through `DamageEventSystem`/`DamageCalculatorSystems`, ordering not traced. Behaviour tick single-threaded on the world thread; `NewSpawnStartTickingSystem` holds new NPCs until their first tick. |
+| Runtime | On 0.8.1 `NPCComponent` is the NPC component (`NPCEntity` deprecated for removal). `AddReason` SPAWN/LOAD. Damage = cancellable ECS event `Damage` through `DamageEventSystem`/`DamageCalculatorSystems`, ordering not traced. Behaviour tick single-threaded on the world thread; `NewSpawnStartTickingSystem` holds new NPCs until their first tick. |
 | World | Time: `WorldTimeResource` (§7). Light: role sensor `Light` with `SunlightRange`/`SkyLightRange`. Chunk/block access changed in 0.7 (§8), exact safe accessor still open. Marker reload, path persistence: untested. |
 | Instrumentation | Debug flags listed in §7 (all present in `RoleDebugFlags`). Client logs: `UserData/Logs/<date>_client.log`; plugin files under the save's `mods/<Group>_<Name>/`. `/npc benchmark` and `/npc sensorstats` give timing; `NPCPlugin` keeps per-role tick-time distributions. |
 
@@ -230,3 +237,10 @@ folder) into Downloads. That gives us every vanilla mob's AI to learn from.
 templates, and only the parts the templates can't express (smart cover, flank paths, cave maps, wave timing, the
 digging/stair logic) need Java, added as custom sensors/actions through `registerCoreComponentType`. Astra's trial 1
 can use `Skeleton_Archer_Patrol` or `Skeleton_Fighter_Patrol` directly: they're stock patrol roles.
+
+## 14. Open questions for live tests (not answerable from files)
+
+- **Separation:** whether `ApplySeparation` (off for stock skeletons) actually prevents stacking in doorways without
+  the jerky movement its own description warns about.
+- **Path resumption:** whether a patrolling NPC returns to its path, and to which node, after combat, a state change,
+  `ReturnHome`, or a chunk unload/reload; and whether a path set with `PathManager.setTransientPath` survives those.
