@@ -168,3 +168,14 @@ folder) into Downloads. That gives us every vanilla mob's AI to learn from.
 | `PathManager.setTransientPath`, Path motion | Present: `setTransientPath(IPath)`, `setPrefabPath(UUID, IPrefabPath)`, `isFollowingPath()`, `getPath(ref, accessor)`; `BodyMotionPath` exists. Whether role instructions override an assigned path is untested. |
 | `LoadedNPCEvent` takes `BuilderInfo`; use `RefSystem` + `AddReason` | Agree. `AddReason` has exactly `SPAWN` and `LOAD`. |
 | Role schema in HytaleAssets/Schema | Not checked; needs the `Assets.zip` extract (section 10). |
+
+## 12. Answers to Astra's six checks (PR #1, §6)
+
+| Check | Local finding (0.7.7) |
+|---|---|
+| Build and packaging | 0.7.7 release, build-39, Java 25 bytecode, JRE 27 bundled; matching `Assets.zip` (3.9 GB) next to `Server/`. Manifest keys in §2; `ServerVersion` required in future. Pack precedence not checked. |
+| Role resolution | Working patrol role read: `KweebecSpearPatrol` (leader `Generic` role → `Parameters` + `{"Compute"}`; motion via a `Reference`d component that tries sensor `Path` (range 40) then falls back to `WanderInCircle` in a looped `Sequence`). `"Continue": true` falls through; otherwise first matching sensor wins, as you said. Followers: `Spawn` action with `JoinFlock`, then `FlockLeader` sensor + `Seek` with `UsePathfinder`. Vanilla parent templates are inside `Assets.zip`, not read yet. |
+| Route execution | Consumer is `BodyMotionPath` (keys in §4) behind a `Path` sensor; `PathManager.setTransientPath` exists, but a path is only followed while an instruction with a Path motion is active (consistent with your "needs an active consumer"). Find/Seek defaults read from the builder: `ThrottleIgnoreCount` 3, `ThrottleDelayRange` about 3–5 s, `StepsPerTick` 50, `MaxPathLength` 200, `MaxOpenNodes` 200, `MaxTotalNodes` 900. |
+| Runtime | `NPCEntity` is the NPC component here (no `NPCComponent`). `AddReason` SPAWN/LOAD. Damage = cancellable ECS event `Damage` through `DamageEventSystem`/`DamageCalculatorSystems`, ordering not traced. Behaviour tick single-threaded on the world thread; `NewSpawnStartTickingSystem` holds new NPCs until their first tick. |
+| World | Time: `WorldTimeResource` (§7). Light: role sensor `Light` with `SunlightRange`/`SkyLightRange`. Chunk/block access changed in 0.7 (§8), exact safe accessor still open. Marker reload, path persistence: untested. |
+| Instrumentation | Debug flags listed in §7 (all present in `RoleDebugFlags`). Client logs: `UserData/Logs/<date>_client.log`; plugin files under the save's `mods/<Group>_<Name>/`. `/npc benchmark` and `/npc sensorstats` give timing; `NPCPlugin` keeps per-role tick-time distributions. |
