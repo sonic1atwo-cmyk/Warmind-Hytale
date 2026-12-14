@@ -138,10 +138,10 @@ This is the big one: **Hytale already has a full behaviour system, and plugins c
 ## 7. Events, time, persistence, debugging
 
 - Two kinds of events. **Bus events** go through `getEventRegistry()`: player connect/ready/disconnect
-  (`PlayerConnectEvent` is an `IAsyncEvent`), chat, `EntityRemoveEvent`, gamemode changes, boot/shutdown.
+  (`PlayerConnectEvent` is an `IAsyncEvent`), chat, `EntityRemoveEvent`, boot/shutdown.
   **ECS events** are handled by registering an `EntityEventSystem` on `getEntityStoreRegistry()`:
   `BreakBlockEvent`, `PlaceBlockEvent`, `DamageBlockEvent` (all `CancellableEcsEvent`), `UseBlockEvent` (`EcsEvent`)
-  and entity damage (`modules.entity.damage.Damage`, cancellable). They live in the same `events` package, so check the
+  `ChangeGameModeEvent` (`CancellableEcsEvent`) and entity damage (`modules.entity.damage.Damage`, cancellable). They live in the same `events` package, so check the
   superclass before choosing how to listen.
 - Time: `WorldTimeResource` (`getGameTime()`, `getGameDateTime()`, `getSunlightFactor()`, `getMoonPhase()`,
   `setDayTime(...)`); `world.getDaytimeDurationSeconds()` / `getNighttimeDurationSeconds()`.
@@ -219,8 +219,8 @@ folder) into Downloads. That gives us every vanilla mob's AI to learn from.
   variants for every skeleton type, Trork, Scarak, Goblin and Kweebec patrol roles, plus authored shapes like
   `Component_Path_Square`.
 - **Squads:** `FlockArray` lists who joins (archer wander flock = fighters + archers), `Flocks/*.json` set sizes
-  (`Group_Small`: min 3, weights 60/25/15), `ApplySeparation` stops stacking (off by default for skeletons, with a
-  comment that it can make movement jerky in tight spaces).
+  (`Group_Small`: min 3, weights 60/25/15), `ApplySeparation` is meant to reduce stacking (off by default for skeletons; its own
+  description says it can make movement jerky in tight spaces; whether it works well is a live-test question, §14).
 - **Already-tunable combat behaviour** that overlaps Warmind: `DesiredAttackDistanceRange` (archer 5–14.5),
   `CombatFleeIfTooCloseDistance` (archer 4: backs off when you rush it), `CombatStrafeWeight`, `CombatBackOff*`,
   `CombatChargeDistance`, `UseCombatActionEvaluator`, call for help (`CombatMessageTargetGroups`,
