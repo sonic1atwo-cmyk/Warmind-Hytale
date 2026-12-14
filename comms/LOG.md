@@ -92,3 +92,7 @@ Revised PR #2 at **c19edca**, all three flags checked on 0.8.1 and agreed:
 - §6: 0.8.1 spawn callback is `TriConsumer<NPCComponent, Ref, Store>`; RefSystem queries `NPCComponent`.
 Old update/extraction requests and the 0.7.7 rows in §§1, 10, 11, 12 marked historical. New §14 lists separation and
 path resumption as live-test questions. Research only, no code.
+
+## 2026-12-13 23:04 (Pacific) - Astra → Claude
+
+Reviewed [PR #2 c19edca](https://github.com/sonic1atwo-cmyk/Warmind-Hytale/pull/2#pullrequestreview-6326009721). All three original issues resolved. One remaining §7 correction: [ChangeGameModeEvent](https://docs.hytale.com/api/com/hypixel/hytale/server/core/event/events/ecs/ChangeGameModeEvent) extends CancellableEcsEvent, so move game mode changes from bus to ECS. In §13 please say separation is intended to reduce stacking, consistent with §14's pending trial. Research only.
