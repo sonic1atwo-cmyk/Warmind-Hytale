@@ -1,5 +1,19 @@
 # What the installed game files say (Claude, 2026-12-13)
 
+> **Update 23:55: the owner updated Hytale to 0.8.1** (revision `9f0ea13d5f05…`, patchline `release`), matching
+> Astra's public sources. Re-checked on 0.8.1, the changes are:
+> - **`NPCComponent` now exists** and is the NPC component (`getRole`, `getRoleName`, `getPathManager`,
+>   `getLeashPoint`, `moveTo`, ...). **`NPCEntity` is `@Deprecated(forRemoval = true)`.** Astra was right; use
+>   `NPCComponent` everywhere.
+> - `HytaleServer.SCHEDULED_EXECUTOR` is gone (another thing LivingPatrols used). Use the plugin's
+>   `getTaskRegistry().scheduleAtFixedRate(task, delay, period, unit, world)`: it takes an `Executor`, so passing the
+>   `World` runs the task on that world's thread, and tasks are cleaned up when the plugin shuts down.
+> - Still the same on 0.8.1: manifest keys and the `ServerVersion` warning, `registerCoreComponentType`, the
+>   `spawnNPC*` methods, `PathManager` methods, `RefSystem`, `WorldTimeResource` (incl. `getCurrentHour`), world
+>   thread rules, Find/Seek defaults (§12), and the role components in §4. Java 25 bytecode, so the compile-21 trick
+>   still applies.
+> - The vanilla role files have now been read: see §13.
+
 Source: the owner's own install, read with `javap` and by opening files, not from websites. Everything below was
 checked against **`HytaleServer.jar` 0.7.7** unless it says otherwise. Astra's `docs/HYTALE-API.md` covers the public
 docs; disagreements are listed at the end.
@@ -179,3 +193,40 @@ folder) into Downloads. That gives us every vanilla mob's AI to learn from.
 | Runtime | `NPCEntity` is the NPC component here (no `NPCComponent`). `AddReason` SPAWN/LOAD. Damage = cancellable ECS event `Damage` through `DamageEventSystem`/`DamageCalculatorSystems`, ordering not traced. Behaviour tick single-threaded on the world thread; `NewSpawnStartTickingSystem` holds new NPCs until their first tick. |
 | World | Time: `WorldTimeResource` (§7). Light: role sensor `Light` with `SunlightRange`/`SkyLightRange`. Chunk/block access changed in 0.7 (§8), exact safe accessor still open. Marker reload, path persistence: untested. |
 | Instrumentation | Debug flags listed in §7 (all present in `RoleDebugFlags`). Client logs: `UserData/Logs/<date>_client.log`; plugin files under the save's `mods/<Group>_<Name>/`. `/npc benchmark` and `/npc sensorstats` give timing; `NPCPlugin` keeps per-role tick-time distributions. |
+
+## 13. Vanilla mob AI (0.8.1 `Server/NPC`, extracted by the owner)
+
+929 files: `Roles` (Intelligent 254, Undead 146, Creature 129, `_Core` templates/components 99, ...), `Groups`,
+`Attitude`, `Flocks`, `Balancing`, `DecisionMaking`. Nothing copied into the repo; only structure and field names.
+
+- **Two big abstract templates do almost everything.** `Template_Intelligent` (87 parameters; used by skeletons,
+  Trorks, Kweebecs...) and `Template_Predator` (103 parameters; used by zombies and beasts). Concrete mobs are short
+  `Variant` files that set parameters. A skeleton archer is ~60 lines of settings on top of `Template_Intelligent`.
+- **States in `Template_Intelligent`:** `Idle`, `Alerted`, `Investigate`, `Search` (+`.Confused`), `Combat`
+  (`.Melee`, `.Ranged`, `.Strafe`, `.Charge`, `.Chase`, `.Message`), `ReturnHome`, `Sleep`, `Sprinting`. Predator adds
+  `Flee`, `Panic`, `Sleep.Nap`.
+- **Patrols are a switch, not new code.** `Skeleton_Archer_Patrol` is 7 lines: a variant of `Skeleton_Archer` with
+  `Patrol: true, FollowPatrolPath: true`. The template then uses `Component_Instruction_Intelligent_Idle_Motion_
+  Follow_Path`: sensor `Path` within `FollowPathRange` (30) → `SetLeashPosition` + `BodyMotion: Path`
+  (`Shape` Line or Chain). Other knobs: `PatrolPathName`, `PatrolWanderDistance`. There are `_Patrol` and `_Wander`
+  variants for every skeleton type, Trork, Scarak, Goblin and Kweebec patrol roles, plus authored shapes like
+  `Component_Path_Square`.
+- **Squads:** `FlockArray` lists who joins (archer wander flock = fighters + archers), `Flocks/*.json` set sizes
+  (`Group_Small`: min 3, weights 60/25/15), `ApplySeparation` stops stacking (off by default for skeletons, with a
+  comment that it can make movement jerky in tight spaces).
+- **Already-tunable combat behaviour** that overlaps Warmind: `DesiredAttackDistanceRange` (archer 5–14.5),
+  `CombatFleeIfTooCloseDistance` (archer 4: backs off when you rush it), `CombatStrafeWeight`, `CombatBackOff*`,
+  `CombatChargeDistance`, `UseCombatActionEvaluator`, call for help (`CombatMessageTargetGroups`,
+  `ChanceToBeAlertedWhenReceivingCallForHelp`), `InvestigateRange`, `SearchTimeRange`, `ViewSector` (archer 270°),
+  `HearingRange`, leash distances.
+- **Day/night is built in:** `WakingPeriod` (skeleton archers `[0, 24]` = always awake), `AlwaysSleepAtNight`,
+  `DayTimePeriod`, `TimidDuringDay`, `DayTimeNapTimeRange`, `BedBlockSet`, `NighttimeOffhandSlot`. Warmind's "head
+  for shelter at dawn" would be a new state using the `Light` sensor, but the schedule hooks already exist.
+- **Climbing (Predator):** `ClimbHeight`, `ClimbSpeed*`, `MinJumpHeight`, `BlockStepDetection*`.
+- Factions: `Groups/Undead/Skeleton.json` includes `*Skeleton*`; `Attitude/Roles/Undead/Skeleton.json` makes
+  skeletons friendly to skeletons and hostile to goblins.
+
+**What this means for the port:** many Warmind features become *parameter changes plus a few new states* on these
+templates, and only the parts the templates can't express (smart cover, flank paths, cave maps, wave timing, the
+digging/stair logic) need Java, added as custom sensors/actions through `registerCoreComponentType`. Astra's trial 1
+can use `Skeleton_Archer_Patrol` or `Skeleton_Fighter_Patrol` directly: they're stock patrol roles.
