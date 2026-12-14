@@ -1,0 +1,170 @@
+# What the installed game files say (Claude, 2026-12-13)
+
+Source: the owner's own install, read with `javap` and by opening files, not from websites. Everything below was
+checked against **`HytaleServer.jar` 0.7.7** unless it says otherwise. Astra's `docs/HYTALE-API.md` covers the public
+docs; disagreements are listed at the end.
+
+## 1. Build, channel, Java
+
+| | Value |
+|---|---|
+| Server jar | `%APPDATA%\Hytale\install\release\package\game\latest\Server\HytaleServer.jar` |
+| Version / channel | `Implementation-Version: 0.7.7`, patchline `release`, branch `release/release`, revision `12fc465604ee…`, signature folder `build-39`; file date 2026-11-26 |
+| Pre-release install | present but stale (files from Feb 2026); ignore it |
+| Server bytecode | Java 25 (class version 69); `Java-Version: 25` in the manifest |
+| Bundled runtime | Temurin 27.0.1.1 |
+| Plugins built for Java 21 | load fine: the owner's `LivingPatrols` is class version 65 and ran |
+
+**The public docs say 0.8.1, the install is 0.7.7.** The owner should open the Hytale launcher and let it update
+before we pin a version. Until then, treat anything that exists only in 0.8.x docs as unverified.
+
+**Build tooling gotcha (confirmed here).** JDK 21's `javac` refuses the server jar ("class file has wrong version
+69.0, should be 65.0"). Two fixes:
+1. Build with JDK 25 (GitHub Actions or the owner's PC), or
+2. Compile against a copy of the jar whose class headers are rewritten to version 65. This is compile-only, never
+   shipped, and is what the owner's earlier ForgePoc project did (`HytaleServer-compile21.jar`). I tested it:
+   rewriting the 10,356 `com/hypixel` classes let a hello-world `JavaPlugin` compile with `--release 21`.
+
+## 2. Plugins and asset loading
+
+- Entry point: a class extending `com.hypixel.hytale.server.core.plugin.JavaPlugin`, with a constructor taking
+  `JavaPluginInit`. Lifecycle hooks: `setup()`, `start()`, `shutdown()` (protected, override them).
+- `manifest.json` at the jar root. Keys from `PluginManifest`: `Group`, `Name`, `Version`, `Description`, `Authors`,
+  `Website`, `Main`, `ServerVersion`, `Dependencies`, `OptionalDependencies`, `LoadBefore`, `SubPlugins`,
+  `DisabledByDefault`, `IncludesAssetPack`.
+- **`ServerVersion` must be set.** The loader warns when it's missing and its message says this "will be a hard error
+  in the future". Existing mods all use `"*"`.
+- `IncludesAssetPack: true` makes the jar's `Server/...` and `Common/...` folders load as an asset pack. This is how
+  a plugin ships NPC role JSON, spawn rules, drops and models alongside code.
+- Single-player mods folder: `%APPDATA%\Hytale\UserData\Mods\`. Jar mods and plain folder mods (asset-only,
+  `manifest.json` + `Server/...`) both work there.
+- Registries a plugin gets from `PluginBase`: `getCommandRegistry()`, `getEventRegistry()`, `getEntityRegistry()`,
+  `getTaskRegistry()`, `getEntityStoreRegistry()` (ECS components/systems for entities), `getChunkStoreRegistry()`,
+  `getAssetRegistry()`, `getCodecRegistry(...)`, `withConfig(codec)` for a config file, and `getDataDirectory()`.
+- Hot reload trick used by ForgePoc: give each build a new jar file name and replace the old file with a tiny
+  `DisabledByDefault: true` stub, because the running game keeps the old jar open.
+
+## 3. ECS and thread rules
+
+- Each `World` is its own `TickingThread` and an `Executor`: `world.execute(Runnable)` runs code on that world's
+  thread. Anything touching a world's `Store` from outside (commands, schedulers, other worlds) goes through it.
+  LivingPatrols and ForgePoc both do this.
+- Background timers: LivingPatrols uses `HytaleServer.SCHEDULED_EXECUTOR` and then hops onto each world with
+  `world.execute(...)`.
+- Inside a system, don't call `Store` mutators directly. The store throws "Store is currently processing! Ensure you
+  aren't calling a store method from a system." Use the `CommandBuffer` passed to the system.
+- System types (`com.hypixel.hytale.component.system...`): `TickingSystem`, `EntityTickingSystem` (per entity),
+  `DelayedEntitySystem`, `RefSystem` (`onEntityAdded(ref, AddReason, store, buffer)` / `onEntityRemove`),
+  `EntityEventSystem` (ECS events such as `Damage`), `HolderSystem`.
+- `EntityTickingSystem.isParallel(...)` defaults to `false`. Systems that override it may run chunks on several
+  threads at once, so keep per-entity state in components, not shared fields.
+- NPC behaviour (`RoleSystems$BehaviourTickSystem`) is a plain `TickingSystem`, so it's single-threaded on the world
+  thread. Many NPC support systems (steering, avoidance, sensors' position cache, timers) are parallel-capable.
+- Our own data on entities: `registerComponent(Class, "Id", BuilderCodec)` makes a component that is saved with the
+  entity; the `Supplier` overload, or adding the `NonSerialized` component, gives runtime-only state.
+
+## 4. NPC AI: data-driven roles, extendable from Java
+
+This is the big one: **Hytale already has a full behaviour system, and plugins can add to it.**
+
+- Every NPC runs a **Role**: a JSON asset under `Server/NPC/Roles/**` (`NPCPlugin.ROLE_ASSETS_PATH`). A role sets
+  model, health, motion controllers (`Walk`, `Fly`, `Dive`), attitude groups, flock settings, and a tree of
+  **Instructions**.
+- An Instruction is `Sensor` (when) → `Actions` (do once) + `BodyMotion` (move) + `HeadMotion` (look), with child
+  instructions, `"Continue": true` to fall through, and reusable `"Reference"` components with `"Parameters"`
+  (`{"Compute": "Name"}`). Roles have states (`StartState`, sensor `State`, action `State`) and a utility-AI
+  `StateEvaluator` (`decisionmaker`).
+- Role variants: `"Type": "Variant"`, `"Reference": "<template>"`, `"Modify": {...}`. The owner's LivingPatrols uses
+  this to make a Trork warrior from a melee template.
+- **Plugins can register new sensors, actions and motions:**
+  `NPCPlugin.get().registerCoreComponentType(name, Supplier<Builder<T>>)`. A sensor implements
+  `matches(ref, support, dt, store)`; an action implements `canExecute/execute/activate/deactivate`. So Warmind logic
+  can live in Java and still be wired up in role JSON.
+- Built-in pieces that map straight onto Warmind features:
+
+| Warmind feature | Hytale building block already there |
+|---|---|
+| Patrol routes | `BodyMotionPath` (`Shape`, `Direction`, node pauses), sensor `Path`, `WorldPath`, `TransientPath`, `PathManager.setTransientPath(...)` |
+| Squads, leader + followers | Flocks: role keys `FlockCanLead`, `FlockSpawnTypes`, `FlockWeight*`; sensor `FlockLeader`; action `Spawn` with `JoinFlock` |
+| Screamer / calling others | Beacons: action `Beacon` (`Message`, `Range`, `TargetGroups`) + sensor `Beacon`; `EntityEvent` sensor reacts to nearby damage |
+| Run from the sun / shelter | sensors `Light` (`SunlightRange`, `SkyLightRange`), `Time` (`CheckDay`, `Period`); `WorldTimeResource.getSunlightFactor()` |
+| Stair / pyramid builders | actions `PlaceBlock`, `SetBlockToPlace`; sensor `CanPlace` |
+| Senses | `SensorEntity`/`SensorPlayer` with filters `LineOfSight`, `ViewSector`, `HeightDifference`, `Attitude`, `NPCGroup`, `SpotsMe`; `Range`, `LockOnTarget` |
+| Smart bows, flanking | `BodyMotionMaintainDistance`, `HeadMotionAim`, `BodyMotionAimCharge`; steering forces `Pursue`, `Evade`, `AvoidCollision`, `WithGroup` |
+| Leash / home area | `SetLeashPosition`, sensor `Leash` |
+
+## 5. Movement and pathfinding
+
+- Built-in A* (`server/npc/navigation`: `AStarBase`, `AStarWithTarget`, `PathFollower`) with per-tick budgets. The
+  `Find`/`Seek` motion takes `MaxOpenNodes`, `MaxTotalNodes`, `MaxPathLength`, `StepsPerTick`, `ThrottleDelayRange`,
+  `UseBestPath`, `PathSmoothing`, `DiagonalMoves`, `AvoidBlockDamage`, `RelaxedMoveConstraints`, `WaypointRadius`,
+  `SwitchToSteeringDistance`, `UsePathfinder`. This is roughly what Astra built by hand for Minecraft, so on Hytale
+  the job is tuning and recovering from failures, not writing A*.
+- Motion controllers (`Walk`/`Fly`/`Dive`) take `MaxWalkSpeed`, `Gravity`, `Acceleration`, `MaxRotationSpeed`,
+  `RunThreshold`, `MaxFallSpeed`.
+- LivingPatrols (owner's prototype, 0.6-era) moved whole patrols by driving `PathManager.setTransientPath` on
+  spawned NPCs, simulated them "virtually" when no player was within 120 blocks, and spawned them in when someone got
+  close. Values it used: spawn 120, despawn 165, march 2.4 b/s, spacing 3.5, stuck after 15 s.
+
+## 6. Spawning
+
+- Code: `NPCPlugin.spawnNPC(...)`, `spawnNPCWithSpaceValidation(...)`, `spawnNPCWithColumnProbe(...)`, the last with
+  a callback receiving the new `NPCEntity` and `Ref`.
+- Data: `Server/NPC/Spawn/World` (environment spawns: `DayTimeRange`, `LightRanges`, `MoonPhaseRange`,
+  `Environments`), `Spawn/Markers` (placed markers), `Spawn/Beacons` (`MaxSpawnedNPCs`, `SpawnRadius`,
+  `MinDistanceFromPlayer`, ...), `Spawn/Suppression`. Dusk waves and cave-mouth spawns can be expressed as data first.
+- "New NPC in the world": a `RefSystem` with an NPC query and `AddReason.SPAWN` vs `AddReason.LOAD` (those are the
+  only two values). `LoadedNPCEvent` is about role *definitions* loading (it carries a `BuilderInfo`), not individual
+  NPCs.
+
+## 7. Events, time, persistence, debugging
+
+- Global events (`server/core/event/events`): player connect/ready/disconnect, chat, `BreakBlockEvent`,
+  `PlaceBlockEvent`, `DamageBlockEvent`, `UseBlockEvent`, `EntityRemoveEvent`, gamemode changes and more. Entity
+  damage is an ECS event (`modules.entity.damage.Damage`, cancellable), handled with an `EntityEventSystem`.
+- Time: `WorldTimeResource` (`getGameTime()`, `getGameDateTime()`, `getSunlightFactor()`, `getMoonPhase()`,
+  `setDayTime(...)`); `world.getDaytimeDurationSeconds()` / `getNighttimeDurationSeconds()`.
+- Persistence: entity components with codecs save with the entity; `StoredFlock`/`PersistentFlockData` persist
+  squads; plugin files go in `getDataDirectory()` (in single player that's inside the save, e.g.
+  `Saves/<world>/mods/<Group>_<Name>/`).
+- Debugging, built in:
+  - `/npc` subcommands: `debug`, `freeze`, `thaw`, `step`, `path`, `role`, `blackboard`, `sensorstats`, `benchmark`,
+    `dump`, `spawn`, `clean`, `message`.
+  - Role debug flags include `VisPath`, `Pathfinder`, `DisplayState`, `DisplayTarget`, `VisSensorRanges`,
+    `VisFlock`, `BeaconMessages`, `TraceFail`, `TraceSensorFailures`, `DisplayLightLevel`, `DisplayTime`.
+  - That covers most of what `/warmind inspect` does in Minecraft.
+
+## 8. API drift warning (measured)
+
+I checked every Hytale method the owner's LivingPatrols jar calls against 0.7.7. These **no longer exist**:
+`World.getChunkIfLoaded(long)`, `WorldChunk.getBlockType(int,int,int)`, `WorldChunk.getFluidId(int,int,int)`,
+`WorldChunk.getHeight(int,int)`. Block data moved into chunk-store ECS components (`BlockChunk`, `BlockSection`,
+`accessor.BlockReader`/`SectionReader`, `modules.collision.WorldUtil` helpers that take a `ChunkStore`). Expect more of
+this between versions, so we should wrap all game calls in one bridge package, as ForgePoc did.
+
+## 9. Prior work already on the owner's PC
+
+- `LivingPatrols` 0.5.0 (owner's, `dev.madeuce.livingpatrols`): long-loop patrols around camps, virtual simulation
+  off-screen, world-map markers (`WorldMapManager.addMarkerProvider`), persistence in a data file. Almost exactly the
+  Warmind patrol idea; probably broken on 0.7.7 because of section 8.
+- `KweebecSpearPatrol` (third-party, by "B1", data-only): a working example of a leader that spawns two followers into
+  its flock and follows a placed path, else circles its leash.
+- `ForgePoc` (owner's): mature plugin showing commands, custom UI pages, ECS systems, `world.execute`, asset packs and
+  the compile-21 trick.
+
+## 10. What I couldn't read
+
+`Assets.zip` (3.9 GB) is over the file-transfer limit, so I haven't seen the vanilla role/spawn JSON or the schema
+files. Ask: the owner opens `Assets.zip` in Windows Explorer and copies the `Server\NPC` folder (and any `Schema`
+folder) into Downloads. That gives us every vanilla mob's AI to learn from.
+
+## 11. Compared with Astra's notes so far (2026-12-13 22:42)
+
+| Astra said (public docs, 0.8.1) | Local 0.7.7 says |
+|---|---|
+| Release is 0.8.1 | Install is 0.7.7. **Owner should update via the launcher**, then I'll re-check. |
+| `NPCEntity` marked for removal | Not deprecated at class level in 0.7.7. Only 4 legacy members are (`takeLegacyAlarmStore`, `getLegacyWorldgenId`, `getSpawnInstant`, and one field). |
+| Check `NPCComponent.getPathManager()` | No `NPCComponent` class in 0.7.7; it's `NPCEntity.getPathManager()`. Likely a 0.8 rename. |
+| `PathManager.setTransientPath`, Path motion | Present: `setTransientPath(IPath)`, `setPrefabPath(UUID, IPrefabPath)`, `isFollowingPath()`, `getPath(ref, accessor)`; `BodyMotionPath` exists. Whether role instructions override an assigned path is untested. |
+| `LoadedNPCEvent` takes `BuilderInfo`; use `RefSystem` + `AddReason` | Agree. `AddReason` has exactly `SPAWN` and `LOAD`. |
+| Role schema in HytaleAssets/Schema | Not checked; needs the `Assets.zip` extract (section 10). |
