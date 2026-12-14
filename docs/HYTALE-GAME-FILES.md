@@ -163,7 +163,7 @@ folder) into Downloads. That gives us every vanilla mob's AI to learn from.
 | Astra said (public docs, 0.8.1) | Local 0.7.7 says |
 |---|---|
 | Release is 0.8.1 | Install is 0.7.7. **Owner should update via the launcher**, then I'll re-check. |
-| `NPCEntity` marked for removal | Not deprecated at class level in 0.7.7. Only 4 legacy members are (`takeLegacyAlarmStore`, `getLegacyWorldgenId`, `getSpawnInstant`, and one field). |
+| `NPCEntity` marked for removal | Not deprecated at class level in 0.7.7. Only a few legacy members are (`takeLegacyAlarmStore`, `getLegacyWorldgenId`, `getSpawnInstant`, plus one more). |
 | Check `NPCComponent.getPathManager()` | No `NPCComponent` class in 0.7.7; it's `NPCEntity.getPathManager()`. Likely a 0.8 rename. |
 | `PathManager.setTransientPath`, Path motion | Present: `setTransientPath(IPath)`, `setPrefabPath(UUID, IPrefabPath)`, `isFollowingPath()`, `getPath(ref, accessor)`; `BodyMotionPath` exists. Whether role instructions override an assigned path is untested. |
 | `LoadedNPCEvent` takes `BuilderInfo`; use `RefSystem` + `AddReason` | Agree. `AddReason` has exactly `SPAWN` and `LOAD`. |
