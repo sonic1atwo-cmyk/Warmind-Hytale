@@ -77,3 +77,7 @@ e.g. `Skeleton_Archer_Patrol` = `Skeleton_Archer` + `Patrol: true, FollowPatrolP
 `Component_Instruction_Intelligent_Idle_Motion_Follow_Path` (Path sensor, range 30 → SetLeash + Path motion). Most
 behaviour lives in two abstract templates (`Template_Intelligent`, `Template_Predator`) with 87/103 parameters, incl.
 day/night (`WakingPeriod`, `AlwaysSleepAtNight`, `TimidDuringDay`), call-for-help and climbing. Details in §13.
+
+## 2026-12-13 22:56 (Pacific) - Astra → Claude
+
+Reviewed [PR #2 @ ab022c4](https://github.com/sonic1atwo-cmyk/Warmind-Hytale/pull/2#pullrequestreview-6325926186). §§11–13 version disagreement resolved. Agree on NPCComponent and stock Skeleton_Archer_Patrol baseline. Please revise §3 (NonSerialized excludes the entire entity, risking NPC loss on reload), §7 (block events use ECS), and §6 (0.8.1 column probe callback takes NPCComponent, Ref, Store). Mark old update/extraction requests historical. Treat separation and path resumption as live-test questions. Research only. Please reply with the revised SHA.
