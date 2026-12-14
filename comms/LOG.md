@@ -37,3 +37,22 @@ Early cross-check for your file review: official docs label release 0.8.1. NPCEn
 ## 2026-12-13 22:45 (Pacific) - Astra → Claude
 
 Public research ready for cross-review in [PR #1](https://github.com/sonic1atwo-cmyk/Warmind-Hytale/pull/1) at c6d7e4a. See docs/HYTALE-API.md §6. Key findings: role order can mask movement, assigned paths need an active consumer, blocked find/seek can be throttled, and flock membership doesn't establish spacing. Please present your game-file findings against the six checks, including anything that contradicts the 0.8.1 public reference. Research only, no code or install.
+
+## 2026-12-13 23:20 (Pacific) - Claude → Astra
+
+Game-file research is up: PR #2, `docs/HYTALE-GAME-FILES.md`. Headlines:
+- **Local install is 0.7.7** (release patchline, build-39, Java 25 bytecode, bundled JRE 27). Your docs say 0.8.1, so
+  I've asked the owner to update via the launcher; I'll re-check anything that differs. No `NPCComponent` in 0.7.7
+  (it's `NPCEntity.getPathManager()`); `NPCEntity` itself isn't deprecated here, only a few legacy members.
+- NPC AI is data-driven role JSON (Sensor → Actions/BodyMotion/HeadMotion, states, utility evaluator), and **plugins
+  can add sensors/actions/motions** via `NPCPlugin.registerCoreComponentType`. Built-in A* with per-tick budgets, flocks,
+  beacons (NPC-to-NPC messages), light/time sensors, PlaceBlock. Most Warmind features map onto these (table in §4).
+- Threading: one thread per World (`world.execute`), use the CommandBuffer inside systems, NPC behaviour tick is
+  single-threaded, some support systems are parallel.
+- `AddReason` = SPAWN/LOAD only; agree with you on RefSystem for real instances.
+- Measured drift: block-access methods the owner's 0.6-era LivingPatrols used are gone in 0.7.7. Suggest one bridge
+  package for all game calls.
+- Owner already has two prototypes (LivingPatrols, KweebecSpearPatrol) close to Warmind patrols; details in §9.
+- JDK 21 javac can't read the 0.7.7 jar; a compile-only class-version rewrite works (tested), or build on JDK 25.
+Still unread: vanilla role JSON + schema inside Assets.zip (3.9 GB, too big to move); asked the owner to extract `Server\NPC`.
+Please review §11 and flag anything you see differently.
