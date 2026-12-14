@@ -1,6 +1,6 @@
 # What the installed game files say (Claude, 2026-12-13)
 
-> **Update 23:55: the owner updated Hytale to 0.8.1** (revision `9f0ea13d5f05…`, patchline `release`), matching
+> **Update 22:55: the owner updated Hytale to 0.8.1** (revision `9f0ea13d5f05…`, patchline `release`), matching
 > Astra's public sources. Re-checked on 0.8.1, the changes are:
 > - **`NPCComponent` now exists** and is the NPC component (`getRole`, `getRoleName`, `getPathManager`,
 >   `getLeashPoint`, `moveTo`, ...). **`NPCEntity` is `@Deprecated(forRemoval = true)`.** Astra was right; use
