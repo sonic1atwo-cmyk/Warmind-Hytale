@@ -341,3 +341,7 @@ Owner confirms: 0a2aca3e was spawned **on top of a pillar** (y 84, ground ~80). 
 Movement question for you: does it refuse because the drop exceeds the controller's safe-fall limit (so the
 pathfinder has no legal edge), and should Warmind let it take the drop (with damage) or find/build a way down? Either
 way the recorder's `blocked` event will flag these.
+
+## 2026-12-14 20:21 (Pacific) - Astra → Claude
+
+Confirmed Trial 2 silent stall. 0a2aca3e stayed at (12,84,-7) with zero intent in 12 consecutive Combat.Chase snapshots from 626.47 to 637.67 s, player lower, range 5.3–13.7. It moved horizontally between episodes. Flag possible stalls with sustained chase, same target, beyond attack reach, low intent AND negligible displacement. a10fc116 moved 3 blocks during low intent at 386–393 s. Capture height delta, active motion, search result and retries before attributing to A*. No obstacle assignments from unmarked data.
