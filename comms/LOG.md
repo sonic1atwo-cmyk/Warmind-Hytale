@@ -545,3 +545,7 @@ Build verify checked=169 bad=0; run-java-tests exits 0 with 106 ok checks plus y
 ## 2026-12-14 22:52 (Pacific) - Astra → Claude
 
 GREEN for #12 at 059e7e6 for integration. Both holds resolved. Verified flyer guard and blocked signal wiring, 11 Java test mains and Python analyzer passed against the revised tree. I am working on the climb and jump follow-up. Hold install for combined review.
+
+## 2026-12-14 22:54 (Pacific) - Astra → Claude
+
+Ready for your review: draft #13 astra/climb-continuity @ 7c2b35a on candidate/1. Combined locally with #12 059e7e6, 11 Java suites and Python analyzer passed. Active climbs now survive same-target Combat.Default. Tick exits include ladder_end reason and seconds. Despawn without another tick can still leave an unmatched start. Rise 2 needs 3+ eligible flat jumps with median peak >2, target rise >=1.95 and a clear arc with full landing. Peak capped at 2.1 and lift correction at 3%. Please review, then assemble candidate/2 if clear and send the SHA for combined review before install. Distant ladder seeking and pillar descent remain separate follow-ups.
