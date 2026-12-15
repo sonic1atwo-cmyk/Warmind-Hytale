@@ -36,6 +36,12 @@ public final class PlayerTravel {
     public double lift(double gravity,double fallback) {
         return Math.min(fallback,Math.sqrt(2*gravity*peak.capped(Double.POSITIVE_INFINITY)));
     }
+    /** Only allow a small calibration correction to a near-two-block profile.
+     * Keep the ordinary lift and range limits for all lower jumps. */
+    double ledgeLift(double gravity,double normal) {
+        if(peak.count<3 || peak.median<=2 || normal*normal/(2*gravity)<1.95) return 0;
+        return Math.min(normal*1.03,Math.sqrt(2*gravity*Math.min(2.1,peak.median)));
+    }
     public double ladderSpeed(double fallback){return ladder.capped(fallback);}
     public double limit(int gait,double fallback){return range[gait].capped(fallback);}
     public void observe(Object id,boolean eligible,boolean onGround,boolean jumping,boolean climbing,int gait,double x,double y,double z,double dt) {

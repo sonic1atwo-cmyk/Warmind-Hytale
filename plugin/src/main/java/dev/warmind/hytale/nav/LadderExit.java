@@ -4,6 +4,11 @@ import dev.warmind.hytale.bridge.*;
 
 /** Only use a continuous ladder with a real upper landing. */
 public record LadderExit(int x,int bottom,int z,int top,int dx,int dz) {
+    /** Only an existing climb can bridge vanilla's temporary return to Default. */
+    public static boolean permits(String state, boolean sameTargetClimb) {
+        return "Combat.Chase".equals(state) || (sameTargetClimb && "Combat.Default".equals(state));
+    }
+
     public static LadderExit find(BlockSource blocks,JumpArc body,int x,int y,int z,
                                   double targetX,double targetZ,int limit) {
         int top=y;

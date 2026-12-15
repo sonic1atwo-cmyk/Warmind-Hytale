@@ -31,6 +31,16 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         var uuid=chunk.getComponent(i,UUIDComponent.getComponentType());
         return uuid==null?"#"+ref.getIndex():uuid.getUuid().toString().substring(0,8);
     }
+    private static void finish(Track t,ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,String reason) {
+        if(t==null || t.climb==null) return;
+        t.climb=null;
+        t.wait=1;
+        Telemetry.emit("ladder_end","id",id(chunk,i,ref),"landed","landed".equals(reason),
+                       "reason",reason,"seconds",t.age);
+    }
+    private void stop(ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,String reason) {
+        finish(tracks.remove(ref),chunk,i,ref,reason);
+    }
     @Override public Query<EntityStore> getQuery(){return NPCComponent.getComponentType();}
     @Override public Set<Dependency<EntityStore>> getDependencies(){
         return Set.of(new SystemDependency<>(Order.AFTER,RoleSystems.BehaviourTickSystem.class));
@@ -38,30 +48,37 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     @Override public void tick(float dt,int i,ArchetypeChunk<EntityStore> chunk,
                                Store<EntityStore> store,CommandBuffer<EntityStore> buffer) {
         var ref=chunk.getReferenceTo(i);
-        if (!Features.enabled(Features.PURSUIT)) { tracks.remove(ref); return; }
+        if (!Features.enabled(Features.PURSUIT)) { stop(chunk,i,ref,"disabled"); return; }
         try {
             var npc=chunk.getComponent(i,NPCComponent.getComponentType());
             String name=npc.getRoleName();
-            if(name==null || !(name.startsWith("Skeleton_") || name.equals("Zombie") || name.startsWith("Zombie_"))) return;
+            if(name==null || !(name.startsWith("Skeleton_") || name.equals("Zombie") || name.startsWith("Zombie_"))) {
+                stop(chunk,i,ref,"role"); return;
+            }
             var state=chunk.getComponent(i,StateSupport.getComponentType());
             var mark=chunk.getComponent(i,MarkedEntitySupport.getComponentType());
             var role=npc.getRole();
             var target=mark==null?null:mark.getMarkedEntityRef(MarkedEntitySupport.DEFAULT_TARGET_SLOT);
-            if(state==null || !"Combat.Chase".equals(state.getStateName()) || target==null ||
-               !target.isValid() || role==null || !(role.getActiveMotionController() instanceof MotionControllerWalk mc)
-               || mc.inWater() || !(dt>0 && dt<.25)) {
-                tracks.remove(ref);
-                return;
+            Track prior=tracks.get(ref);
+            if(target==null || !target.isValid()) { stop(chunk,i,ref,"target_lost"); return; }
+            if(prior!=null && !target.equals(prior.target)) {
+                stop(chunk,i,ref,"target_changed");
+                prior=null;
             }
+            if(!LadderExit.permits(state==null?null:state.getStateName(),prior!=null && prior.climb!=null)) {
+                stop(chunk,i,ref,"state"); return;
+            }
+            if(role==null || !(role.getActiveMotionController() instanceof MotionControllerWalk mc)) {
+                stop(chunk,i,ref,"controller"); return;
+            }
+            if(mc.inWater() || !(dt>0 && dt<.25)) { stop(chunk,i,ref,mc.inWater()?"water":"dt"); return; }
             var transform=chunk.getComponent(i,TransformComponent.getComponentType());
             var other=store.getComponent(target,TransformComponent.getComponentType());
-            if(transform==null || other==null) return;
+            if(transform==null || other==null) { stop(chunk,i,ref,"transform"); return; }
             var p=transform.getPosition();
             var q=other.getPosition();
             Track t=tracks.computeIfAbsent(ref,k->new Track());
-            if(!target.equals(t.target)) {
-                t=new Track(); tracks.put(ref,t); t.target=target;
-            }
+            t.target=target;
             double distance=Math.hypot(q.x-p.x,q.z-p.z);
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
@@ -75,11 +92,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 || mc.getCombinedExternalVelocityLength()>(t.boosted?2.0:.1)))) return;
             var world=store.getExternalData().getWorld();
             var cfg=MovementConfig.getAssetMap().getAsset(world.getGameplayConfig().getPlayerConfig().getMovementConfigIndex());
-            if(cfg==null) return;
+            if(cfg==null) { stop(chunk,i,ref,"config"); return; }
             var box=mc.getCollisionBoundingBox();
-            if(box==null) return;
+            if(box==null) { stop(chunk,i,ref,"body"); return; }
             double width=Math.max(box.max.x-box.min.x,box.max.z-box.min.z),height=box.max.y-box.min.y;
-            if(!(width>0 && width<=1 && height>0 && height<=3)) return;
+            if(!(width>0 && width<=1 && height>0 && height<=3)) { stop(chunk,i,ref,"body"); return; }
             var blocks=new Blocks(world);
             var body=new JumpArc(blocks,width,height);
             int x=(int)Math.floor(p.x),y=(int)Math.floor(p.y+.01),z=(int)Math.floor(p.z);
@@ -100,23 +117,23 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 double cx=l.x()+.5,cz=l.z()+.5;
                 boolean exit=p.y>=l.top()-.01;
                 boolean landed=exit && mc.onGround() && x==l.x()+l.dx() && z==l.z()+l.dz();
-                if(landed || t.age>2+l.top()-l.bottom() || Math.hypot(p.x-cx,p.z-cz)>1.6 ||
-                   !LadderExit.rung(blocks.at(l.x(),Math.min(y,l.top()-1),l.z())) ||
-                   !body.open(cx,Math.max(p.y,l.bottom())+.1,cz) || (!exit && p.y<l.bottom()-.1) ||
-                   !body.supported(cx+l.dx(),l.top(),cz+l.dz()) ||
-                   !body.open(cx+l.dx(),l.top(),cz+l.dz())) {
-                    Telemetry.emit("ladder_end","id",id(chunk,i,ref),"landed",landed);
-                    t.climb=null; t.wait=1; return;
-                }
+                String end=landed ? "landed"
+                    : t.age>2+l.top()-l.bottom() ? "timeout"
+                    : Math.hypot(p.x-cx,p.z-cz)>1.6 || p.y<l.bottom()-.1 ? "contact"
+                    : !LadderExit.rung(blocks.at(l.x(),Math.min(y,l.top()-1),l.z())) ? "rung"
+                    : !body.open(cx,Math.max(p.y,l.bottom())+.1,cz) ? "body"
+                    : !body.supported(cx+l.dx(),l.top(),cz+l.dz()) ||
+                      !body.open(cx+l.dx(),l.top(),cz+l.dz()) ? "exit" : null;
+                if(end!=null) { finish(t,chunk,i,ref,end); return; }
                 double vx=cx-p.x,vz=cz-p.z;
                 boolean contact=Math.hypot(vx,vz)<.32;
                 if(!contact && !exit && !mc.onGround() && t.age>.6 && (x!=l.x() || z!=l.z())) {
-                    t.climb=null; t.wait=1; return;
+                    finish(t,chunk,i,ref,"contact"); return;
                 }
                 if(steering!=null) steering.clearTranslation();
                 if(exit && Math.hypot(p.x-(cx+l.dx()),p.z-(cz+l.dz()))<.25) return;
                 double up=PlayerTravel.of(world).ladderSpeed(Math.min(cfg.getBaseSpeed(),cfg.getClimbSpeed()*100));
-                if(!(up>0 && up<15)) return;
+                if(!(up>0 && up<15)) { finish(t,chunk,i,ref,"speed"); return; }
                 mc.setVelocity(new Vector3d((vx+(exit?l.dx():0))*4,exit?0:contact?up:0,
                                             (vz+(exit?l.dz():0))*4),null,false);
                 return;
@@ -131,7 +148,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(!(g>0 && modelG>0)) return;
             var profile=new JumpArc.Profile(base*cfg.getForwardWalkSpeedMultiplier(),run,
                 base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,cfg.getJumpForce()*Math.sqrt(g/modelG)),g);
-            var jump=body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,PlayerTravel.of(world),2*cfg.getJumpForce()/modelG);
+            var jump=body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,PlayerTravel.of(world),2*cfg.getJumpForce()/modelG,q.y-p.y);
             if(jump==null) {
                 if (!Features.enabled(Features.BOOST)) return;
                 // Boost only a moving chase on a clear runway. Never shove a stopped NPC off a lip.
@@ -151,9 +168,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             steering.clearTranslation();
             mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),null,false);
             Telemetry.emit("jump","id",id(chunk,i,ref),"gait",jump.gait(),"planned",jump.distance(),
-                           "speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
+                           "rise",jump.rise(),"speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
         } catch(RuntimeException ex) {
-            tracks.remove(ref);
+            stop(chunk,i,ref,"error");
             Telemetry.emit("error","where","PursuitMovement","msg",ex.toString());
         }
     }
