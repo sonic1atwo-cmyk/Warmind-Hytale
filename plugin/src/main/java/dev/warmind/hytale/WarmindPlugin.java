@@ -5,6 +5,8 @@ import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import dev.warmind.hytale.bridge.Game;
 import dev.warmind.hytale.command.WarmindCommand;
 import dev.warmind.hytale.log.DecisionLog;
+import dev.warmind.hytale.feature.Features;
+import dev.warmind.hytale.group.CallForHelpSystem;
 import dev.warmind.hytale.telemetry.DamageRecorder;
 import dev.warmind.hytale.telemetry.NpcRecorder;
 import dev.warmind.hytale.telemetry.PlayerRecorder;
@@ -35,6 +37,9 @@ public final class WarmindPlugin extends JavaPlugin {
         getEntityStoreRegistry().registerSystem(new PlayerRecorder());
         getEntityStoreRegistry().registerSystem(new NpcRecorder());
         getEntityStoreRegistry().registerSystem(new DamageRecorder());
+        // Behaviour (each can be switched off in game with /warmind feature <name> off).
+        Features.open(getDataDirectory());
+        getEntityStoreRegistry().registerSystem(new CallForHelpSystem());
         getCommandRegistry().registerCommand(new WarmindCommand());
         getLogger().atInfo().log("Warmind %s set up; decision log at %s", VERSION, DecisionLog.path());
         DecisionLog.write("plugin", "setup", "version=" + VERSION);
