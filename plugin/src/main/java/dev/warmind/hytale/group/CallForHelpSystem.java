@@ -44,7 +44,7 @@ public final class CallForHelpSystem extends EntityTickingSystem<EntityStore> {
     static final String MESSAGE = "Under_Attack";
     static final double MESSAGE_LIFETIME = 2.0; // seconds the beacon waits to be read; Idle reads it within a tick or two
 
-    private static final class Seen { String state; double lastCall = -1e9; }
+    private static final class Seen { String state; double lastCall = -1e9; Ref<EntityStore> lastTarget; }
 
     private final Map<Ref<EntityStore>, Seen> seen = new ConcurrentHashMap<>();
     private volatile double lastSweep;
@@ -78,6 +78,9 @@ public final class CallForHelpSystem extends EntityTickingSystem<EntityStore> {
             if (target == null || !target.isValid()) return;
             PlayerRef player = store.getComponent(target, PlayerRef.getComponentType());
             if (player == null) return; // players only for now
+            // Vanilla drops an unreachable target about every 10 s and re-acquires it at once (trial 3); that is the
+            // same fight, so don't call again for the same player within RECALL seconds.
+            if (target.equals(s.lastTarget) && now - s.lastCall < HelpCall.RECALL) return;
             TransformComponent tf = chunk.getComponent(index, TransformComponent.getComponentType());
             if (tf == null) return;
             Vector3d p = tf.getPosition();
@@ -96,6 +99,7 @@ public final class CallForHelpSystem extends EntityTickingSystem<EntityStore> {
             }
             List<Ref<EntityStore>> told = HelpCall.receivers(caller, cands);
             s.lastCall = now;
+            s.lastTarget = target;
             List<String> ids = new ArrayList<>();
             for (Ref<EntityStore> r : told) {
                 BeaconBroadcast.post(r, MESSAGE, target, MESSAGE_LIFETIME, store);

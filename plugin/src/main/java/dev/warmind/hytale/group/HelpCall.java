@@ -13,7 +13,7 @@ import java.util.List;
  * caller, and Hostile toward the player. Nearest first, at most {@link #MAX_RECEIVERS}.
  */
 public final class HelpCall {
-    public static final double RANGE = 24, COOLDOWN = 10;
+    public static final double RANGE = 24, COOLDOWN = 10, RECALL = 60; // RECALL: same caller, same player
     public static final int MAX_RECEIVERS = 6;
 
     /** One nearby mob as seen at the moment of the call. */

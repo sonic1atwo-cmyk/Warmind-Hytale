@@ -1,0 +1,89 @@
+package dev.warmind.hytale.anim;
+
+import com.hypixel.hytale.component.ArchetypeChunk;
+import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.dependency.Dependency;
+import com.hypixel.hytale.component.dependency.Order;
+import com.hypixel.hytale.component.dependency.SystemDependency;
+import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
+import com.hypixel.hytale.protocol.MovementStates;
+import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.hypixel.hytale.server.npc.systems.MovementStatesSystem;
+import dev.warmind.hytale.bridge.Blocks;
+import dev.warmind.hytale.feature.Features;
+import dev.warmind.hytale.telemetry.Telemetry;
+import org.joml.Vector3d;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Ladder animation for NPCs (feature "ladderanim"). Runs right after the game's own NPC MovementStatesSystem has
+ * written this tick's movement states, and before they are sent to clients. When {@link ClimbPose} says the NPC is
+ * on a ladder, it sets climbing=true and clears jumping/falling/flying, which is the state the client animates as
+ * climbing (the same flag the walk controller uses for its "Climb" ascent animation). Only movement *states* are
+ * touched: no position, velocity or AI change. If a model has no climb animation, the client shows its fallback.
+ */
+public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
+    private record Last(double y, double t) { }
+    private final Map<Ref<EntityStore>, Last> last = new ConcurrentHashMap<>();
+    private final Set<Ref<EntityStore>> posed = ConcurrentHashMap.newKeySet();
+
+    @Override
+    public Query<EntityStore> getQuery() {
+        return Query.and(NPCComponent.getComponentType(), MovementStatesComponent.getComponentType());
+    }
+
+    @Override
+    public Set<Dependency<EntityStore>> getDependencies() {
+        return Set.of(new SystemDependency<>(Order.AFTER, MovementStatesSystem.class));
+    }
+
+    @Override
+    public void tick(float dt, int index, ArchetypeChunk<EntityStore> chunk, Store<EntityStore> store,
+                     CommandBuffer<EntityStore> buffer) {
+        Ref<EntityStore> ref = chunk.getReferenceTo(index);
+        try {
+            if (!Features.enabled(Features.LADDER_ANIM)) { last.remove(ref); posed.remove(ref); return; }
+            TransformComponent tf = chunk.getComponent(index, TransformComponent.getComponentType());
+            MovementStatesComponent msc = chunk.getComponent(index, MovementStatesComponent.getComponentType());
+            if (tf == null || msc == null) return;
+            MovementStates ms = msc.getMovementStates();
+            if (ms == null) return;
+            Vector3d p = tf.getPosition();
+            double now = Telemetry.now();
+            Last prev = last.put(ref, new Last(p.y, now));
+            double vy = prev == null || now - prev.t() <= 0 ? 0 : (p.y - prev.y()) / (now - prev.t());
+            int x = (int) Math.floor(p.x), y = (int) Math.floor(p.y + 0.05), z = (int) Math.floor(p.z);
+            Blocks blocks = new Blocks(store.getExternalData().getWorld());
+            boolean on = ClimbPose.climbing(blocks.at(x, y, z).climbable(), blocks.at(x, y + 1, z).climbable(),
+                    ms.onGround, ms.inFluid, vy);
+            if (on) {
+                ms.climbing = true;
+                ms.jumping = false;
+                ms.falling = false;
+                ms.fallingFar = false;
+                ms.flying = false;
+                ms.idle = false;
+                if (posed.add(ref)) Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", true, "y", p.y);
+            } else if (posed.remove(ref)) {
+                Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", false, "y", p.y);
+            }
+        } catch (RuntimeException e) {
+            Telemetry.emit("error", "where", "ClimbPoseSystem", "msg", e.toString());
+        }
+        if (!ref.isValid()) { last.remove(ref); posed.remove(ref); }
+    }
+
+    private static String id(ArchetypeChunk<EntityStore> chunk, int i, Ref<EntityStore> ref) {
+        var u = chunk.getComponent(i, com.hypixel.hytale.server.core.entity.UUIDComponent.getComponentType());
+        return u == null ? "#" + ref.getIndex() : u.getUuid().toString().substring(0, 8);
+    }
+}
