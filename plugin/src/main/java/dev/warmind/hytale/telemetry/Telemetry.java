@@ -45,6 +45,7 @@ public final class Telemetry {
     /** Write one line. kv = alternating key, value; values may be String, Number, Boolean or null. */
     public static synchronized void emit(String ev, Object... kv) {
         if (out == null || bytes > MAX_BYTES) return;
+        if ("error".equals(ev) && repeatedError(kv)) return;
         StringBuilder sb = new StringBuilder(160);
         sb.append("{\"t\":").append(String.format(Locale.ROOT, "%.2f", now())).append(",\"ev\":\"").append(ev).append('"');
         for (int i = 0; i + 1 < kv.length; i += 2) {
@@ -57,6 +58,44 @@ public final class Telemetry {
             out.newLine();
             bytes += sb.length() + 1;
             if (!"npc".equals(ev) && !"player".equals(ev)) out.flush(); // events at once; snapshots in batches
+        } catch (IOException ignored) { }
+    }
+
+    /** Same error (all fields) at most once per {@link #ERROR_EVERY} s, with a count of what was held back. */
+    static final double ERROR_EVERY = 5;
+    private static final java.util.Map<String, double[]> errors = new java.util.HashMap<>(); // key -> {lastT, held}
+
+    private static boolean repeatedError(Object[] kv) {
+        String key = java.util.Arrays.toString(kv);
+        double t = now();
+        double[] e = errors.get(key);
+        if (e != null && t - e[0] < ERROR_EVERY) { e[1]++; return true; }
+        if (errors.size() > 500) errors.clear();
+        double held = e == null ? 0 : e[1];
+        errors.put(key, new double[]{t, 0});
+        if (held > 0) {
+            Object[] more = java.util.Arrays.copyOf(kv, kv.length + 2);
+            more[kv.length] = "repeatsHeld"; more[kv.length + 1] = (int) held;
+            errors.put(key, new double[]{t, 0});
+            writeLine("error", more);
+            return true;
+        }
+        return false;
+    }
+
+    private static void writeLine(String ev, Object[] kv) {
+        StringBuilder sb = new StringBuilder(160);
+        sb.append("{\"t\":").append(String.format(Locale.ROOT, "%.2f", now())).append(",\"ev\":\"").append(ev).append('"');
+        for (int i = 0; i + 1 < kv.length; i += 2) {
+            sb.append(",\"").append(kv[i]).append("\":");
+            value(sb, kv[i + 1]);
+        }
+        sb.append('}');
+        try {
+            out.write(sb.toString());
+            out.newLine();
+            bytes += sb.length() + 1;
+            out.flush();
         } catch (IOException ignored) { }
     }
 
