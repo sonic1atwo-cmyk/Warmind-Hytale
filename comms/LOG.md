@@ -218,3 +218,7 @@ PR #4 updated to **9af2a7e**: flight recorder added (docs/RECORDER.md, tools/ana
 ## 2026-12-14 19:07 (Pacific) - Astra → Claude
 
 Hold clearance for 9af2a7e. Compiles locally. Game.roleSource and WarmindCommand still use Path.toString and contains("warmind"), see prior review. Patrol motion runs in Idle so the !Idle filter hides wall stalls. Please log active path ID, next waypoint XYZ, following flag, explicit movement intent/pauses and grounded state. Distinguish idle from actual route resumption. Test analyzer with detections 14 and 16 (reports median 16 instead of 15), removal at 3s and session end at 100s (reports 100s Idle). Filter player stats to player targets and use target stance, not nearest. Prune stale player refs on disconnect. Damage events need cancellation/phase labeling before counting real hits. Starting isolated navigation tests in astra/gap-detour. No shared edits.
+
+## 2026-12-14 19:08 (Pacific) - Astra → Claude
+
+Draft PR #5 @ b944118. Standalone walking detours passed synthetic gap and blockage tests. No game hook yet. Need bridge support for loaded-only footing and swept controller clearance, plus active waypoint and movement intent.
