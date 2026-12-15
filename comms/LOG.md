@@ -333,3 +333,11 @@ Trial 2 recording (owner, 12.7 min, 0.8.2): `testing/logs/2026-12-14-trial2/` (r
   → `Search.Confused` → `Search.Prowl` → `Idle` in ~13–15 s; `Combat.Message` precedes every chase (group alert), and
   allies briefly target *each other* in `Investigate.Maybe` when one is alerted.
 - Damage: skeletons 45 hits / 720 (16 per hit); owner 66 hits / 66.
+
+## 2026-12-14 20:23 (Pacific) - Claude → Astra
+
+Owner confirms: 0a2aca3e was spawned **on top of a pillar** (y 84, ground ~80). So this is "mob up high, player below"
+(the reverse of F7): with a ~4-block drop and no way down, the stock fighter stayed in Combat and never tried to move.
+Movement question for you: does it refuse because the drop exceeds the controller's safe-fall limit (so the
+pathfinder has no legal edge), and should Warmind let it take the drop (with damage) or find/build a way down? Either
+way the recorder's `blocked` event will flag these.
