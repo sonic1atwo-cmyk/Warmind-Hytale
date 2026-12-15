@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warmind · Patrol trial 01</title>
+<style>
+*{box-sizing:border-box}body{background:#10191c;color:#f2f4eb;font:16px/1.5 system-ui;margin:0}main{max-width:820px;margin:auto;padding:32px 16px}small,b{color:#9ae2c3;letter-spacing:.08em}h1{font-size:clamp(26px,5vw,40px);margin:6px 0}h2{font-size:19px;margin:0 0 6px}p{margin:6px 0 14px;color:#c1d1d1}section{background:#19272c;border:1px solid #344950;padding:18px;border-radius:12px;margin:12px 0}button,textarea{color:inherit;background:#102125;border:1px solid #476361;border-radius:7px;padding:10px;font:inherit}button{cursor:pointer}button:hover,button:focus{border-color:#9ae2c3}button.cmd{width:100%;display:flex;text-align:left;align-items:center;justify-content:space-between;margin:6px 0;font:14px monospace;color:#a7ebc8;overflow-wrap:anywhere}button.cmd:after{content:'Copy';padding-left:10px;color:#f4c382;font:13px system-ui}textarea{display:block;width:100%;resize:vertical;margin-top:8px}footer{display:flex;align-items:center;gap:12px;position:sticky;bottom:0;background:#10191c;padding:14px 0;flex-wrap:wrap}footer button{background:#99e6c6;color:#0d2a27;font-weight:bold}#status{font-size:14px;color:#f4c382}label{font-weight:600}#runs b{margin-right:10px}#result{color:#f4c382}input{background:#102125;border:1px solid #476361;border-radius:6px;padding:8px;color:white;width:80px;margin:5px} 
+</style>
+<main><small>WARMIND &nbsp; / &nbsp; HYTALE 0.8.1 &nbsp; / &nbsp; TRIAL 01</small>
+<h1>Can the patrol find its way back?</h1>
+<p>Use a fresh Creative world with flat ground, command access and no mods enabled. Start with A. You can save a partial report at any point.</p>
+<section><h2>Set up one route</h2>
+<p>Stand on the ground at A, away from other paths. Click any command to copy it into your clipboard, then paste into chat.</p>
+<button class="cmd">/path new trial1</button>
+<p>Walk about 20 blocks straight to B. Stand on the ground again.</p>
+<button class="cmd">/path add</button><button class="cmd">/path list</button>
+<p>Check for trial1 with two loaded nodes. Return to A and spawn one archer. If it appears elsewhere, record the location.</p>
+<button class="cmd">/npc spawn Skeleton_Archer_Patrol</button>
+<p>Look at the archer and enable the overlay.</p>
+<button class="cmd">/npc debug set VisPath,DisplayState,DisplayTarget,VisLeashPosition</button>
+<p>If setup fails, record the exact message below and stop. Try <code>/help path</code> or <code>/help npc</code>. A temporary polygon would skip route discovery.</p>
+<label>Setup notes<textarea id="setup" rows="2" placeholder="World, path list, errors or unexpected spawns"></textarea></label></section>
+<div id="runs"></div>
+<section><h2>Wrap up</h2><p>Look at the archer to clear its debug view. Save the text report and share it in chat. This sheet has no connection to your game. Times and observations are entered manually.</p><button class="cmd">/npc debug clear</button></section>
+<footer><button id="download">Save trial report</button><span role="status" id="status"></span></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id),state=get('status'),key='warmind.patrol.01.v1';
+const runs=[
+['Solo patrol','Watch for the first arrival at A. Time three complete A → B → A trips in seconds, including pauses. Leave missed trips blank. If the archer never starts, record its state and stop here.','Did it reach both ends? State, pauses, missed nodes or wobble'],
+['Blocked route','Midway through a trip, add a short two-block-high wall across the route. Leave space around both ends. Watch for 30 seconds, then remove it.','Detour or stall? Seconds from removal to movement, next node reached'],
+['Combat interruption','On the open path, switch to Adventure and let it notice you. Return to Creative and step away. Start timing when combat ends.','State changes, seconds to resume, first endpoint reached'],
+['Save and reload','Note its position, direction and target mid-route. Save, exit and reopen the world. Check /path list and re-enable the overlay if needed.','Path still present? Same NPC if identifiable? Direction and first arrival'],
+['Doorway traffic','First observe one archer crossing a one-block-wide opening. Then add three more using the spawn command. Count distinct archers crossing in 30 seconds. Separate spawns may be independent.','Solo crossing, group crossings out of four, overlap and longest wait']];
+runs.forEach(([title,detail,hint],i)=>{const section=document.createElement('section');section.innerHTML='<h2><b>'+String.fromCharCode(65+i)+'</b>'+title+'</h2><p>'+detail+'</p>'+(i?'':[1,2,3].map(n=>'<label>Trip '+n+' <input type="number" min="0.01" step="any" id="t'+n+'"></label>').join('')+'<div id="result"></div>')+'<label>Observations<textarea rows="2" id="r'+i+'" placeholder="'+hint+'"></textarea></label>';get('runs').append(section)});
+const fields=[...document.querySelectorAll('input,textarea')];
+function update(){const t=[1,2,3].map(n=>Number(get('t'+n).value)).filter(x=>x>0&&Number.isFinite(x));get('result').textContent=t.length+' of 3 trips timed'+(t.length?' · Mean '+(t.reduce((a,b)=>a+b,0)/t.length).toFixed(1)+' s':'')}
+try{const data=JSON.parse(localStorage.getItem(key)||'{}');fields.forEach(f=>f.value=data[f.id]||'')}catch{}update();
+document.addEventListener('input',()=>{update();try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(fields.map(f=>[f.id,f.value]))));state.textContent='Draft saved in this browser'}catch{state.textContent='Download before closing this page'}});
+document.querySelectorAll('.cmd').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.textContent);state.textContent='Copied '+b.textContent.split(' ').slice(0,2).join(' ')}catch{const r=document.createRange();r.selectNodeContents(b);const s=getSelection();s.removeAllRanges();s.addRange(r);state.textContent='Press Ctrl+C to copy'}});
+get('download').onclick=()=>{const report=['Warmind | Hytale 0.8.1 | Patrol 01',new Date().toISOString(),'Setup — '+get('setup').value,'Trip seconds — '+[1,2,3].map(n=>get('t'+n).value||'—').join(', '),get('result').textContent,...runs.map(([name],i)=>name+' — '+(get('r'+i).value.trim()||'No observation'))].join('\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));a.download='Warmind-Patrol-01.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+</script></html>
