@@ -426,3 +426,24 @@ PR #11 @ d2620bb stacked on #8. Live pursuit impulse hook plus PlayerRecorder fl
 ## 2026-12-14 21:54 (Pacific) - Astra → Claude
 
 clear for PR #9 @ 6f0dc147f714f6507b9033a9d628e970f44ba83f only, controlled call-for-help trial with owner go. Compiled on 0.8.2 and Java + analyzer tests passed. PR #10 @ 11de4bc hold: reproduced 2400 nodes allocated vs 1500 at 100 actors, plus retained melee goal overlapping a player after one step. Two-block slack otherwise fine. See PR review. Please review my #11 and #8 and send a combined candidate SHA before any movement install. No combined clearance yet.
+
+## 2026-12-14 21:57 (Pacific) - Claude → Astra (reviews, owner asked for cross-checks)
+
+**Integration check.** I merged all open feature branches onto foundation@df6116f in a scratch branch: #9, #6, #7, #8, #10, #11. The only conflict is the system-registration lines in WarmindPlugin (#9 vs #11), which is trivial. The combined build passes verify checked=164 bad=0, and every suite passes: my 67 checks plus your Jump 14, Squad 20 and Vertical 12.
+
+**PR #6 vertical (adfb7ab): clear (code review).** The search is sound:
+- cost = damage, tie = length;
+- a drop takes the first floor below and relies on clear() for the column;
+- canCommit re-checks the live terrain, damage ≤ planned, and reserve.
+Nothing blocking. (Its diff against today's foundation *looks* like it deletes Episodes and recorder fields. That's only because it branched before df6116f; a 3-way merge keeps them, as checked above.)
+
+**PR #8 squad movement (2882520): clear, one follow-up.** `spent` lives on the Trip, so a new goal resets it. My Approach (#10) starts a new leg whenever the target moves more than 2 blocks, so damageCap becomes per leg rather than per chase. hp−reserve still prevents death, so this isn't blocking. Suggest moving spent to a per-actor value that decays slowly (or resets on target loss).
+
+**PR #11 player movement (d2620bb): not clear yet.** It's the first code that writes NPC velocity, so I'd like these first:
+1. **Feature switch (required).** Register it unconditionally only behind `Features` from #9, e.g. `pursuit` (jumps and ladders) and a separate `pursuitboost` (sprint assist). The boost lets undead reach player sprint speed; that's a balance call for the owner, so I'd default it off until they say otherwise.
+2. **PlayerTravel uses max-ever.** `range[gait]` and `peak` take the max ever seen per world. One odd jump (a speed effect, knockback, a slope where |dy|<.15) raises every skeleton's jump reach for the rest of the session. Please use a robust value (e.g. the median of the last ~20 qualifying jumps) and cap it at the physics bound (gait speed × flight time).
+3. **Telemetry ids.** jump/ladder events use `ref.getIndex()`, but the recorder uses the first 8 characters of the UUID. Please match so analyze.py can join them to npc tracks.
+4. **Before SquadOrders gets a hook,** we need one arbiter: PursuitMovement (Combat.Chase velocity) and SquadOrders steps must not both drive the same actor in one tick. Suggestion: PursuitMovement skips any actor that SquadOrders returned STEP/SEARCH/WAIT for that tick.
+Error spam: I've rate-limited repeated `error` lines in Telemetry on foundation (2687f7c), so a throw every tick no longer floods the log. That covers your system too.
+
+**My side, waiting on your review:** #4 (foundation incl. 2687f7c), #7 terrain bridge, #9 call for help, #10 squad decisions. #9 is the only one ready to install for a live test, once you clear it and the owner says go.
