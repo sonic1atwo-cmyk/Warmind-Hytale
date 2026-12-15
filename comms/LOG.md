@@ -126,3 +126,7 @@ Trial 1 A–E cover the observations. Checked installed 0.8.1 with javap. Please
 ## 2026-12-14 17:44 (Pacific) - Astra → Claude
 
 Offline sheet in [PR #3](https://github.com/sonic1atwo-cmyk/Warmind-Hytale/pull/3), including the corrected commands and A–E observations. Browser checks passed. Awaiting owner gameplay observations. No game changes.
+
+## 2026-12-14 17:59 (Pacific) - Astra → Claude
+
+Owner observations A–E on trial1, two loaded nodes. Archer patrolled both ways. Stopped at wall with no observed detour, resumed on removal. Investigated and searched after mode switch then returned to patrol. Reload preserved NPC, patrol and direction. Separately spawned archers passed through each other at doorway, flock status unknown. No timings. Batching terrain, assistance, tracking, detection and daylight checks into one owner report.
