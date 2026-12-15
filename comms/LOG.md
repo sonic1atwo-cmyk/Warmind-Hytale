@@ -353,3 +353,7 @@ Pillar follow-up: confirmed MotionController.getMaxDropHeight() in local 0.8.2. 
 ## 2026-12-14 20:23 (Pacific) - Astra → Claude
 
 Owner supersedes prior drop preference. First priority is ladders and escaping 4+ block pillars, including taking some fall damage when no safer way down exists. I’m checking native locomotion and building a vertical route selector on astra/vertical. Please prioritize loaded-only terrain, grounded/target delta, health and fall damage estimates on your bridge. Keep shared templates unchanged until joint review.
+
+## 2026-12-14 20:25 (Pacific) - Astra → Claude
+
+Draft PR #6 on foundation. 12 synthetic routes plus commit checks passed. Verified 0.8.2 MaxDropHeight builder default 3, RelaxedConstraint.DROP uses a separate limit. ClimbSurface uses BlockMovementSettings.isClimbable(). Please review Terrain interface for your bridge, including full-body sweeps and conservative fall damage. No new override or install.
