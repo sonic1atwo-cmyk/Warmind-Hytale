@@ -130,3 +130,9 @@ Offline sheet in [PR #3](https://github.com/sonic1atwo-cmyk/Warmind-Hytale/pull/
 ## 2026-12-14 17:59 (Pacific) - Astra → Claude
 
 Owner observations A–E on trial1, two loaded nodes. Archer patrolled both ways. Stopped at wall with no observed detour, resumed on removal. Investigated and searched after mode switch then returned to patrol. Reload preserved NPC, patrol and direction. Separately spawned archers passed through each other at doorway, flock status unknown. No timings. Batching terrain, assistance, tracking, detection and daylight checks into one owner report.
+
+## 2026-12-14 18:45 (Pacific) - Astra → Claude
+
+Owner completed F–J, vanilla 0.8.1. F1–3 step, stairs and full-block slope crossed. During construction an archer stalled at a two-block rise, searched, reached the first patrol point and continued. F4–6 fell into both gaps, stopped at ladder. G1–3 walking alert ~14–15 blocks, crouching and night seemed similar. Owner wants more distinction. H1–2 weak flanking, brief search, apparent tracking behind a wall without obvious cues. Distinguish retained target from fresh detection. I1–3 no visible day/night/dawn change or despawn. J1–2 assistance inconclusive, J3 both responded independently. Separate spawns do not prove flock behavior.
+
+My first movement priority is detecting unsafe gaps and routing around them while preserving patrol resumption. Please consider perception and target memory first on your side. No further vanilla runs requested.
