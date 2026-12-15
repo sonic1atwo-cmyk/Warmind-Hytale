@@ -41,7 +41,7 @@ public final class JumpArc {
      * speed is observed forward speed. A stationary actor cannot sprint-jump.
      */
     public Launch choose(Profile m,double x,double y,double z,double dx,double dz,
-                         double speed,double remaining,PlayerTravel measurements,double nominalTime) {
+                         double speed,double remaining,PlayerTravel measurements,double nominalTime,double targetRise) {
         if (!(m.sprint<=20 && m.lift<=30 && m.gravity>0 && m.lift>0 && m.walk>0 && m.run>=m.walk && m.sprint>=m.run)
             || Math.abs(Math.hypot(dx,dz)-1)>.001 || !Double.isFinite(speed+remaining+dx+dz)
             || Math.abs(y-Math.rint(y))>.06 || !supported(x,y,z)) return null;
@@ -49,23 +49,28 @@ public final class JumpArc {
         double ahead=radius+.48;
         int fx=cell(x+dx*ahead),fz=cell(z+dz*ahead);
         Block front=blocks.at(fx,cell(y),fz), below=blocks.at(fx,cell(y)-1,fz);
-        if(!front.loaded() || !below.loaded() || front.climbable() || below.climbable()
-            || (front.bodySafe() && below.support())) return null;
+        if(!front.loaded() || !below.loaded() || front.climbable() || below.climbable()) return null;
+        boolean flat=front.bodySafe() && below.support();
+        double highLift=targetRise>=1.95 ? measurements.ledgeLift(m.gravity,m.lift) : 0;
+        if(flat && highLift==0) return null;
         int gait=speed>=m.run*.9 ? 2 : speed>=m.walk*.9 ? 1 : 0;
         double cap=gait==2 ? m.sprint : gait==1 ? m.run : m.walk;
         double reach=measurements.limit(gait,cap*nominalTime);
-        for(int rise=0;rise<=1;rise++) {
-            double time=m.flight(rise);
+        // Start looking before the front edge for a high ledge. At the edge the body
+        // would already hit the wall on ascent. Require full landing support above.
+        for(int rise=flat?2:0;rise<=(highLift>0?2:1);rise++) {
+            Profile arc=rise==2 ? new Profile(m.walk,m.run,m.sprint,highLift,m.gravity) : m;
+            double time=arc.flight(rise);
             if(!(time>0 && time<=3)) continue;
             // Prefer a full-speed landing. Shorten the stride for a narrow platform.
-            for(double distance=Math.min(remaining,reach*time/m.flight(0));distance>=ahead+.25;distance-=.125) {
+            for(double distance=Math.min(remaining,Math.min(cap*time,reach*time/arc.flight(0)));distance>=ahead+.25;distance-=.125) {
                 double endX=x+dx*distance,endZ=z+dz*distance;
                 if(!supported(endX,y+rise,endZ) || !open(endX,y+rise,endZ)) continue;
-                int samples=(int)Math.ceil(Math.max(distance,m.lift*time)*8);
+                int samples=(int)Math.ceil(Math.max(distance,arc.lift*time)*8);
                 boolean ok=true;
                 for(int i=0;i<samples;i++) {
                     double u=(double)i/samples,t=time*u;
-                    if(!open(x+dx*distance*u,y+m.lift*t-.5*m.gravity*t*t,z+dz*distance*u)) {
+                    if(!open(x+dx*distance*u,y+arc.lift*t-.5*m.gravity*t*t,z+dz*distance*u)) {
                         ok=false;
                         break;
                     }
@@ -73,7 +78,7 @@ public final class JumpArc {
                 if(ok) {
                     double v=distance/time;
                     return new Launch(gait==2?"sprint":gait==1?"run":"walk",
-                                      v,m.lift,distance,rise);
+                                      v,arc.lift,distance,rise);
                 }
             }
         }

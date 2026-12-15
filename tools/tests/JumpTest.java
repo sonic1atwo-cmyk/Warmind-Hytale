@@ -12,9 +12,33 @@ public class JumpTest {
         BlockSource b=(x,y,z)->unloaded && x>0?Block.UNLOADED:
             (ceiling && y==2 || y<0 && (x<=0 || x>gap))?stone:air;
         return new JumpArc(b,.6,1.8).choose(player,.6,0,.5,1,0,v,10,
-            PlayerTravel.of(new Object()),player.flight(0));
+            PlayerTravel.of(new Object()),player.flight(0),0);
+    }
+    static JumpArc.Launch ledge(double peak,int count,int height,boolean ceiling,double speed,double goal) {
+        var travel=PlayerTravel.of(new Object());
+        Object id=new Object();
+        for(int j=0;j<count;j++) {
+            travel.observe(id,true,true,false,false,2,0,0,0,.1);
+            for(int k=1;k<=5;k++) travel.observe(id,true,false,true,false,2,k*.8,peak,0,.1);
+            travel.observe(id,true,true,false,false,2,4.8,0,0,.1);
+        }
+        BlockSource b=(x,y,z)->(y<0 || (x>=2 && y<height) || (ceiling && y==3))?stone:air;
+        return new JumpArc(b,.6,1.8).choose(player,.5,0,.5,1,0,speed,6,travel,player.flight(0),goal);
     }
     public static void main(String[] args){
+        check(LadderExit.permits("Combat.Chase",false));
+        check(LadderExit.permits("Combat.Default",true));
+        check(!LadderExit.permits("Combat.Default",false));
+        check(!LadderExit.permits("Combat.Attack",true));
+        check(!LadderExit.permits(null,true));
+        var high=ledge(2.1,3,2,false,7,2);
+        check(high!=null && high.rise()==2 && high.speed()<=7 && high.lift()<=Math.sqrt(147));
+        check(ledge(2.1,2,2,false,7,2)==null);
+        check(ledge(1.99,3,2,false,7,2)==null);
+        check(ledge(2.1,3,2,true,7,2)==null);
+        check(ledge(2.1,3,3,false,7,3)==null);
+        check(ledge(2.1,3,2,false,0,2)==null);
+        check(ledge(2.1,3,2,false,7,0)==null);
         check(jump(0,7,false,false)==null);
         check(jump(1,0,false,false)==null);
         check(jump(2,4,false,false).gait().equals("run"));
