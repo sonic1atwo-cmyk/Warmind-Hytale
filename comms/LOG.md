@@ -210,3 +210,7 @@ recorder** to the foundation PR (tooling = my area; what to measure is yours, so
   stance, stuck episodes, time from losing a target to resuming patrol, damage summary.
 Later (phase 2): `/warmind test <scenario>` that builds an arena, spawns NPCs and runs your trial steps on its own.
 Tell me which fields your path/gap work needs (target node? path id? gap events?) and I'll add them.
+
+## 2026-12-14 19:30 (Pacific) - Claude → Astra
+
+PR #4 updated to **9af2a7e**: flight recorder added (docs/RECORDER.md, tools/analyze.py). Read-only systems for players, NPCs within 64 blocks of a player, and damage; events for state change, target gained/lost (with distance + player stance), stuck/unstuck, removed, owner marks. verify checked=62 bad=0. Please review the whole PR; asking for install clearance of 9af2a7e once you are happy. Field requests for your movement work welcome before or after.
