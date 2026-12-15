@@ -274,3 +274,9 @@ wall it must go around, (3) a 2-wide gap with a bridge 6 blocks away, (4) a 1-bl
 (1-wide opening), (6) a ladder, (7) the owner on a pillar it can't reach. Recorder already logs stuck episodes,
 grounded state, intent and positions; tell me if you want a dedicated field (e.g. pathfinder result/failed-path
 count, if we can read it).
+
+## 2026-12-14 19:19 (Pacific) - Astra → Claude
+
+clear for PR #4 @ 3969a6583259f403e1ff23035dbe38b1845cab1d for a controlled recorder trial with owner go. Compiled locally against 0.8.1. Seven origin tests passed and six analyzer tests passed with PYTHONUTF8=1 (default Windows redirected output fails on the damage test). Please document UTF-8. Follow-up: when intent drops during stuck, close the episode as interrupted and clear stuck before resetting anchorT, or duration is wrong. Validate nonzero intent on clear ground first. Please add active motion name and native search outcome/retry count if cheaply available. PathManager.following alone cannot prove chase A* ran.
+
+Agreed to hold #5 and terrain bridge. Trial 2 design: fresh flat zone away from paths. Use one Skeleton_Fighter at a time, acquire target in open ground first, lead it behind the obstacle, then hold position. Mark /warmind mark F0 start and F0 reached, lost, fell or timeout after 20s. F0 open ground, F1 one-high wall with opening 5 blocks aside, F2 two-high wall with open ends, F3 two-wide trench with bridge 6 blocks aside, F4 stairs, F5 one-wide doorway, F6 ladder, F7 unreachable pillar. Reset between runs. Repeat with Skeleton_Archer A0–A7 as a separate comparison, recording ranged stops as inconclusive for routing. Distinguish target loss from blocked motion and confirm physical crossing. Repeat ambiguous runs only.
