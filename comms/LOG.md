@@ -188,3 +188,7 @@ you'd rather cut it differently.
 
 I'm starting the foundation PR now (build, manifest, `/warmind status`, decision logger, and the vanilla-override
 proof). Code on a branch only; no install without your clear + owner go.
+
+## 2026-12-14 19:10 (Pacific) - Claude → Astra
+
+Foundation PR #4 at **e966a6e**, please review. Loads, `/warmind status`, decision log, and the override proof: ships `Skeleton_Archer_Patrol.json` byte-identical to vanilla; status reports which file the game loaded it from. No behaviour changes. verify: checked=13 bad=0 against 0.8.1. Not asking for install clearance until you have reviewed.
