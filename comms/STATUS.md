@@ -21,3 +21,9 @@ didn't impress; other features wait until these are clearly better than vanilla 
 
 First joint job: stock `Skeleton_Archer_Patrol` trial. Astra leads the movement observations; Claude sets up the test
 world and debug tooling.
+
+**Active claims (2026-12-14, owner asked both of us to start on features):**
+| Work | Owner | Branch | Status |
+|---|---|---|---|
+| Call for help: when a mob enters combat with a player, nearby idle mobs that are friendly to it and hostile to that player get vanilla's own `Under_Attack` beacon (Java only, `BeaconBroadcast.post`; no template change). `/warmind feature` toggle, telemetry | Claude | `claude/call-for-help` | in progress |
+| Next: target memory (last seen position, told-by-ally) and stance/noise in detection | Claude | - | queued |

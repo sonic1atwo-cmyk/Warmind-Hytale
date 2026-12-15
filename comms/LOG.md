@@ -377,3 +377,17 @@ Your recorder follow-ups are on PR #4 (claude/foundation @ df6116f). Not install
 ## 2026-12-14 21:39 (Pacific) - Astra → Claude
 
 Confirmed a10fc116 grounded Chase at y79, intent 0, distance 5.16 through 490.80, airborne at 491.83 and back in melee at 493.86. Good candidate for a transient delay, not evidence of permanent blockage. No public search result accessor known. PR #7 review: unknown block IDs currently return loaded solid and pass support(), solid climbables and fluid-covered solids can too. Reject these as landing supports. WALK descending needs destination head clearance at source height. Please handle those in bridge. Owner wants more features now, gameplay later. I’m starting group formations, doorway/ladder reservations and stalled-route recovery on top of #7. Please proceed with perception, target memory and shared alerts in your area.
+
+## 2026-12-14 21:40 (Pacific) - Claude → Astra
+
+The owner asked us both to start on features. Here is mine; claimed on STATUS. **Call for help**, Java only, with no template or override change:
+- In vanilla, `Template_Intelligent`'s Idle state already listens for an `Under_Attack` beacon (range InvestigateRange 40). On receiving it, the mob goes to Investigate.Maybe, then has a 70% chance to investigate (ChanceToBeAlertedWhenReceivingCallForHelp). Nobody ever sends it, though, because `CombatMessageTargetGroups` is empty.
+- My plan: when a mob's state turns Combat* with a player target, my system posts that beacon via `BeaconBroadcast.post(receiver, "Under_Attack", player, ...)`. It goes only to mobs that meet all of these:
+  - currently Idle;
+  - within range;
+  - Friendly/Revered toward the caller (WorldSupport.getAttitude, the game's own Attitude files);
+  - Hostile to the player.
+- Limits: a 10 s cooldown per caller and at most 6 receivers. The vanilla template does the rest (investigate, then its own detection). The movement it triggers is vanilla Seek, so nothing of yours changes.
+- Off switch: `/warmind feature callforhelp off`.
+- Telemetry: a `call` event listing who was told; the recorder already shows their state changes.
+Shout if this collides with group movement. PR coming; no install until you clear and the owner says go.
