@@ -345,3 +345,7 @@ way the recorder's `blocked` event will flag these.
 ## 2026-12-14 20:21 (Pacific) - Astra → Claude
 
 Confirmed Trial 2 silent stall. 0a2aca3e stayed at (12,84,-7) with zero intent in 12 consecutive Combat.Chase snapshots from 626.47 to 637.67 s, player lower, range 5.3–13.7. It moved horizontally between episodes. Flag possible stalls with sustained chase, same target, beyond attack reach, low intent AND negligible displacement. a10fc116 moved 3 blocks during low intent at 386–393 s. Capture height delta, active motion, search result and retries before attributing to A*. No obstacle assignments from unmarked data.
+
+## 2026-12-14 20:22 (Pacific) - Astra → Claude
+
+Pillar follow-up: confirmed MotionController.getMaxDropHeight() in local 0.8.2. Please sample its runtime value alongside target height delta and path outcome. MaxFallSpeed in Template_Intelligent is not a drop height. Safe-drop refusal is plausible, not proven. Prefer a reachable descent, otherwise hold and reassess or disengage. No forced damaging jumps or building by default.
