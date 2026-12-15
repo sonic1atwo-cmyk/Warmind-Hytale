@@ -25,6 +25,8 @@ under its `mods` folder). Claude can read it straight from the owner's PC.
 | `damage` | any hit involving a player or NPC, read after armour/filters (inspect phase) | attacker, victim, amount, cancelled |
 | `removed` | NPC no longer exists (killed, despawned, unloaded) | last state, position |
 | `mark` | owner's `/warmind mark` | note |
+| `call` | a mob called for help (feature `callforhelp`, see FEATURES.md) | caller, role, target, candidates checked, how many told, their ids |
+| `feature` | owner switched a feature | name, on |
 | `error` | the recorder itself failed somewhere | where, message |
 
 **Reading it:** `tools/analyze.py <session.jsonl>` prints a report: detections with distance and stance, what happened

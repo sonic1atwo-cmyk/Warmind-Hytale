@@ -1,0 +1,50 @@
+import dev.warmind.hytale.nav.*;
+import dev.warmind.hytale.bridge.*;
+
+public class JumpTest {
+    static final Block stone=new Block(true,true,false,false,false,0,"stone");
+    static final Block air=new Block(true,false,true,false,false,0,"air");
+    static final Block ladder=new Block(true,false,true,false,true,0,"ladder");
+    static final JumpArc.Profile player=new JumpArc.Profile(1.65,5.5,7,11.8,35);
+    static int checks;
+    static void check(boolean x){if(!x)throw new AssertionError("check "+(checks+1));checks++;}
+    static JumpArc.Launch jump(int gap,double v,boolean ceiling,boolean unloaded){
+        BlockSource b=(x,y,z)->unloaded && x>0?Block.UNLOADED:
+            (ceiling && y==2 || y<0 && (x<=0 || x>gap))?stone:air;
+        return new JumpArc(b,.6,1.8).choose(player,.6,0,.5,1,0,v,10,
+            PlayerTravel.of(new Object()),player.flight(0));
+    }
+    public static void main(String[] args){
+        check(jump(0,7,false,false)==null);
+        check(jump(1,0,false,false)==null);
+        check(jump(2,4,false,false).gait().equals("run"));
+        check(jump(4,4,false,false)==null);
+        check(jump(4,7,false,false).gait().equals("sprint"));
+        check(jump(5,7,false,false)==null);
+        check(jump(2,7,true,false)==null);
+        check(jump(2,7,false,true)==null);
+        for(int missing:new int[]{-1,1,2}){
+            BlockSource b=(x,y,z)->x==0 && y>=0 && y<4 && y!=missing?ladder:x==1 && y==3?stone:air;
+            var exit=LadderExit.find(b,new JumpArc(b,.6,1.8),0,0,0,3,0,10);
+            check(missing==-1 ? exit!=null && exit.top()==4 && exit.dx()==1 : exit==null);
+        }
+        var measured=PlayerTravel.of(new Object());
+        Object id=new Object();
+        measured.observe(id,true,true,false,false,2,0,0,0,.1);
+        for(int i=1;i<=5;i++)measured.observe(id,true,false,true,false,2,i*.7,1.6,0,.1);
+        measured.observe(id,true,true,false,false,2,4.2,0,0,.1);
+        check(measured.limit(2,9)==4.2 && measured.limit(1,3)==3);
+        check(Math.abs(measured.lift(10,10)-Math.sqrt(32))<.001);
+        measured.observe(id,false,true,false,false,2,8,0,0,.1);
+        check(measured.limit(2,9)==4.2);
+        check(measured.limit(2,3)==3 && measured.lift(10,4)==4);
+        for(int n=0;n<22;n++) {
+            measured.observe(id,true,true,false,false,2,0,0,0,.1);
+            for(int i=1;i<=5;i++) measured.observe(id,true,false,true,false,2,i*.7,n==1?2.8:1.5,0,.1);
+            measured.observe(id,true,true,false,false,2,n==1?9:4,0,0,.1);
+            if(n==1) check(measured.limit(2,10)==4.2);
+        }
+        check(measured.limit(2,10)==4 && measured.lift(10,10)==Math.sqrt(30));
+        System.out.println("PASS "+checks+" jump and ladder checks");
+    }
+}

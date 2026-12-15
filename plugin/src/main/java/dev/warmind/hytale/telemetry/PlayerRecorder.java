@@ -57,6 +57,10 @@ public final class PlayerRecorder extends EntityTickingSystem<EntityStore> {
             PlayerRef pr = chunk.getComponent(index, PlayerRef.getComponentType());
             String name = pr == null ? "player" : pr.getUsername();
             MovementStatesComponent msc = chunk.getComponent(index, MovementStatesComponent.getComponentType());
+            var motion=msc==null?null:msc.getMovementStates();
+            if(motion!=null) dev.warmind.hytale.nav.PlayerTravel.of(store.getExternalData().getWorld()).observe(ref,
+                !(motion.flying || motion.swimming || motion.inFluid || motion.gliding || motion.mantling || motion.mounting || motion.passenger || motion.sliding || motion.rolling || motion.crouching),
+                motion.onGround,motion.jumping,motion.climbing,motion.sprinting?2:motion.running?1:motion.walking?0:-1,p.x,p.y,p.z,dt);
             String stance = stance(msc == null ? null : msc.getMovementStates());
             String world = store.getExternalData().getWorld().getName();
             List<Seen> list = PLAYERS.computeIfAbsent(world, w -> new CopyOnWriteArrayList<>());

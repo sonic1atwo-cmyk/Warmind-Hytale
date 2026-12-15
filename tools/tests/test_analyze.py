@@ -45,4 +45,10 @@ out = run([{"t":0,"ev":"session"},{"t":1,"ev":"seen","id":"d","role":"Skel"},
            {"t":33,"ev":"unstuck","id":"d","reason":"interrupted","after":3}])
 check("blocked row shows dy, health, max drop and reason", "| 9.2 | -5.0 | True | 80/100 | 3.0 |" in out and "| 15.0 | target_lost |" in out)
 check("stuck row shows interrupted", "| 3.0 | interrupted |" in out)
+# call for help: who was told and what they did next
+out = run([{"t":0,"ev":"session"},{"t":1,"ev":"seen","id":"e","role":"Skel"},{"t":1,"ev":"seen","id":"f","role":"Skel"},
+           {"t":1,"ev":"state","id":"f","from":None,"to":"Idle"},
+           {"t":5,"ev":"call","id":"e","role":"Skel","target":"player:P","candidates":3,"told":1,"receivers":"f"},
+           {"t":5.2,"ev":"state","id":"f","from":"Idle","to":"Investigate.Maybe"}])
+check("call row lists receiver and its next state", "| 1 of 3 nearby | f | f:Investigate.Maybe |" in out)
 sys.exit(1 if fails else 0)
