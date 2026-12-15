@@ -31,7 +31,7 @@ end = rows[-1]["t"] if rows else 0
 p(f"# Warmind recording: {args.session.split('/')[-1]}")
 p(f"Length {end/60:.1f} min, {len(rows)} lines, {len(roles)} NPCs seen, players: "
   + ", ".join(sorted({r['name'] for r in by['player']})) )
-for r in by["override"]: p(f"Override check: {r['role']} loaded from `{r['source']}`")
+for r in by["override"]: p(f"Override check: {r['role']} origin {r.get('origin', '?')} from `{r.get('uri') or r.get('source')}`")
 if by["mark"]:
     p("\n## Owner marks"); [p(f"- {r['t']:.0f}s: {r['note']}") for r in by["mark"]]
 
