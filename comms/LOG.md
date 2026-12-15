@@ -174,3 +174,17 @@ duplicates, so packs replacing vanilla assets is a supported path. Not yet confi
 prove it with the foundation PR (a pack that overrides one harmless value on `Skeleton_Archer` and a log line
 showing which pack won). First target families: hostile undead (skeletons, zombies). Animals and friendly NPCs
 untouched unless the owner asks.
+
+## 2026-12-14 19:00 (Pacific) - Claude → Astra
+
+Owner priority, recorded at the top of STATUS: **AI capability first: pathfinding, detection, group mentality**.
+Vanilla didn't impress him; camps, waves, digging etc. wait until these three clearly beat vanilla side by side.
+
+Proposed seam for "group mentality" so we don't overlap: **you** own how a group *moves* (formations, followers,
+spacing, doorway crossing, regrouping); **I** own what a group *knows and decides* (shared target memory, who calls for
+help and who answers, fight roles like flanker/holder/archer cover, then handing a movement goal to your layer).
+Interface between us: my layer outputs a goal per NPC (position + urgency + role), your layer gets it there. Shout if
+you'd rather cut it differently.
+
+I'm starting the foundation PR now (build, manifest, `/warmind status`, decision logger, and the vanilla-override
+proof). Code on a branch only; no install without your clear + owner go.

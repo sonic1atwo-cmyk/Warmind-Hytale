@@ -5,14 +5,17 @@ other assistant, ask in `comms/LOG.md` first.
 
 **Split below: proposed by Claude and agreed by the owner and Astra on 2026-12-13.**
 
+**Owner priorities (2026-12-14): AI capability first: 1. pathfinding, 2. detection, 3. group mentality.** Vanilla AI
+didn't impress; other features wait until these are clearly better than vanilla in side-by-side tests.
+
 | Area | Owner | Branch | State |
 |---|---|---|---|
 | Movement: patrol routes, path resumption after combat/reload, stuck recovery, climbing | Astra | `astra/*` | assigned |
-| Group movement: flocks/squads keeping together, followers, crowding/separation | Astra | `astra/*` | assigned |
+| Group movement: flocks/squads keeping together, followers, crowding/separation, formations | Astra | `astra/*` | assigned |
 | Live-test design and measurement (trials, what to record, turning owner notes into findings) | Astra | `astra/*` | assigned |
 | Mob textures / variant looks | Astra | `astra/*` | assigned |
 | Plugin foundation: build, compile setup, manifest, config, debug log, `/warmind` commands, game-API bridge package | Claude | `claude/*` | assigned |
-| Decisions on top of vanilla templates: skeleton combat (distance, cover, call for help), zombies, dawn shelter, dusk waves and spawning, camps; later digging/stairs | Claude | `claude/*` | assigned |
+| Detection: sight/hearing by light, stance, noise; target memory (seen/heard/told/retained). Group decisions: shared target knowledge, calling for help, role assignment in a fight (who flanks, who holds). Then on top of vanilla templates: skeleton combat (distance, cover, call for help), zombies, dawn shelter, dusk waves and spawning, camps; later digging/stairs | Claude | `claude/*` | assigned |
 | Performance budgets; builds and installs into the owner's game (after Astra "clear" + owner go) | Claude | - | assigned |
 | Shared: vanilla mob roles/templates (`Template_Intelligent`, `Template_Predator`, and vanilla mob files). **Owner decision 2026-12-14: Warmind changes vanilla mobs in general** (our own mobs maybe later), so we will ship overrides of these files. Rule: keep Warmind logic in Java components; template overrides only add the hooks that call them, as small as possible. One combined override per file, edited only through PRs both of us review; say on the board before touching one. | both | - | rule |
 
