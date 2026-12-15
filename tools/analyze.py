@@ -22,6 +22,10 @@ roles = {r["id"]: r.get("role") for r in by["seen"]}
 out = []
 def p(s=""): out.append(s)
 def f(x, n=1): return "-" if x is None else (f"{x:.{n}f}" if isinstance(x, (int, float)) else str(x))
+def median(v):
+    v = sorted(v); n = len(v)
+    return None if n == 0 else (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2)
+def num(x): return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 end = rows[-1]["t"] if rows else 0
 p(f"# Warmind recording: {args.session.split('/')[-1]}")
@@ -32,50 +36,68 @@ if by["mark"]:
     p("\n## Owner marks"); [p(f"- {r['t']:.0f}s: {r['note']}") for r in by["mark"]]
 
 p("\n## Detections (target gained)")
-p("| t (s) | NPC | role | target | distance | player stance | state |"); p("|---|---|---|---|---|---|---|")
+p("| t (s) | NPC | role | target | distance | target's stance | state |"); p("|---|---|---|---|---|---|---|")
 for r in by["target"]:
     if "gained" in r:
-        p(f"| {r['t']:.0f} | {r['id']} | {roles.get(r['id'])} | {r['gained']} | {f(r.get('dist'))} | {r.get('playerStance') or '-'} | {r.get('state') or '-'} |")
-gd = [r["dist"] for r in by["target"] if "gained" in r and isinstance(r.get("dist"), (int, float))]
-if gd: p(f"\nDetection distance: min {min(gd):.1f}, median {sorted(gd)[len(gd)//2]:.1f}, max {max(gd):.1f} ({len(gd)} detections)")
+        p(f"| {r['t']:.0f} | {r['id']} | {roles.get(r['id'])} | {r['gained']} | {f(r.get('dist'))} | {r.get('targetStance') or '-'} | {r.get('state') or '-'} |")
+# statistics: only detections of players (an NPC targeting another NPC says nothing about how players are seen)
+pd = [r for r in by["target"] if "gained" in r and str(r["gained"]).startswith("player:") and num(r.get("dist"))]
+gd = [r["dist"] for r in pd]
+if gd: p(f"\nPlayer detection distance: min {min(gd):.1f}, median {median(gd):.1f}, max {max(gd):.1f} ({len(gd)} detections)")
 stance = collections.defaultdict(list)
-for r in by["target"]:
-    if "gained" in r and isinstance(r.get("dist"), (int, float)): stance[r.get("playerStance") or "?"].append(r["dist"])
-for s, v in sorted(stance.items()): p(f"- stance {s}: {len(v)} detections, median distance {sorted(v)[len(v)//2]:.1f}")
+for r in pd: stance[r.get("targetStance") or "unknown"].append(r["dist"])
+for k, v in sorted(stance.items()): p(f"- target {k}: {len(v)} detections, median distance {median(v):.1f}")
 
 p("\n## Losing a target, and getting back to normal")
-p("| t (s) | NPC | lost | states after | back to idle/patrol after (s) |"); p("|---|---|---|---|---|")
+p("Idle is a state; *resumed route* means it is following a path again and actually asking to move.")
+p("| t (s) | NPC | lost | states after | Idle after (s) | resumed route after (s) |"); p("|---|---|---|---|---|---|")
 states = collections.defaultdict(list)
 for r in by["state"]: states[r["id"]].append(r)
+def resumed(nid, t0):
+    following = False
+    for r in rows:
+        if r.get("id") != nid or r["t"] < t0: continue
+        if r["ev"] == "route": following = bool(r.get("following"))
+        if r["ev"] == "move" and (following or r.get("following")): return r["t"]
+        if r["ev"] == "npc" and r.get("following") and num(r.get("intent")) and r["intent"] > 0.05: return r["t"]
+    return None
 for r in by["target"]:
     if "lost" in r:
         after = [s for s in states[r["id"]] if s["t"] >= r["t"]]
         back = next((s for s in after if s["to"].startswith("Idle")), None)
+        res = resumed(r["id"], r["t"])
         seq = " > ".join(s["to"] for s in after[:5])
-        p(f"| {r['t']:.0f} | {r['id']} | {r['lost']} | {seq or '-'} | {f(back['t'] - r['t']) if back else 'not seen'} |")
+        p(f"| {r['t']:.0f} | {r['id']} | {r['lost']} | {seq or '-'} | {f(back['t'] - r['t']) if back else 'not seen'} | {f(res - r['t']) if res is not None else 'not seen'} |")
 
-p("\n## Stuck episodes (moved < 0.5 blocks for 4 s while not idle)")
-p("| t (s) | NPC | role | state | where | freed after (s) |"); p("|---|---|---|---|---|---|")
+p("\n## Stuck episodes (asking to move for 4 s but moved < 0.5 blocks)")
+p("| t (s) | NPC | role | state | on route | grounded | where | freed after (s) |"); p("|---|---|---|---|---|---|---|---|")
 unst = collections.defaultdict(list)
 for r in by["unstuck"]: unst[r["id"]].append(r)
 for r in by["stuck"]:
     u = next((x for x in unst[r["id"]] if x["t"] >= r["t"]), None)
-    p(f"| {r['t']:.0f} | {r['id']} | {roles.get(r['id'])} | {r.get('state')} | {f(r['x'],0)},{f(r['y'],0)},{f(r['z'],0)} | {f(u['after']) if u else 'never'} |")
+    p(f"| {r['t']:.0f} | {r['id']} | {roles.get(r['id'])} | {r.get('state')} | {f(r.get('following'))} | {f(r.get('grounded'))} | {f(r['x'],0)},{f(r['y'],0)},{f(r['z'],0)} | {f(u['after']) if u else 'never'} |")
 
 p("\n## Per-NPC timeline (time spent in each state)")
+gone = {r["id"]: r["t"] for r in by["removed"]}
 for nid, sl in states.items():
+    stop = gone.get(nid, end)
     spent = collections.Counter()
-    for a, b in zip(sl, sl[1:] + [{"t": end}]): spent[a["to"]] += b["t"] - a["t"]
+    for a, b in zip(sl, sl[1:] + [{"t": stop}]):
+        if a["t"] < stop: spent[a["to"]] += min(b["t"], stop) - a["t"]
     snaps = [r for r in by["npc"] if r["id"] == nid]
     dist = sum(((a["x"]-b["x"])**2 + (a["z"]-b["z"])**2) ** 0.5 for a, b in zip(snaps, snaps[1:]))
     p(f"- **{nid}** ({roles.get(nid)}): " + ", ".join(f"{k} {v:.0f}s" for k, v in spent.most_common())
       + f"; walked ~{dist:.0f} blocks; {len(sl)} state changes")
 
 if by["damage"]:
-    p("\n## Damage"); c = collections.Counter((r.get("attacker"), r.get("victim")) for r in by["damage"])
+    real = [r for r in by["damage"] if not r.get("cancelled")]
+    p("\n## Damage (after armour/filters; cancelled hits not counted)")
+    c = collections.Counter((r.get("attacker"), r.get("victim")) for r in real)
     tot = collections.defaultdict(float)
-    for r in by["damage"]: tot[(r.get("attacker"), r.get("victim"))] += r.get("amount") or 0
+    for r in real: tot[(r.get("attacker"), r.get("victim"))] += r.get("amount") or 0
     for (a, v), n in c.most_common(): p(f"- {a} → {v}: {n} hits, {tot[(a, v)]:.0f} damage")
+    nc = len(by["damage"]) - len(real)
+    if nc: p(f"- cancelled hits: {nc}")
 if by["removed"]:
     p("\n## Removed (died, despawned or unloaded)"); [p(f"- {r['t']:.0f}s {r['id']} ({r.get('role')}) last state {r.get('state')}") for r in by["removed"]]
 if by["error"]:

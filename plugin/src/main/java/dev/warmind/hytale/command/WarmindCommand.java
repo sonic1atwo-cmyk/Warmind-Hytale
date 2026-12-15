@@ -25,14 +25,17 @@ public final class WarmindCommand extends CommandBase {
             ctx.sendMessage(Message.raw("Marked in the recording: " + note));
             return;
         }
-        String source = Game.roleSource("Skeleton_Archer_Patrol");
-        boolean ours = source.toLowerCase(java.util.Locale.ROOT).contains("warmind");
+        Game.RoleSource source = Game.roleSource("Skeleton_Archer_Patrol", WarmindPlugin.get().getFile());
         ctx.sendMessage(Message.raw("Warmind " + WarmindPlugin.VERSION + " loaded."));
         ctx.sendMessage(Message.raw("Decision log: " + DecisionLog.path()));
         ctx.sendMessage(Message.raw("Recording to: " + Telemetry.path()));
-        ctx.sendMessage(Message.raw("Skeleton_Archer_Patrol loaded from: " + source));
-        ctx.sendMessage(Message.raw(ours ? "Vanilla override: WORKING (our copy is in use)"
-                : "Vanilla override: NOT in use (the game's own file won)"));
-        DecisionLog.write("command", "status", "override=" + (ours ? "ours" : "vanilla") + " source=" + source);
+        ctx.sendMessage(Message.raw("Skeleton_Archer_Patrol loaded from: " + source.uri()));
+        ctx.sendMessage(Message.raw(switch (source.origin()) {
+            case OURS -> "Vanilla override: WORKING (our copy is in use)";
+            case VANILLA -> "Vanilla override: NOT in use (the game's own Assets.zip won)";
+            case OTHER -> "Vanilla override: NOT in use (another pack supplies this role)";
+            case UNKNOWN -> "Vanilla override: UNKNOWN (couldn't tell where the role came from)";
+        }));
+        DecisionLog.write("command", "status", "override=" + source.origin() + " uri=" + source.uri());
     }
 }

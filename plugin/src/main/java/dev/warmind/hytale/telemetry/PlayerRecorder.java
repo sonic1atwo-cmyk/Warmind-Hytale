@@ -30,6 +30,19 @@ public final class PlayerRecorder extends EntityTickingSystem<EntityStore> {
 
     public record Seen(Ref<EntityStore> ref, String name, double x, double y, double z, String stance) { }
 
+    /** Drop players that left or changed world (their Ref is no longer valid). Called by NpcRecorder's sweep too. */
+    static void prune() {
+        for (List<Seen> list : PLAYERS.values()) list.removeIf(s -> !s.ref().isValid());
+    }
+
+    /** Latest stance of a specific player entity, or null when we don't know it. */
+    static String stanceOf(String world, Ref<EntityStore> ref) {
+        List<Seen> list = PLAYERS.get(world);
+        if (list == null) return null;
+        for (Seen s : list) if (s.ref().equals(ref)) return s.stance();
+        return null;
+    }
+
     @Override
     public Query<EntityStore> getQuery() { return Player.getComponentType(); }
 
@@ -53,6 +66,7 @@ public final class PlayerRecorder extends EntityTickingSystem<EntityStore> {
             Double last = lastSnap.get(ref);
             if (last == null || now - last >= 1.0) {
                 lastSnap.put(ref, now);
+                lastSnap.keySet().removeIf(r -> !r.isValid());
                 Telemetry.emit("player", "world", world, "name", name, "x", p.x, "y", p.y, "z", p.z, "stance", stance);
             }
         } catch (RuntimeException e) {

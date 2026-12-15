@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Checks for tools/analyze.py, including the cases from Astra's review of 9af2a7e. Run: python3 tools/tests/test_analyze.py"""
+import json, subprocess, sys, tempfile, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+def run(lines):
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as fh:
+        for l in lines: fh.write(json.dumps(l) + "\n")
+    return subprocess.run([sys.executable, os.path.join(HERE, "..", "analyze.py"), fh.name], capture_output=True, text=True, check=True).stdout
+fails = 0
+def check(name, cond):
+    global fails
+    print(("ok   " if cond else "FAIL ") + name); fails += 0 if cond else 1
+
+# median of 14 and 16 is 15
+out = run([{"t":0,"ev":"session"},{"t":1,"ev":"seen","id":"a","role":"R"},
+           {"t":2,"ev":"target","id":"a","gained":"player:P","dist":14,"targetStance":"walk"},
+           {"t":3,"ev":"target","id":"a","lost":"player:P"},
+           {"t":4,"ev":"target","id":"a","gained":"player:P","dist":16,"targetStance":"walk"},
+           {"t":5,"ev":"target","id":"a","gained":"npc:Goblin","dist":2}])
+check("median of 14 and 16 is 15", "median 15.0" in out)
+check("NPC targets excluded from player stats", "(2 detections)" in out)
+check("uses target's stance", "target walk: 2 detections" in out)
+
+# removal at 3 s, session end at 100 s: Idle should be 2 s, not 99
+out = run([{"t":0,"ev":"session"},{"t":1,"ev":"seen","id":"b","role":"R"},{"t":1,"ev":"state","id":"b","from":None,"to":"Idle"},
+           {"t":3,"ev":"removed","id":"b","role":"R","state":"Idle"},{"t":100,"ev":"session_end"}])
+check("timeline stops at removal", "Idle 2s" in out and "Idle 99s" not in out)
+
+# Idle vs real route resumption
+out = run([{"t":0,"ev":"session"},{"t":1,"ev":"seen","id":"c","role":"R"},
+           {"t":2,"ev":"target","id":"c","lost":"player:P"},{"t":3,"ev":"state","id":"c","from":"Search","to":"Idle"},
+           {"t":3,"ev":"route","id":"c","following":True},{"t":9,"ev":"move","id":"c","following":True}])
+check("Idle after 1 s, resumed route after 7 s", "| 1.0 | 7.0 |" in out)
+
+# cancelled damage not counted
+out = run([{"t":0,"ev":"session"},{"t":1,"ev":"damage","attacker":"player:P","victim":"npc:R","amount":5,"cancelled":False},
+           {"t":2,"ev":"damage","attacker":"player:P","victim":"npc:R","amount":5,"cancelled":True}])
+check("cancelled hit excluded", "1 hits, 5 damage" in out and "cancelled hits: 1" in out)
+sys.exit(1 if fails else 0)

@@ -4,48 +4,73 @@ import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.dependency.Dependency;
+import com.hypixel.hytale.component.dependency.Order;
+import com.hypixel.hytale.component.dependency.SystemDependency;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.path.IPath;
+import com.hypixel.hytale.server.core.universe.world.path.IPathWaypoint;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.hypixel.hytale.server.npc.entities.PathManager;
+import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
+import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
+import com.hypixel.hytale.server.npc.systems.RoleSystems;
 import org.joml.Vector3d;
 
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Watches every NPC near a player and writes what it is doing:
- * - "npc" snapshot once a second while a player is within {@link #RANGE} blocks;
- * - events straight away: state change, target gained/lost, stuck/unstuck, removed.
- * Only reads; never changes an NPC. Not parallel within a world; one instance is shared by all worlds, hence the concurrent map.
+ * Watches every NPC near a player and writes what it is doing. Only reads; never changes an NPC.
+ * - "npc" snapshot once a second while a player is within {@link #RANGE} * 1.5 blocks;
+ * - events straight away: state change, target gained/lost, route on/off, move/pause, stuck/unstuck, removed.
+ *
+ * "Intent" = length of the role's body-steering translation this tick: > {@link #INTENT_MOVING} means the AI is
+ * asking to move, ~0 means it is standing on purpose (e.g. a patrol pause). Stuck = asking to move for
+ * {@link #STUCK_WINDOW} s but moved less than {@link #STUCK_DISTANCE}: this no longer looks at the state name,
+ * because stock patrols walk their route while in the Idle state (Astra's review of 9af2a7e).
+ * The next waypoint is *inferred* (the waypoint the steering points at best); the game keeps the real index inside
+ * the running Path motion, which we can't read. Lines say "wpInferred": true.
  */
 public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
     static final double RANGE = 64, SNAPSHOT_EVERY = 1.0, STUCK_WINDOW = 4.0, STUCK_DISTANCE = 0.5;
+    static final double INTENT_MOVING = 0.05, INTENT_DEBOUNCE = 0.5;
 
     private static final class Track {
-        String id, role, state, target;
+        String id, role, state, target, pathId;
         double lastSnap = -1e9, anchorT, ax, ay, az, x, y, z;
-        boolean stuck, wanted;
+        boolean stuck, wanted, following, moving;
+        double intentFlipT; boolean intentCandidate;
     }
 
-    private final Map<Ref<EntityStore>, Track> tracks = new ConcurrentHashMap<>(); // one instance serves every world thread
-    private double lastSweep;
+    private final Map<Ref<EntityStore>, Track> tracks = new ConcurrentHashMap<>(); // one instance serves every world
+    private volatile double lastSweep;
 
     @Override
     public Query<EntityStore> getQuery() { return NPCComponent.getComponentType(); }
+
+    /** Run after the NPC behaviour tick, so the steering we read is this tick's decision, not a cleared one. */
+    @Override
+    public Set<Dependency<EntityStore>> getDependencies() {
+        return Set.of(new SystemDependency<>(Order.AFTER, RoleSystems.BehaviourTickSystem.class));
+    }
 
     @Override
     public void tick(float dt, int index, ArchetypeChunk<EntityStore> chunk, Store<EntityStore> store,
                      CommandBuffer<EntityStore> buffer) {
         try {
             double now = Telemetry.now();
-            if (now - lastSweep > 5) { sweep(); lastSweep = now; }
+            if (now - lastSweep > 5) { lastSweep = now; sweep(); }
             Ref<EntityStore> ref = chunk.getReferenceTo(index);
             NPCComponent npc = chunk.getComponent(index, NPCComponent.getComponentType());
             TransformComponent tf = chunk.getComponent(index, TransformComponent.getComponentType());
@@ -69,53 +94,109 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
             tr.x = p.x; tr.y = p.y; tr.z = p.z;
             tr.wanted = near != null && nearDist <= RANGE * 1.5;
 
+            // --- state
             StateSupport ss = chunk.getComponent(index, StateSupport.getComponentType());
             String state = ss == null ? null : ss.getStateName();
             if (state != null && !state.equals(tr.state)) {
                 Telemetry.emit("state", "id", tr.id, "from", tr.state, "to", state, "x", p.x, "y", p.y, "z", p.z,
-                        "player", near == null ? null : near.name(), "playerDist", nearDist,
-                        "playerStance", near == null ? null : near.stance());
+                        "nearestPlayer", near == null ? null : near.name(), "nearestDist", nearDist);
                 tr.state = state;
             }
 
+            // --- movement intent and grounding, from the role's own steering and active motion controller
+            Role role = npc.getRole();
+            Vector3d steer = role == null || role.getBodySteering() == null ? null : role.getBodySteering().getTranslation();
+            double intent = steer == null ? 0 : Math.sqrt(steer.x * steer.x + steer.z * steer.z);
+            MotionController mc = role == null ? null : role.getActiveMotionController();
+            Boolean grounded = mc == null ? null : mc.onGround();
+            String controller = npc.getActiveMotionControllerName();
+
+            boolean wantsMove = intent > INTENT_MOVING;
+            if (wantsMove != tr.moving) {
+                if (wantsMove != tr.intentCandidate) { tr.intentCandidate = wantsMove; tr.intentFlipT = now; }
+                else if (now - tr.intentFlipT >= INTENT_DEBOUNCE) {
+                    tr.moving = wantsMove;
+                    Telemetry.emit(wantsMove ? "move" : "pause", "id", tr.id, "state", state, "following", tr.following,
+                            "x", p.x, "y", p.y, "z", p.z);
+                }
+            } else tr.intentCandidate = wantsMove;
+
+            // --- route
+            PathManager pm = npc.getPathManager();
+            boolean following = pm != null && pm.isFollowingPath();
+            IPath<?> path = null;
+            if (pm != null) {
+                try { path = pm.getPath(ref, store); } catch (RuntimeException ignored) { }
+            }
+            String pathId = path == null ? null : String.valueOf(path.getId());
+            if (following != tr.following || !same(pathId, tr.pathId)) {
+                Telemetry.emit("route", "id", tr.id, "following", following, "pathId", pathId,
+                        "pathName", path == null ? null : path.getName(), "state", state, "x", p.x, "y", p.y, "z", p.z);
+                tr.following = following; tr.pathId = pathId;
+            }
+
+            // --- target (default slot), with the *target's* stance when the target is a player
             MarkedEntitySupport mk = chunk.getComponent(index, MarkedEntitySupport.getComponentType());
             Ref<EntityStore> tgt = mk == null ? null : mk.getMarkedEntityRef(MarkedEntitySupport.DEFAULT_TARGET_SLOT);
-            String tgtName = null; double tgtDist = Double.NaN;
+            String tgtName = null, tgtStance = null; double tgtDist = Double.NaN;
             if (tgt != null && tgt.isValid()) {
                 TransformComponent ttf = store.getComponent(tgt, TransformComponent.getComponentType());
                 if (ttf != null) tgtDist = dist(p, ttf.getPosition().x, ttf.getPosition().y, ttf.getPosition().z);
                 tgtName = targetName(store, tgt);
+                if (tgtName.startsWith("player:")) tgtStance = PlayerRecorder.stanceOf(world, tgt);
             }
             if (!same(tgtName, tr.target)) {
                 if (tgtName != null) Telemetry.emit("target", "id", tr.id, "gained", tgtName, "dist", tgtDist,
-                        "state", state, "playerStance", near == null ? null : near.stance());
+                        "targetStance", tgtStance, "state", state);
                 else Telemetry.emit("target", "id", tr.id, "lost", tr.target, "state", state);
                 tr.target = tgtName;
             }
 
-            // Stuck: barely moved for STUCK_WINDOW seconds while it should be going somewhere.
-            boolean shouldMove = state != null && !state.startsWith("Idle") && !state.startsWith("Sleep");
+            // --- stuck: asking to move but going nowhere
             double moved = dist(p, tr.ax, tr.ay, tr.az);
             if (moved > STUCK_DISTANCE) {
                 if (tr.stuck) Telemetry.emit("unstuck", "id", tr.id, "after", now - tr.anchorT, "state", state);
                 tr.stuck = false; tr.anchorT = now; tr.ax = p.x; tr.ay = p.y; tr.az = p.z;
-            } else if (shouldMove && !tr.stuck && now - tr.anchorT > STUCK_WINDOW) {
-                tr.stuck = true;
-                Telemetry.emit("stuck", "id", tr.id, "state", state, "x", p.x, "y", p.y, "z", p.z, "target", tr.target);
-            } else if (!shouldMove) {
+            } else if (!wantsMove) {
                 tr.anchorT = now; tr.ax = p.x; tr.ay = p.y; tr.az = p.z;
+            } else if (!tr.stuck && now - tr.anchorT > STUCK_WINDOW) {
+                tr.stuck = true;
+                Telemetry.emit("stuck", "id", tr.id, "state", state, "following", following, "grounded", grounded,
+                        "x", p.x, "y", p.y, "z", p.z, "target", tr.target);
             }
 
+            // --- snapshot
             if (tr.wanted && now - tr.lastSnap >= SNAPSHOT_EVERY) {
                 tr.lastSnap = now;
-                var leash = npc.getLeashPoint();
+                Vector3d leash = npc.getLeashPoint();
+                int wp = path == null ? -1 : inferNextWaypoint(path, p, steer, store);
+                Vector3d wpPos = wp < 0 ? null : path.get(wp).getWaypointPosition(store);
                 Telemetry.emit("npc", "id", tr.id, "role", tr.role, "state", state, "x", p.x, "y", p.y, "z", p.z,
-                        "target", tgtName, "targetDist", tgtDist, "playerDist", nearDist,
+                        "intent", intent, "grounded", grounded, "controller", controller,
+                        "following", following, "pathId", pathId, "wp", wp < 0 ? null : wp, "wpInferred", wp >= 0,
+                        "wpX", wpPos == null ? null : wpPos.x, "wpY", wpPos == null ? null : wpPos.y,
+                        "wpZ", wpPos == null ? null : wpPos.z,
+                        "target", tgtName, "targetDist", tgtDist, "nearestDist", nearDist,
                         "leashDist", leash == null ? null : dist(p, leash.x, leash.y, leash.z), "stuck", tr.stuck);
             }
         } catch (RuntimeException e) {
             Telemetry.emit("error", "where", "NpcRecorder", "msg", e.toString());
         }
+    }
+
+    /** The waypoint the NPC's steering points at most directly; if it isn't steering, the nearest waypoint. */
+    private static int inferNextWaypoint(IPath<?> path, Vector3d p, Vector3d steer, Store<EntityStore> store) {
+        int n = path.length(), best = -1; double bestScore = -Double.MAX_VALUE;
+        double sl = steer == null ? 0 : Math.sqrt(steer.x * steer.x + steer.z * steer.z);
+        for (int i = 0; i < n; i++) {
+            IPathWaypoint w = path.get(i);
+            Vector3d q = w == null ? null : w.getWaypointPosition(store);
+            if (q == null) continue;
+            double dx = q.x - p.x, dz = q.z - p.z, d = Math.sqrt(dx * dx + dz * dz);
+            double score = sl > INTENT_MOVING && d > 0.5 ? (dx * steer.x + dz * steer.z) / (d * sl) - d * 1e-3 : -d;
+            if (score > bestScore) { bestScore = score; best = i; }
+        }
+        return best;
     }
 
     /** Forget NPCs that no longer exist (killed, despawned, unloaded), and say so once. */
@@ -128,11 +209,12 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
                 it.remove();
             }
         }
+        PlayerRecorder.prune();
         Telemetry.flush();
     }
 
     private static String targetName(Store<EntityStore> store, Ref<EntityStore> tgt) {
-        var pr = store.getComponent(tgt, com.hypixel.hytale.server.core.universe.PlayerRef.getComponentType());
+        PlayerRef pr = store.getComponent(tgt, PlayerRef.getComponentType());
         if (pr != null) return "player:" + pr.getUsername();
         NPCComponent n = store.getComponent(tgt, NPCComponent.getComponentType());
         return n != null ? "npc:" + n.getRoleName() : "entity#" + tgt.getIndex();
@@ -143,6 +225,7 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
         if (list == null) return null;
         PlayerRecorder.Seen best = null; double bd = Double.MAX_VALUE;
         for (PlayerRecorder.Seen s : list) {
+            if (!s.ref().isValid()) continue;
             double d = dist(p, s.x(), s.y(), s.z());
             if (d < bd) { bd = d; best = s; }
         }

@@ -43,9 +43,9 @@ public final class WarmindPlugin extends JavaPlugin {
     @Override
     protected void start() {
         // Roles are loaded by now; record which file supplied the role we override, so a test log shows the result.
-        String src = Game.roleSource("Skeleton_Archer_Patrol");
-        DecisionLog.write("plugin", "start", "Skeleton_Archer_Patrol from " + src);
-        Telemetry.emit("override", "role", "Skeleton_Archer_Patrol", "source", src);
+        Game.RoleSource src = Game.roleSource("Skeleton_Archer_Patrol", getFile());
+        DecisionLog.write("plugin", "start", "Skeleton_Archer_Patrol origin=" + src.origin() + " uri=" + src.uri());
+        Telemetry.emit("override", "role", "Skeleton_Archer_Patrol", "origin", src.origin().name(), "uri", src.uri());
     }
 
     @Override
