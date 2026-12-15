@@ -1,0 +1,14 @@
+22:29:11.871 | plugin | setup | version=0.1.0
+22:29:15.716 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+22:29:21.415 | group | call_for_help | 3eb63680 -> [] target=EmperorOfMankind
+22:29:51.782 | group | call_for_help | 3eb63680 -> [] target=EmperorOfMankind
+22:30:11.948 | group | call_for_help | 3eb63680 -> [] target=EmperorOfMankind
+22:30:11.954 | owner | mark | NPCs should seek ladders to pathfind up even if theyre actively chasing
+22:30:26.848 | group | call_for_help | 3eb63680 -> [] target=EmperorOfMankind
+22:30:29.989 | owner | mark | the skeleton did not jump
+22:30:37.615 | group | call_for_help | 3eb63680 -> [] target=EmperorOfMankind
+22:30:50.378 | owner | mark | on my playtform that was 4 blocks high , it did not fall down
+22:31:01.615 | group | call_for_help | 3eb63680 -> [] target=EmperorOfMankind
+22:31:11.615 | group | call_for_help | 3eb63680 -> [] target=EmperorOfMankind
+22:31:20.412 | owner | mark | it appears to be stuck in the hole until I go to the ladder thats in it
+22:31:27.100 | plugin | shutdown | 

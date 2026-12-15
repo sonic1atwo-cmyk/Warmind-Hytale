@@ -1,0 +1,6 @@
+22:23:13.944 | plugin | setup | version=0.1.0
+22:23:18.471 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+22:23:29.031 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+22:25:02.698 | group | call_for_help | 3eb63680 -> [] target=EmperorOfMankind
+22:27:05.733 | group | call_for_help | 3eb63680 -> [] target=EmperorOfMankind
+22:28:27.570 | plugin | shutdown | 
