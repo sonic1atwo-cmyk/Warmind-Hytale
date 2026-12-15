@@ -34,9 +34,17 @@ public class JumpTest {
         for(int i=1;i<=5;i++)measured.observe(id,true,false,true,false,2,i*.7,1.6,0,.1);
         measured.observe(id,true,true,false,false,2,4.2,0,0,.1);
         check(measured.limit(2,9)==4.2 && measured.limit(1,3)==3);
-        check(Math.abs(measured.lift(10,0)-Math.sqrt(32))<.001);
+        check(Math.abs(measured.lift(10,10)-Math.sqrt(32))<.001);
         measured.observe(id,false,true,false,false,2,8,0,0,.1);
         check(measured.limit(2,9)==4.2);
+        check(measured.limit(2,3)==3 && measured.lift(10,4)==4);
+        for(int n=0;n<22;n++) {
+            measured.observe(id,true,true,false,false,2,0,0,0,.1);
+            for(int i=1;i<=5;i++) measured.observe(id,true,false,true,false,2,i*.7,n==1?2.8:1.5,0,.1);
+            measured.observe(id,true,true,false,false,2,n==1?9:4,0,0,.1);
+            if(n==1) check(measured.limit(2,10)==4.2);
+        }
+        check(measured.limit(2,10)==4 && measured.lift(10,10)==Math.sqrt(30));
         System.out.println("PASS "+checks+" jump and ladder checks");
     }
 }

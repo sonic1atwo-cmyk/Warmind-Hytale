@@ -1,6 +1,8 @@
 package dev.warmind.hytale.nav;
 
 import com.hypixel.hytale.component.*;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import dev.warmind.hytale.feature.Features;
 import com.hypixel.hytale.component.dependency.*;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
@@ -25,6 +27,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         Ref<EntityStore> target;
     }
     private final Map<Ref<EntityStore>,Track> tracks=Collections.synchronizedMap(new WeakHashMap<>());
+    private static String id(ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref) {
+        var uuid=chunk.getComponent(i,UUIDComponent.getComponentType());
+        return uuid==null?"#"+ref.getIndex():uuid.getUuid().toString().substring(0,8);
+    }
     @Override public Query<EntityStore> getQuery(){return NPCComponent.getComponentType();}
     @Override public Set<Dependency<EntityStore>> getDependencies(){
         return Set.of(new SystemDependency<>(Order.AFTER,RoleSystems.BehaviourTickSystem.class));
@@ -32,6 +38,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     @Override public void tick(float dt,int i,ArchetypeChunk<EntityStore> chunk,
                                Store<EntityStore> store,CommandBuffer<EntityStore> buffer) {
         var ref=chunk.getReferenceTo(i);
+        if (!Features.enabled(Features.PURSUIT)) { tracks.remove(ref); return; }
         try {
             var npc=chunk.getComponent(i,NPCComponent.getComponentType());
             String name=npc.getRoleName();
@@ -61,7 +68,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             t.sample=true; t.x=p.x; t.z=p.z; t.wait-=dt; t.age+=dt;
             if(t.flight) {
                 if(!mc.onGround() || t.age<.12) return;
-                Telemetry.emit("jump_end","actor",ref.getIndex(),"travel",Math.hypot(p.x-t.launchX,p.z-t.launchZ),"seconds",t.age);
+                Telemetry.emit("jump_end","id",id(chunk,i,ref),"travel",Math.hypot(p.x-t.launchX,p.z-t.launchZ),"seconds",t.age);
                 t.flight=false;
             }
             if(t.wait>0 || (t.climb==null && (!mc.onGround() || !mc.canSteer(ref,store)
@@ -83,7 +90,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     var exit=LadderExit.find(blocks,body,a,y,b,q.x,q.z,32);
                     if(exit==null || Math.abs(exit.top()-q.y)>=q.y-p.y) continue;
                     t.climb=exit; t.age=0;
-                    Telemetry.emit("ladder_start","actor",ref.getIndex(),"top",exit.top());
+                    Telemetry.emit("ladder_start","id",id(chunk,i,ref),"top",exit.top());
                     break;
                 }
             }
@@ -98,7 +105,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                    !body.open(cx,Math.max(p.y,l.bottom())+.1,cz) || (!exit && p.y<l.bottom()-.1) ||
                    !body.supported(cx+l.dx(),l.top(),cz+l.dz()) ||
                    !body.open(cx+l.dx(),l.top(),cz+l.dz())) {
-                    Telemetry.emit("ladder_end","actor",ref.getIndex(),"landed",landed);
+                    Telemetry.emit("ladder_end","id",id(chunk,i,ref),"landed",landed);
                     t.climb=null; t.wait=1; return;
                 }
                 double vx=cx-p.x,vz=cz-p.z;
@@ -126,6 +133,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,cfg.getJumpForce()*Math.sqrt(g/modelG)),g);
             var jump=body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,PlayerTravel.of(world),2*cfg.getJumpForce()/modelG);
             if(jump==null) {
+                if (!Features.enabled(Features.BOOST)) return;
                 // Boost only a moving chase on a clear runway. Never shove a stopped NPC off a lip.
                 if(speed>=profile.walk() && speed<profile.sprint() && distance>profile.sprint() &&
                    len>.05 && body.supported(p.x+dx,p.y,p.z+dz) && body.open(p.x+dx,p.y,p.z+dz)
@@ -142,7 +150,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=.6;
             steering.clearTranslation();
             mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),null,false);
-            Telemetry.emit("jump","actor",ref.getIndex(),"gait",jump.gait(),"planned",jump.distance(),
+            Telemetry.emit("jump","id",id(chunk,i,ref),"gait",jump.gait(),"planned",jump.distance(),
                            "speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
         } catch(RuntimeException ex) {
             tracks.remove(ref);

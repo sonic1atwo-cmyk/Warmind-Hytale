@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Pure-logic tests that need no running game. Build first (tools/build.sh), then run this.
 set -euo pipefail
+export PYTHONUTF8=1 # reports contain arrows; Windows consoles default to cp1252
 cd "$(dirname "$0")/../.."
 OUT=$(mktemp -d)
 javac --release 21 -nowarn -cp build/classes -d "$OUT" tools/tests/*.java

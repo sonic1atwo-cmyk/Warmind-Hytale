@@ -21,7 +21,7 @@ for r in rows: by[r["ev"]].append(r)
 roles = {r["id"]: r.get("role") for r in by["seen"]}
 out = []
 def p(s=""): out.append(s)
-def f(x, n=1): return "-" if x is None else (f"{x:.{n}f}" if isinstance(x, (int, float)) else str(x))
+def f(x, n=1): return "-" if x is None else (f"{x:.{n}f}" if num(x) else str(x))
 def median(v):
     v = sorted(v); n = len(v)
     return None if n == 0 else (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2)
@@ -70,12 +70,31 @@ for r in by["target"]:
         p(f"| {r['t']:.0f} | {r['id']} | {r['lost']} | {seq or '-'} | {f(back['t'] - r['t']) if back else 'not seen'} | {f(res - r['t']) if res is not None else 'not seen'} |")
 
 p("\n## Stuck episodes (asking to move for 4 s but moved < 0.5 blocks)")
-p("| t (s) | NPC | role | state | on route | grounded | where | freed after (s) |"); p("|---|---|---|---|---|---|---|---|")
-unst = collections.defaultdict(list)
-for r in by["unstuck"]: unst[r["id"]].append(r)
+p("| t (s) | NPC | role | state | on route | grounded | where | ended after (s) | how |"); p("|---|---|---|---|---|---|---|---|---|")
+def closer(kind, r):
+    return next((x for x in by[kind] if x["id"] == r["id"] and x["t"] >= r["t"]), None)
 for r in by["stuck"]:
-    u = next((x for x in unst[r["id"]] if x["t"] >= r["t"]), None)
-    p(f"| {r['t']:.0f} | {r['id']} | {roles.get(r['id'])} | {r.get('state')} | {f(r.get('following'))} | {f(r.get('grounded'))} | {f(r['x'],0)},{f(r['y'],0)},{f(r['z'],0)} | {f(u['after']) if u else 'never'} |")
+    u = closer("unstuck", r)
+    p(f"| {r['t']:.0f} | {r['id']} | {roles.get(r['id'])} | {r.get('state')} | {f(r.get('following'))} | {f(r.get('grounded'))} | {f(r['x'],0)},{f(r['y'],0)},{f(r['z'],0)} | {f(u['after']) if u else 'never'} | {u.get('reason', 'moved') if u else '-'} |")
+
+p("\n## Blocked episodes (target out of reach, not even asking to move, for 4 s)")
+p("| t (s) | NPC | role | state | target | dist | target above (+) / below (-) | grounded | health | max drop | where | ended after (s) | how |")
+p("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+for r in by["blocked"]:
+    u = closer("unblocked", r)
+    hp = f"{f(r.get('health'),0)}/{f(r.get('maxHealth'),0)}"
+    p(f"| {r['t']:.0f} | {r['id']} | {roles.get(r['id'])} | {r.get('state')} | {r.get('target')} | {f(r.get('targetDist'))} | {f(r.get('targetDy'))} | {f(r.get('grounded'))} | {hp} | {f(r.get('maxDrop'))} | {f(r['x'],0)},{f(r['y'],0)},{f(r['z'],0)} | {f(u['after']) if u else 'never'} | {u.get('reason') if u else '-'} |")
+
+if by["call"]:
+    p("\n## Calls for help (Warmind: idle allies told via vanilla Under_Attack)")
+    p("| t (s) | caller | role | target | idle allies told | who | their next state |"); p("|---|---|---|---|---|---|---|")
+    for r in by["call"]:
+        who = [w for w in (r.get("receivers") or "").split(",") if w]
+        nxt = []
+        for w in who:
+            s2 = next((x for x in states.get(w, []) if x["t"] >= r["t"]), None)
+            nxt.append(f"{w}:{s2['to']}" if s2 else f"{w}:-")
+        p(f"| {r['t']:.0f} | {r['id']} | {r.get('role')} | {r.get('target')} | {r.get('told')} of {r.get('candidates')} nearby | {', '.join(who) or '-'} | {', '.join(nxt) or '-'} |")
 
 p("\n## Per-NPC timeline (time spent in each state)")
 gone = {r["id"]: r["t"] for r in by["removed"]}

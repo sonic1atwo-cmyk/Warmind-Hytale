@@ -17,11 +17,27 @@ public final class PlayerTravel {
         int gait;
     }
     private final Map<Object,Track> tracks=new WeakHashMap<>();
-    private final double[] range=new double[3];
-    private double ladderSpeed,peak;
-    public double lift(double gravity,double fallback) { return peak>0?Math.sqrt(2*gravity*peak):fallback; }
-    public double ladderSpeed(double fallback){ return ladderSpeed>0?ladderSpeed:fallback; }
-    public double limit(int gait,double fallback){return range[gait]>0?range[gait]:fallback;}
+    private static final class History {
+        private final double[] samples=new double[20];
+        private int next,count;
+        private double median;
+        void add(double value) {
+            samples[next]=value;
+            next=(next+1)%samples.length;
+            count=Math.min(count+1,samples.length);
+            double[] sorted=Arrays.copyOf(samples,count);
+            Arrays.sort(sorted);
+            median=(sorted[(count-1)/2]+sorted[count/2])/2;
+        }
+        double capped(double bound) { return count==0?bound:Math.min(bound,median); }
+    }
+    private final History[] range={new History(),new History(),new History()};
+    private final History peak=new History(), ladder=new History();
+    public double lift(double gravity,double fallback) {
+        return Math.min(fallback,Math.sqrt(2*gravity*peak.capped(Double.POSITIVE_INFINITY)));
+    }
+    public double ladderSpeed(double fallback){return ladder.capped(fallback);}
+    public double limit(int gait,double fallback){return range[gait].capped(fallback);}
     public void observe(Object id,boolean eligible,boolean onGround,boolean jumping,boolean climbing,int gait,double x,double y,double z,double dt) {
         if(!eligible || !(dt>0 && dt<.25)) {
             tracks.remove(id);
@@ -34,7 +50,7 @@ public final class PlayerTravel {
             a.climb=true; a.ready=a.air=false;
             if(a.climbTime>.4 && y-a.climbStart>1) {
                 double v=(y-a.climbStart)/a.climbTime;
-                if(v>0 && v<12) ladderSpeed=v;
+                if(v>0 && v<12) ladder.add(v);
             }
             return;
         }
@@ -49,8 +65,8 @@ public final class PlayerTravel {
             double travel=Math.hypot(x-a.x,z-a.z);
             if(Math.abs(y-a.y)<.15 && a.high>.4 && a.high<3 && a.time>.2 && a.time<1.5
                && travel>.5 && travel<10 && a.gait>=0) {
-                peak=Math.max(peak,a.high);
-                range[a.gait]=Math.max(range[a.gait],travel);
+                peak.add(a.high);
+                range[a.gait].add(travel);
                 Telemetry.emit("player_jump","gait",a.gait,"distance",travel,"height",a.high,"seconds",a.time);
             }
         }
