@@ -21,6 +21,27 @@ public final class HelpCall {
 
     private HelpCall() { }
 
+    /**
+     * One caller's call history: at most one call per {@link #COOLDOWN} s overall, and per player at most one per
+     * {@link #RECALL} s (vanilla drops and re-acquires an unreachable target every ~10 s; same fight). Per-player
+     * entries expire after RECALL, so the map stays small. Keyed by any target identity (a Ref in game).
+     */
+    public static final class Memory<T> {
+        private double lastAny = -1e18;
+        private final java.util.Map<T, Double> lastFor = new java.util.HashMap<>();
+
+        public boolean allow(T target, double now) {
+            lastFor.values().removeIf(t -> now - t >= RECALL);
+            if (now - lastAny < COOLDOWN) return false;
+            Double t = lastFor.get(target);
+            return t == null || now - t >= RECALL;
+        }
+
+        public void called(T target, double now) { lastAny = now; lastFor.put(target, now); }
+
+        public int remembered() { return lastFor.size(); }
+    }
+
     /** Did the state change just now count as "entered combat"? */
     public static boolean enteredCombat(String from, String to) {
         return isCombat(to) && !isCombat(from);

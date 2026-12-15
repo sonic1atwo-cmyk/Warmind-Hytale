@@ -11,6 +11,12 @@ public final class ClimbPose {
 
     private ClimbPose() { }
 
+    /** Drop per-NPC entries whose NPC no longer exists (ClimbPoseSystem's periodic sweep). */
+    public static <K> void prune(java.util.Map<K, ?> last, java.util.Set<K> posed, java.util.function.Predicate<K> alive) {
+        last.keySet().removeIf(k -> !alive.test(k));
+        posed.removeIf(k -> !alive.test(k));
+    }
+
     public static boolean climbing(boolean feetClimbable, boolean headClimbable, boolean onGround, boolean inFluid,
                                    double verticalSpeed) {
         if (inFluid || !(feetClimbable || headClimbable)) return false;

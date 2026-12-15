@@ -58,6 +58,9 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
         double intentFlipT; boolean intentCandidate;
     }
 
+    /** Read-only blocked-chase signal for movement code; see {@link BlockedBoard}. */
+    public static final BlockedBoard<Ref<EntityStore>> BLOCKED = new BlockedBoard<>();
+
     private final Map<Ref<EntityStore>, Track> tracks = new ConcurrentHashMap<>(); // one instance serves every world
     private volatile double lastSweep;
 
@@ -169,6 +172,7 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
 
             // --- stuck (asking to move, going nowhere) and blocked (has a target out of reach, not even asking)
             for (Episodes.Event e : tr.ep.update(now, p.x, p.y, p.z, wantsMove, tr.moving, tgtName, tgtDist)) {
+                BLOCKED.apply(ref, e, tgtName, now, p.x, p.y, p.z, tgtDy);
                 if (e.reason() != null) {
                     Telemetry.emit(e.kind(), "id", tr.id, "reason", e.reason(), "after", e.after(), "state", state,
                             "x", p.x, "y", p.y, "z", p.z);
@@ -223,9 +227,11 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
             if (!e.getKey().isValid()) {
                 Track t = e.getValue();
                 Telemetry.emit("removed", "id", t.id, "role", t.role, "x", t.x, "y", t.y, "z", t.z, "state", t.state);
+                BLOCKED.clear(e.getKey());
                 it.remove();
             }
         }
+        BLOCKED.prune(Ref::isValid);
         PlayerRecorder.prune();
         Telemetry.flush();
     }

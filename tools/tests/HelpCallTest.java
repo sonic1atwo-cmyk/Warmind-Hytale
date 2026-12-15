@@ -37,6 +37,17 @@ public class HelpCallTest {
         check("capped at " + HelpCall.MAX_RECEIVERS + " nearest: " + capped,
                 capped.size() == HelpCall.MAX_RECEIVERS && capped.get(0).equals("s9") && !capped.contains("s0"));
         check("NaN distance never receives", HelpCall.receivers("me", List.of(c("x", "Idle", Double.NaN, true, true))).isEmpty());
+
+        // per-player memory (Astra's review of d75ef35)
+        HelpCall.Memory<String> m = new HelpCall.Memory<>();
+        check("first call for A allowed", m.allow("A", 0)); m.called("A", 0);
+        check("anything within 10 s blocked by the global guard", !m.allow("B", 5));
+        check("B at 11 s allowed", m.allow("B", 11)); m.called("B", 11);
+        check("A again at 22 s (A->B->A) not allowed: same fight", !m.allow("A", 22));
+        check("same-player re-acquire at 30 s not allowed", !m.allow("A", 30));
+        check("A allowed again at 60 s", m.allow("A", 60));
+        check("B still remembered at 60 s (called at 11)", !m.allow("B", 60));
+        check("expired entries are dropped: at 71.5 s nothing remembered", m.allow("B", 71.5) && m.remembered() == 0);
         System.exit(fails == 0 ? 0 : 1);
     }
 }

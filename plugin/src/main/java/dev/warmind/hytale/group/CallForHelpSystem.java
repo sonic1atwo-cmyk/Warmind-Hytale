@@ -44,7 +44,7 @@ public final class CallForHelpSystem extends EntityTickingSystem<EntityStore> {
     static final String MESSAGE = "Under_Attack";
     static final double MESSAGE_LIFETIME = 2.0; // seconds the beacon waits to be read; Idle reads it within a tick or two
 
-    private static final class Seen { String state; double lastCall = -1e9; Ref<EntityStore> lastTarget; }
+    private static final class Seen { String state; final HelpCall.Memory<Ref<EntityStore>> memory = new HelpCall.Memory<>(); }
 
     private final Map<Ref<EntityStore>, Seen> seen = new ConcurrentHashMap<>();
     private volatile double lastSweep;
@@ -71,16 +71,15 @@ public final class CallForHelpSystem extends EntityTickingSystem<EntityStore> {
             String before = s.state;
             s.state = state;
             if (before == null || !HelpCall.enteredCombat(before, state)) return;
-            if (!Features.enabled(Features.CALL_FOR_HELP) || now - s.lastCall < HelpCall.COOLDOWN) return;
+            if (!Features.enabled(Features.CALL_FOR_HELP)) return;
 
             MarkedEntitySupport mk = chunk.getComponent(index, MarkedEntitySupport.getComponentType());
             Ref<EntityStore> target = mk == null ? null : mk.getMarkedEntityRef(MarkedEntitySupport.DEFAULT_TARGET_SLOT);
             if (target == null || !target.isValid()) return;
             PlayerRef player = store.getComponent(target, PlayerRef.getComponentType());
             if (player == null) return; // players only for now
-            // Vanilla drops an unreachable target about every 10 s and re-acquires it at once (trial 3); that is the
-            // same fight, so don't call again for the same player within RECALL seconds.
-            if (target.equals(s.lastTarget) && now - s.lastCall < HelpCall.RECALL) return;
+            // 10 s overall, 60 s per player (trial 3: vanilla re-acquires an unreachable target every ~10 s).
+            if (!s.memory.allow(target, now)) return;
             TransformComponent tf = chunk.getComponent(index, TransformComponent.getComponentType());
             if (tf == null) return;
             Vector3d p = tf.getPosition();
@@ -98,8 +97,7 @@ public final class CallForHelpSystem extends EntityTickingSystem<EntityStore> {
                         friendly(attitude(r, caller, store)), attitude(r, target, store) == Attitude.HOSTILE));
             }
             List<Ref<EntityStore>> told = HelpCall.receivers(caller, cands);
-            s.lastCall = now;
-            s.lastTarget = target;
+            s.memory.called(target, now);
             List<String> ids = new ArrayList<>();
             for (Ref<EntityStore> r : told) {
                 BeaconBroadcast.post(r, MESSAGE, target, MESSAGE_LIFETIME, store);

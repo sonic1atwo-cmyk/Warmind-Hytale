@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Ladder animation for NPCs (feature "ladderanim"). Runs right after the game's own NPC MovementStatesSystem has
  * written this tick's movement states, and before they are sent to clients. When {@link ClimbPose} says the NPC is
- * on a ladder, it sets climbing=true and clears jumping/falling/flying, which is the state the client animates as
+ * on a ladder, it sets climbing=true and clears jumping/falling (flyers are skipped), which is the state the client animates as
  * climbing (the same flag the walk controller uses for its "Climb" ascent animation). Only movement *states* are
  * touched: no position, velocity or AI change. If a model has no climb animation, the client shows its fallback.
  */
@@ -35,6 +35,8 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     private record Last(double y, double t) { }
     private final Map<Ref<EntityStore>, Last> last = new ConcurrentHashMap<>();
     private final Set<Ref<EntityStore>> posed = ConcurrentHashMap.newKeySet();
+    private volatile double lastSweep;
+    static final double SWEEP_EVERY = 5;
 
     @Override
     public Query<EntityStore> getQuery() {
@@ -50,6 +52,8 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     public void tick(float dt, int index, ArchetypeChunk<EntityStore> chunk, Store<EntityStore> store,
                      CommandBuffer<EntityStore> buffer) {
         Ref<EntityStore> ref = chunk.getReferenceTo(index);
+        double now0 = Telemetry.now();
+        if (now0 - lastSweep > SWEEP_EVERY) { lastSweep = now0; sweep(); } // despawned NPCs never tick again
         try {
             if (!Features.enabled(Features.LADDER_ANIM)) { last.remove(ref); posed.remove(ref); return; }
             TransformComponent tf = chunk.getComponent(index, TransformComponent.getComponentType());
@@ -57,6 +61,7 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
             if (tf == null || msc == null) return;
             MovementStates ms = msc.getMovementStates();
             if (ms == null) return;
+            if (ms.flying) { if (posed.remove(ref)) Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", false, "y", tf.getPosition().y); return; } // never clear a flyer's flight
             Vector3d p = tf.getPosition();
             double now = Telemetry.now();
             Last prev = last.put(ref, new Last(p.y, now));
@@ -70,7 +75,6 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
                 ms.jumping = false;
                 ms.falling = false;
                 ms.fallingFar = false;
-                ms.flying = false;
                 ms.idle = false;
                 if (posed.add(ref)) Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", true, "y", p.y);
             } else if (posed.remove(ref)) {
@@ -79,8 +83,12 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
         } catch (RuntimeException e) {
             Telemetry.emit("error", "where", "ClimbPoseSystem", "msg", e.toString());
         }
-        if (!ref.isValid()) { last.remove(ref); posed.remove(ref); }
     }
+
+    /** Drop entries for refs that no longer exist (despawned, killed, unloaded). Runs even while the feature is off. */
+    void sweep() { ClimbPose.prune(last, posed, Ref::isValid); }
+
+    int tracked() { return last.size() + posed.size(); }
 
     private static String id(ArchetypeChunk<EntityStore> chunk, int i, Ref<EntityStore> ref) {
         var u = chunk.getComponent(i, com.hypixel.hytale.server.core.entity.UUIDComponent.getComponentType());
