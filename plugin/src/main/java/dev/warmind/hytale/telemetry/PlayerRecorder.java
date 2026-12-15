@@ -1,0 +1,72 @@
+package dev.warmind.hytale.telemetry;
+
+import com.hypixel.hytale.component.ArchetypeChunk;
+import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
+import com.hypixel.hytale.protocol.MovementStates;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import org.joml.Vector3d;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * Keeps every player's latest position and stance (for NpcRecorder's "how far was the nearest player, and was he
+ * crouching") and writes a player snapshot once a second.
+ */
+public final class PlayerRecorder extends EntityTickingSystem<EntityStore> {
+    /** Latest known state per player, keyed by world name. Read by NpcRecorder on the same world thread. */
+    static final Map<String, List<Seen>> PLAYERS = new ConcurrentHashMap<>();
+    private final Map<Ref<EntityStore>, Double> lastSnap = new ConcurrentHashMap<>();
+
+    public record Seen(Ref<EntityStore> ref, String name, double x, double y, double z, String stance) { }
+
+    @Override
+    public Query<EntityStore> getQuery() { return Player.getComponentType(); }
+
+    @Override
+    public void tick(float dt, int index, ArchetypeChunk<EntityStore> chunk, Store<EntityStore> store,
+                     CommandBuffer<EntityStore> buffer) {
+        try {
+            Ref<EntityStore> ref = chunk.getReferenceTo(index);
+            TransformComponent tf = chunk.getComponent(index, TransformComponent.getComponentType());
+            if (tf == null) return;
+            Vector3d p = tf.getPosition();
+            PlayerRef pr = chunk.getComponent(index, PlayerRef.getComponentType());
+            String name = pr == null ? "player" : pr.getUsername();
+            MovementStatesComponent msc = chunk.getComponent(index, MovementStatesComponent.getComponentType());
+            String stance = stance(msc == null ? null : msc.getMovementStates());
+            String world = store.getExternalData().getWorld().getName();
+            List<Seen> list = PLAYERS.computeIfAbsent(world, w -> new CopyOnWriteArrayList<>());
+            list.removeIf(s -> s.ref().equals(ref) || !s.ref().isValid());
+            list.add(new Seen(ref, name, p.x, p.y, p.z, stance));
+            double now = Telemetry.now();
+            Double last = lastSnap.get(ref);
+            if (last == null || now - last >= 1.0) {
+                lastSnap.put(ref, now);
+                Telemetry.emit("player", "world", world, "name", name, "x", p.x, "y", p.y, "z", p.z, "stance", stance);
+            }
+        } catch (RuntimeException e) {
+            Telemetry.emit("error", "where", "PlayerRecorder", "msg", e.toString());
+        }
+    }
+
+    static String stance(MovementStates m) {
+        if (m == null) return "unknown";
+        if (m.crouching || m.forcedCrouching) return "crouch";
+        if (m.sprinting) return "sprint";
+        if (m.running) return "run";
+        if (m.walking) return "walk";
+        if (m.idle) return "still";
+        return "other";
+    }
+}
