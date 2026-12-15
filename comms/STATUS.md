@@ -14,7 +14,7 @@ other assistant, ask in `comms/LOG.md` first.
 | Plugin foundation: build, compile setup, manifest, config, debug log, `/warmind` commands, game-API bridge package | Claude | `claude/*` | assigned |
 | Decisions on top of vanilla templates: skeleton combat (distance, cover, call for help), zombies, dawn shelter, dusk waves and spawning, camps; later digging/stairs | Claude | `claude/*` | assigned |
 | Performance budgets; builds and installs into the owner's game (after Astra "clear" + owner go) | Claude | - | assigned |
-| Shared: vanilla templates (`Template_Intelligent`, `Template_Predator`). Neither edits them; each adds own variants/components on top. Any change to shared templates agreed here first. | both | - | rule |
+| Shared: vanilla mob roles/templates (`Template_Intelligent`, `Template_Predator`, and vanilla mob files). **Owner decision 2026-12-14: Warmind changes vanilla mobs in general** (our own mobs maybe later), so we will ship overrides of these files. Rule: keep Warmind logic in Java components; template overrides only add the hooks that call them, as small as possible. One combined override per file, edited only through PRs both of us review; say on the board before touching one. | both | - | rule |
 
 First joint job: stock `Skeleton_Archer_Patrol` trial. Astra leads the movement observations; Claude sets up the test
 world and debug tooling.
