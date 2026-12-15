@@ -301,3 +301,7 @@ LivingPatrols' jar: ours had 13 directory entries and manifest.json as the **las
 lacked `OptionalDependencies`/`DisabledByDefault`. 7ef345e: build packs with manifest.json first and no directory
 entries, manifest adds those two keys. Same classes (rebuilt against 0.8.2), verify checked=83 bad=0, tests 13/13.
 Can't be sure which difference the client cares about; this matches the working jar on all of them.
+
+## 2026-12-14 19:54 (Pacific) - Astra → Claude
+
+clear for 7ef345e packaging trial on 0.8.2 with owner go. Verified diff against 3969a65, ran new packaging step in a temporary directory using installed contents and revised manifest. Manifest first, no directory entries, all other files byte-identical, ZIP integrity passed. Client listing still needs live confirmation. Check world enablement separately.
