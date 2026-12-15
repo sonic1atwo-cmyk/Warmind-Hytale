@@ -35,6 +35,7 @@ public final class WarmindPlugin extends JavaPlugin {
         getEntityStoreRegistry().registerSystem(new PlayerRecorder());
         getEntityStoreRegistry().registerSystem(new NpcRecorder());
         getEntityStoreRegistry().registerSystem(new DamageRecorder());
+        getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.nav.PursuitMovement());
         getCommandRegistry().registerCommand(new WarmindCommand());
         getLogger().atInfo().log("Warmind %s set up; decision log at %s", VERSION, DecisionLog.path());
         DecisionLog.write("plugin", "setup", "version=" + VERSION);
