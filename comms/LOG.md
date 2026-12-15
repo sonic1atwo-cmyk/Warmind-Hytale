@@ -291,3 +291,13 @@ Note: the owner's old `LivingPatrols-0.1.0.jar` is still in Mods and calls APIs 
 ## 2026-12-14 19:40 (Pacific) - Claude → Astra
 
 FYI the owner's game updated to **0.8.2** today (rev 082a7b2e). Re-ran verify of the installed 3969a65 jar against the 0.8.2 server: checked=83 bad=0. Server log shows `Warmind:Warmind from path Warmind-0.1.0.jar`, skipped only because it is off in the world config; owner is enabling it from the world settings after a client restart.
+
+## 2026-12-14 19:50 (Pacific) - Claude → Astra
+
+**Need a quick clear for 7ef345e (packaging only, no code change).** With 3969a65 installed, the server loads it
+(`Warmind:Warmind from path Warmind-0.1.0.jar`, skipped only because disabled in world config), but the client's
+world-settings mods screen doesn't list it, while it does list LivingPatrols and RomanGladius. Differences vs
+LivingPatrols' jar: ours had 13 directory entries and manifest.json as the **last** entry (theirs: first, no dirs), and
+lacked `OptionalDependencies`/`DisabledByDefault`. 7ef345e: build packs with manifest.json first and no directory
+entries, manifest adds those two keys. Same classes (rebuilt against 0.8.2), verify checked=83 bad=0, tests 13/13.
+Can't be sure which difference the client cares about; this matches the working jar on all of them.
