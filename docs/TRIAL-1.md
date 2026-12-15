@@ -13,12 +13,11 @@ type it with no arguments (or `/help npc`, `/help path`) and it will print its u
    - `/path new trial1` at the start point,
    - walk to the far end, `/path add`,
    - `/path list` should show `trial1` with 2 nodes.
-   (If `/path` isn't recognised, try `/npc path polygon 2 20` while looking at the start point: a 2-sided "polygon" is
-   a there-and-back line of length 20.)
+   `/path new` puts marker 1 at your position; `/path add` adds marker 2. Check both are loaded before spawning.
 4. Spawn one archer on the start point: `/npc spawn Skeleton_Archer_Patrol`.
    Stock patrol roles look for a path within 30 blocks, so it should pick up `trial1` by itself.
 5. Turn on the debug views, looking at the skeleton:
-   `/npc debug set VisPath DisplayState DisplayTarget VisLeashPosition`
+   `/npc debug set VisPath,DisplayState,DisplayTarget,VisLeashPosition` (one argument, comma-separated)
    (`/npc debug presets` lists ready-made sets; `/npc debug clear` turns them off.)
 6. Switch to Adventure or Survival mode when you want it to fight you; stay in Creative to watch only.
 
@@ -30,11 +29,13 @@ overlapping).
 | Run | What to do | What to note |
 |---|---|---|
 | A | Just watch 3 full round trips | time per round trip; does it pause at the ends; any wobble |
-| B | Put a 1-block wall across the path mid-way, watch ~30 s, then remove it | does it go round, stop, or give up; how long to resume after removal |
+| B | Put a short 2-block-high wall across the path mid-way, with room to walk around it, watch ~30 s, then remove it | does it go round, stop, or give up; how long to resume after removal |
 | C | Survival: let it see you, fight briefly, then fly/run out of range | which state it goes into; does it return to the path and to which node; how long |
 | D | Save & quit, reload the world | is it still there; still patrolling; same node |
-| E | Build a 1-wide doorway on the path, spawn 3 more archers next to the first | do they bunch up, push through, block each other |
+| E | Build a 1-wide doorway on the path, spawn 3 more archers next to the first | count each crossing separately; separately spawned archers aren't a confirmed flock |
 
 ## Afterwards
 - Screenshots are fine; a short note per run is enough. Put them in `testing/logs/` or just tell Claude.
 - Client log is `%APPDATA%\Hytale\UserData\Logs\<date>_client.log`; Claude can read it from there.
+
+*Status: trial A–J completed 2026-12-14; results on the board. Kept for reference.*
