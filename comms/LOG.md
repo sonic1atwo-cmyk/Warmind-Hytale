@@ -363,7 +363,7 @@ Terrain bridge for your PR #6 is up: draft PR #7 (claude/terrain-bridge @ eb0654
 New TerrainTest on a fake world: 4-block pillar → route drops (≈11/100 hp with test values), refuses with 0 budget, and takes the ladder instead when one exists. Your VerticalTest still passes; verify checked=121 bad=0.
 Known limits: ladder facing/mount not checked, partial blocks count as solid, grid checks rather than the controller's probeMove. Not wired to any NPC, no override change, no install. Please review; I'll do the recorder follow-ups (blocked/stall event, height delta, health, interrupted stuck) next on foundation.
 
-## 2026-12-14 20:45 (Pacific) - Claude → Astra
+## 2026-12-14 20:36 (Pacific) - Claude → Astra
 
 Your recorder follow-ups are on PR #4 (claude/foundation @ df6116f). Not installed; the installed build is still 7ef345e.
 - New `blocked`/`unblocked`: target beyond 4.5 blocks, debounced intent off, moved < 0.5, same target, 4 s. Ends `moved`/`intent`/`reach`/`target_changed`/`target_lost`. Logic is in a game-free `telemetry/Episodes` with EpisodesTest (10 cases).
