@@ -46,8 +46,8 @@ public class GroupTest {
         check("leader takes the near side: " + g.get(1L), g.get(1L).x() == -1);
         check("second flanks round the other side: " + g.get(2L), g.get(2L).x() == 1);
         check("melee goals are adjacent to the target", cheb(g.get(1L), tgt) == 1 && cheb(g.get(2L), tgt) == 1);
-        Map<Long, Cell> g2 = ap.plan(c(1, 0), two, Set.of(), flat);
-        check("target shuffles 1 block: same leg, same goals", g2.equals(g) && ap.legs() == 1);
+        Map<Long, Cell> g2 = ap.plan(c(0, 1), two, Set.of(), flat);
+        check("target shuffles 1 block sideways: same leg, same goals", g2.equals(g) && ap.legs() == 1);
         Map<Long, Cell> g3 = ap.plan(c(6, 0), two, Set.of(), flat);
         check("target moves 6 blocks: new leg", ap.legs() == 2 && cheb(g3.get(1L), c(6, 0)) == 1);
         Approach ar = new Approach();
@@ -65,10 +65,31 @@ public class GroupTest {
         Map<Long, Cell> none = new Approach().plan(tgt, List.of(new Who(1, c(6, 0), Kind.MELEE)), Set.of(), q -> false);
         check("nowhere to stand: no goal (release to native)", none.isEmpty());
 
-        // --- budget
-        check("1 searcher capped by policy", TickBudget.allowance(1, 400) == 400);
-        check("10 searchers share the world budget", TickBudget.allowance(10, 400) == 150);
-        check("100 searchers still get the minimum", TickBudget.allowance(100, 400) == TickBudget.MIN_EACH);
+        // --- Astra's repro: melee at (4,0) on target (0,0); player steps to (1,0) onto the goal
+        Approach ov = new Approach();
+        List<Who> one = List.of(new Who(1, c(4, 0), Kind.MELEE));
+        Cell first = ov.plan(c(0, 0), one, Set.of(), flat).get(1L);
+        check("repro start: goal next to the player at " + first, first.equals(c(1, 0)));
+        Cell after = ov.plan(c(1, 0), one, Set.of(), flat).get(1L);
+        check("player steps onto the goal: re-planned off the player: " + after, !after.equals(c(1, 0)) && cheb(after, c(1, 0)) == 1);
+        Approach band = new Approach();
+        Cell bf = band.plan(c(0, 0), List.of(new Who(1, c(-9, 0), Kind.MELEE)), Set.of(), flat).get(1L); // (-1,0)
+        Cell ba = band.plan(c(2, 0), List.of(new Who(1, c(-9, 0), Kind.MELEE)), Set.of(), flat).get(1L);
+        check("target moves 2 blocks away from a melee goal: goal stays within 2 of it: " + bf + " -> " + ba, cheb(ba, c(2, 0)) <= 2);
+
+        // --- budget: hard world cap with rotation
+        check("1 searcher capped by policy", TickBudget.allowance(1, 400, 0, 0) == 400);
+        check("10 searchers share the world budget", TickBudget.allowance(10, 400, 3, 0) == 150);
+        for (int n : new int[]{2, 10, 62, 63, 100, 1000}) {
+            boolean capOk = true; Set<Integer> served = new HashSet<>();
+            for (long t = 0; t < 60; t++) {
+                int sum = 0;
+                for (int o = 0; o < n; o++) { int al = TickBudget.allowance(n, 256, o, t); sum += al; if (al > 0) served.add(o); }
+                if (sum > TickBudget.WORLD_NODES_PER_TICK) capOk = false;
+            }
+            check(n + " searchers: total never above " + TickBudget.WORLD_NODES_PER_TICK + " per tick", capOk);
+            if (n <= 1000) check(n + " searchers: everyone served within 60 ticks (" + served.size() + ")", served.size() == n || n > 60 * (TickBudget.WORLD_NODES_PER_TICK / TickBudget.MIN_EACH));
+        }
         System.exit(fails == 0 ? 0 : 1);
     }
     static int cheb(Cell a, Cell b) { return Math.max(Math.abs(a.x() - b.x()), Math.max(Math.abs(a.y() - b.y()), Math.abs(a.z() - b.z()))); }

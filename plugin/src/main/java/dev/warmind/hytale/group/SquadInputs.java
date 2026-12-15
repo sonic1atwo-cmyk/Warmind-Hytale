@@ -19,7 +19,7 @@ import java.util.function.Predicate;
  * stable ids, party ranks, a fixed approach goal per leg, occupancy, and the per-actor node allowance.
  * One instance per world; call only on that world's thread. Reads the game; writes nothing.
  *
- * Usage per world tick: {@link #beginTick} with every NPC ref in the world (or near players), then
+ * Usage per world tick: {@link #beginTick} with the world tick number and every NPC ref in the world (or near players), then
  * {@link #inputFor} for each actor SquadOrders is about to drive.
  */
 public final class SquadInputs {
@@ -32,6 +32,8 @@ public final class SquadInputs {
     private final Map<Long, Integer> ranks = new HashMap<>();
     private final Map<Long, Cell> cells = new HashMap<>();
     private int searchers;
+    private long tick;
+    private final Map<Long, Integer> order = new HashMap<>();
     private final int policyNodes;
 
     public SquadInputs(int policyNodes) { this.policyNodes = policyNodes; }
@@ -48,8 +50,9 @@ public final class SquadInputs {
      * @param npcs  NPC refs to consider this tick
      * @param floor standable test for approach cells (normally a WorldTerrain for the world)
      */
-    public void beginTick(Collection<Ref<EntityStore>> npcs, Store<EntityStore> store, Predicate<Cell> floor) {
-        goals.clear(); ranks.clear(); cells.clear();
+    public void beginTick(long tick, Collection<Ref<EntityStore>> npcs, Store<EntityStore> store, Predicate<Cell> floor) {
+        this.tick = tick;
+        goals.clear(); ranks.clear(); cells.clear(); order.clear();
         List<Parties.Member> members = new ArrayList<>();
         Map<Long, Approach.Who> who = new HashMap<>();
         Map<Long, Cell> targetCells = new HashMap<>();
@@ -87,6 +90,9 @@ public final class SquadInputs {
         }
         approaches.keySet().retainAll(liveTargets);
         searchers = goals.size();
+        List<Long> ids = new ArrayList<>(goals.keySet());
+        Collections.sort(ids); // stable order so the budget rotation is fair
+        for (int i = 0; i < ids.size(); i++) order.put(ids.get(i), i);
     }
 
     public Input inputFor(Ref<EntityStore> ref, Store<EntityStore> store) {
@@ -94,7 +100,7 @@ public final class SquadInputs {
         Set<Cell> occupied = new HashSet<>();
         cells.forEach((k, c) -> { if (k != id) occupied.add(c); });
         return new Input(id, goals.get(id), ranks.getOrDefault(id, 0), occupied,
-                TickBudget.allowance(searchers, policyNodes));
+                TickBudget.allowance(searchers, policyNodes, order.getOrDefault(id, 0), tick));
     }
 
     public Optional<Parties.Party> partyOf(long id) { return parties.of(id); }

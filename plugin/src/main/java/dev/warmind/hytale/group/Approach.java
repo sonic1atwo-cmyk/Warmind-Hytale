@@ -16,8 +16,12 @@ import java.util.function.Predicate;
  * (SquadOrders then releases it to native steering).
  *
  * Goals are stable per leg (Astra's SquadMovement needs a fixed goal for a leg): every member keeps its cell while
- * the target stays within {@link #LEG_SLACK} blocks (Chebyshev) of where the leg started and all cells stay usable.
- * Otherwise the whole party is re-planned as a new leg.
+ * the target stays within {@link #LEG_SLACK} blocks (Chebyshev) of where the leg started and every cell is still
+ * valid for the target's <i>current</i> cell: not on the target, still standable, not taken by someone else, and
+ * still inside the member's band (melee 1..2, ranged HOLD_MIN-1..HOLD_MAX+1). Otherwise the whole party re-plans.
+ * (Astra's review of 11de4bc: a melee goal could end up under the player after the player stepped onto it.)
+ *
+ * Ring candidates are cached per (target cell, kind) for one plan call, so a party of ten scans the ring once.
  */
 public final class Approach {
     public static final int HOLD_MIN = 7, HOLD_MAX = 11, LEG_SLACK = 2;
@@ -46,7 +50,8 @@ public final class Approach {
             boolean ok = true;
             for (Who w : ranked) {
                 Cell g = goals.get(w.id());
-                if (g == null || !floor.test(g) || !taken.add(g) || (occupied.contains(g) && !g.equals(w.at()))) { ok = false; break; }
+                if (g == null || !validFor(g, target, w.kind()) || !floor.test(g) || !taken.add(g)
+                        || (occupied.contains(g) && !g.equals(w.at()))) { ok = false; break; }
             }
             if (ok) { goals.keySet().retainAll(ids(ranked)); return goals(); }
         }
@@ -54,10 +59,11 @@ public final class Approach {
         legs++;
         goals.clear();
         List<Cell> taken = new ArrayList<>();
+        Map<Kind, List<Cell>> rings = new EnumMap<>(Kind.class);
         for (Who w : ranked) {
             Cell best = null;
             double bestScore = -Double.MAX_VALUE;
-            for (Cell c : ring(target, w.kind(), floor)) {
+            for (Cell c : rings.computeIfAbsent(w.kind(), k -> ring(target, k, floor))) {
                 if (taken.contains(c) || (occupied.contains(c) && !c.equals(w.at()))) continue;
                 double spread = taken.isEmpty() ? 0 : minBearingGap(target, c, taken);
                 double score = spread * 100 - dist(c, w.at()) - (w.kind() == Kind.MELEE && cheb(c, target) > 1 ? 10_000 : 0);
@@ -66,6 +72,13 @@ public final class Approach {
             if (best != null) { goals.put(w.id(), best); taken.add(best); }
         }
         return goals();
+    }
+
+    /** A kept goal must never be the target's own cell (or the one above it) and must stay in the member's band. */
+    static boolean validFor(Cell g, Cell target, Kind kind) {
+        if (g.x() == target.x() && g.z() == target.z() && Math.abs(g.y() - target.y()) <= 1) return false;
+        int r = Math.max(Math.abs(g.x() - target.x()), Math.abs(g.z() - target.z()));
+        return kind == Kind.MELEE ? r >= 1 && r <= 2 : r >= HOLD_MIN - 1 && r <= HOLD_MAX + 1;
     }
 
     /** Forget the leg (target lost or party broke up). */
