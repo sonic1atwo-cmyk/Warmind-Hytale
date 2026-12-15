@@ -1,0 +1,11 @@
+{
+  "Group": "Warmind",
+  "Name": "Warmind",
+  "Version": "0.1.0",
+  "Description": "Smarter hostile mobs: pathfinding, detection, group tactics. Foundation build: loads, logs, /warmind status, no behaviour changes yet.",
+  "Authors": [{ "Name": "MaDeuce_50" }, { "Name": "Claude" }, { "Name": "Astra" }],
+  "Main": "dev.warmind.hytale.WarmindPlugin",
+  "ServerVersion": "*",
+  "Dependencies": {},
+  "IncludesAssetPack": true
+}
