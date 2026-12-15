@@ -19,7 +19,7 @@ import java.util.List;
  * Intent is used as on/off only; its size is not a speed.
  */
 public final class Episodes {
-    public static final double WINDOW = 4.0, DISTANCE = 0.5, REACH = 3.0;
+    public static final double WINDOW = 4.0, DISTANCE = 0.5, REACH = 4.5; // 3.0 flagged melee fighting at 3.1-3.9 in trial 2
 
     public record Event(String kind, String reason, double after) { }
 

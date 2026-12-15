@@ -21,7 +21,7 @@ under its `mods` folder). Claude can read it straight from the owner's PC.
 | `state` | state change | from, to, position, nearest player and distance |
 | `target` | target gained or lost | who, distance, the target's own stance when it is a player, state |
 | `stuck` / `unstuck` | asking to move for 4 s but moved < 0.5 blocks (any state: stock patrols walk while Idle); ends `moved` or `interrupted` (stopped asking) | state, following, grounded, controller, position, target + dist + dy, intent, health, maxDrop/maxClimb; on end: reason, how long |
-| `blocked` / `unblocked` | the silent stall: has a target beyond 3 blocks, *not* asking to move, moved < 0.5 blocks, same target, for 4 s (trial 2's pillar skeleton); ends `moved`, `intent`, `reach`, `target_changed` or `target_lost` | same fields as `stuck` |
+| `blocked` / `unblocked` | the silent stall: has a target beyond 4.5 blocks, *not* asking to move, moved < 0.5 blocks, same target, for 4 s (trial 2's pillar skeleton); ends `moved`, `intent`, `reach`, `target_changed` or `target_lost` | same fields as `stuck` |
 | `damage` | any hit involving a player or NPC, read after armour/filters (inspect phase) | attacker, victim, amount, cancelled |
 | `removed` | NPC no longer exists (killed, despawned, unloaded) | last state, position |
 | `mark` | owner's `/warmind mark` | note |
