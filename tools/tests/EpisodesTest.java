@@ -1,0 +1,66 @@
+import dev.warmind.hytale.telemetry.Episodes;
+import dev.warmind.hytale.telemetry.Episodes.Event;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Stuck/blocked episodes, including the trial-2 pillar stall and Astra's "interrupted" case. */
+public class EpisodesTest {
+    static int fails;
+    static void check(String n, boolean ok) { System.out.println((ok ? "ok   " : "FAIL ") + n); if (!ok) fails++; }
+
+    /** Feed 10 ticks a second from t0 to t1 with a fixed input; collect events. */
+    static List<Event> run(Episodes e, double t0, double t1, double x, boolean raw, boolean deb, String tgt, double dist) {
+        List<Event> all = new ArrayList<>();
+        for (double t = t0; t <= t1 + 1e-9; t += 0.1) all.addAll(e.update(t, x, 84, 0, raw, deb, tgt, dist));
+        return all;
+    }
+    static String kinds(List<Event> l) {
+        StringBuilder b = new StringBuilder();
+        for (Event e : l) b.append(e.kind()).append(e.reason() == null ? "" : "(" + e.reason() + ")").append(' ');
+        return b.toString().trim();
+    }
+
+    public static void main(String[] a) {
+        // pillar: target 9 blocks away, no intent, not moving, for 12 s → one blocked, then target lost
+        Episodes p = new Episodes();
+        List<Event> ev = run(p, 0, 12, 0, false, false, "player:P", 9);
+        check("pillar stall gives exactly one blocked: " + kinds(ev), kinds(ev).equals("blocked") && p.blocked());
+        check("and no stuck (it isn't asking to move)", !p.stuck());
+        ev = run(p, 12.1, 13, 0, false, false, null, Double.NaN);
+        check("losing the target closes it as target_lost: " + kinds(ev), kinds(ev).equals("unblocked(target_lost)"));
+
+        // in reach is not blocked (standing and hitting)
+        Episodes r = new Episodes();
+        check("target within reach never blocked", run(r, 0, 10, 0, false, false, "player:P", 2).isEmpty());
+
+        // pushing into a wall: stuck, then stops asking to move → interrupted
+        Episodes w = new Episodes();
+        ev = run(w, 0, 6, 0, true, true, null, Double.NaN);
+        check("pushing into a wall is stuck: " + kinds(ev), kinds(ev).equals("stuck"));
+        ev = run(w, 6.1, 7, 0, false, false, null, Double.NaN);
+        check("stopping closes it as interrupted: " + kinds(ev), kinds(ev).equals("unstuck(interrupted)") && !w.stuck());
+
+        // stuck then actually gets away → moved
+        Episodes m = new Episodes();
+        run(m, 0, 6, 0, true, true, null, Double.NaN);
+        ev = run(m, 6.1, 6.2, 2, true, true, null, Double.NaN);
+        check("getting away closes it as moved: " + kinds(ev), kinds(ev).equals("unstuck(moved)"));
+
+        // blocked, then intent comes back → unblocked(intent)
+        Episodes i = new Episodes();
+        run(i, 0, 6, 0, false, false, "player:P", 9);
+        ev = run(i, 6.1, 6.2, 0, true, true, "player:P", 9);
+        check("intent returning closes blocked as intent: " + kinds(ev), kinds(ev).equals("unblocked(intent)"));
+
+        // switching target restarts the clock: 3 s on A + 3 s on B = no blocked
+        Episodes s = new Episodes();
+        ev = run(s, 0, 3, 0, false, false, "player:A", 9);
+        ev.addAll(run(s, 3.1, 6, 0, false, false, "player:B", 9));
+        check("target switch restarts the window", ev.isEmpty());
+
+        // a short pause on a patrol (no target) is neither
+        check("patrol pause without target is nothing", run(new Episodes(), 0, 10, 0, false, false, null, Double.NaN).isEmpty());
+        System.exit(fails == 0 ? 0 : 1);
+    }
+}

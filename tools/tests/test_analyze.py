@@ -36,4 +36,13 @@ check("Idle after 1 s, resumed route after 7 s", "| 1.0 | 7.0 |" in out)
 out = run([{"t":0,"ev":"session"},{"t":1,"ev":"damage","attacker":"player:P","victim":"npc:R","amount":5,"cancelled":False},
            {"t":2,"ev":"damage","attacker":"player:P","victim":"npc:R","amount":5,"cancelled":True}])
 check("cancelled hit excluded", "1 hits, 5 damage" in out and "cancelled hits: 1" in out)
+# pillar stall: blocked with height and how it ended; stuck closed as interrupted
+out = run([{"t":0,"ev":"session"},{"t":1,"ev":"seen","id":"d","role":"Skel"},
+           {"t":5,"ev":"blocked","id":"d","state":"Combat","target":"player:P","targetDist":9.2,"targetDy":-5,"grounded":True,
+            "health":80,"maxHealth":100,"maxDrop":3,"x":1,"y":84,"z":2},
+           {"t":20,"ev":"unblocked","id":"d","reason":"target_lost","after":15},
+           {"t":30,"ev":"stuck","id":"d","state":"Idle","following":True,"grounded":True,"x":1,"y":80,"z":2},
+           {"t":33,"ev":"unstuck","id":"d","reason":"interrupted","after":3}])
+check("blocked row shows dy, health, max drop and reason", "| 9.2 | -5.0 | True | 80/100 | 3.0 |" in out and "| 15.0 | target_lost |" in out)
+check("stuck row shows interrupted", "| 3.0 | interrupted |" in out)
 sys.exit(1 if fails else 0)

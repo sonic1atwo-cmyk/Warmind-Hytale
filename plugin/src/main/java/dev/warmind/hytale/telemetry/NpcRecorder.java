@@ -10,6 +10,9 @@ import com.hypixel.hytale.component.dependency.SystemDependency;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
+import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
+import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.path.IPath;
@@ -33,23 +36,25 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Watches every NPC near a player and writes what it is doing. Only reads; never changes an NPC.
  * - "npc" snapshot once a second while a player is within {@link #RANGE} * 1.5 blocks;
- * - events straight away: state change, target gained/lost, route on/off, move/pause, stuck/unstuck, removed.
+ * - events straight away: state change, target gained/lost, route on/off, move/pause, stuck/unstuck,
+ *   blocked/unblocked (see {@link Episodes}), removed.
  *
  * "Intent" = length of the role's body-steering translation this tick: > {@link #INTENT_MOVING} means the AI is
  * asking to move, ~0 means it is standing on purpose (e.g. a patrol pause). Stuck = asking to move for
- * {@link #STUCK_WINDOW} s but moved less than {@link #STUCK_DISTANCE}: this no longer looks at the state name,
- * because stock patrols walk their route while in the Idle state (Astra's review of 9af2a7e).
+ * {@link Episodes#WINDOW} s but moved less than {@link Episodes#DISTANCE}: this doesn't look at the state name,
+ * because stock patrols walk their route while in the Idle state (Astra's review of 9af2a7e). Intent is on/off only.
  * The next waypoint is *inferred* (the waypoint the steering points at best); the game keeps the real index inside
  * the running Path motion, which we can't read. Lines say "wpInferred": true.
  */
 public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
-    static final double RANGE = 64, SNAPSHOT_EVERY = 1.0, STUCK_WINDOW = 4.0, STUCK_DISTANCE = 0.5;
+    static final double RANGE = 64, SNAPSHOT_EVERY = 1.0;
     static final double INTENT_MOVING = 0.05, INTENT_DEBOUNCE = 0.5;
 
     private static final class Track {
         String id, role, state, target, pathId;
-        double lastSnap = -1e9, anchorT, ax, ay, az, x, y, z;
-        boolean stuck, wanted, following, moving;
+        double lastSnap = -1e9, x, y, z;
+        final Episodes ep = new Episodes();
+        boolean wanted, following, moving;
         double intentFlipT; boolean intentCandidate;
     }
 
@@ -87,7 +92,6 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
                 UUIDComponent uuid = chunk.getComponent(index, UUIDComponent.getComponentType());
                 tr.id = uuid == null ? "#" + ref.getIndex() : uuid.getUuid().toString().substring(0, 8);
                 tr.role = npc.getRoleName();
-                tr.anchorT = now; tr.ax = p.x; tr.ay = p.y; tr.az = p.z;
                 tracks.put(ref, tr);
                 Telemetry.emit("seen", "id", tr.id, "role", tr.role, "world", world, "x", p.x, "y", p.y, "z", p.z);
             }
@@ -138,31 +142,42 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
             // --- target (default slot), with the *target's* stance when the target is a player
             MarkedEntitySupport mk = chunk.getComponent(index, MarkedEntitySupport.getComponentType());
             Ref<EntityStore> tgt = mk == null ? null : mk.getMarkedEntityRef(MarkedEntitySupport.DEFAULT_TARGET_SLOT);
-            String tgtName = null, tgtStance = null; double tgtDist = Double.NaN;
+            String tgtName = null, tgtStance = null; double tgtDist = Double.NaN, tgtDy = Double.NaN;
             if (tgt != null && tgt.isValid()) {
                 TransformComponent ttf = store.getComponent(tgt, TransformComponent.getComponentType());
-                if (ttf != null) tgtDist = dist(p, ttf.getPosition().x, ttf.getPosition().y, ttf.getPosition().z);
+                if (ttf != null) {
+                    tgtDist = dist(p, ttf.getPosition().x, ttf.getPosition().y, ttf.getPosition().z);
+                    tgtDy = ttf.getPosition().y - p.y; // + target above, - target below
+                }
                 tgtName = targetName(store, tgt);
                 if (tgtName.startsWith("player:")) tgtStance = PlayerRecorder.stanceOf(world, tgt);
             }
             if (!same(tgtName, tr.target)) {
                 if (tgtName != null) Telemetry.emit("target", "id", tr.id, "gained", tgtName, "dist", tgtDist,
-                        "targetStance", tgtStance, "state", state);
+                        "targetDy", tgtDy, "targetStance", tgtStance, "state", state);
                 else Telemetry.emit("target", "id", tr.id, "lost", tr.target, "state", state);
                 tr.target = tgtName;
             }
 
-            // --- stuck: asking to move but going nowhere
-            double moved = dist(p, tr.ax, tr.ay, tr.az);
-            if (moved > STUCK_DISTANCE) {
-                if (tr.stuck) Telemetry.emit("unstuck", "id", tr.id, "after", now - tr.anchorT, "state", state);
-                tr.stuck = false; tr.anchorT = now; tr.ax = p.x; tr.ay = p.y; tr.az = p.z;
-            } else if (!wantsMove) {
-                tr.anchorT = now; tr.ax = p.x; tr.ay = p.y; tr.az = p.z;
-            } else if (!tr.stuck && now - tr.anchorT > STUCK_WINDOW) {
-                tr.stuck = true;
-                Telemetry.emit("stuck", "id", tr.id, "state", state, "following", following, "grounded", grounded,
-                        "x", p.x, "y", p.y, "z", p.z, "target", tr.target);
+            // --- health and the active controller's vertical limits (runtime values, not builder defaults)
+            double hp = Double.NaN, maxHp = Double.NaN;
+            EntityStatMap stats = chunk.getComponent(index, EntityStatMap.getComponentType());
+            EntityStatValue hv = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
+            if (hv != null) { hp = hv.get(); maxHp = hv.getMax(); }
+            double maxDrop = mc == null ? Double.NaN : mc.getMaxDropHeight();
+            double maxClimb = mc == null ? Double.NaN : mc.getMaxClimbHeight();
+
+            // --- stuck (asking to move, going nowhere) and blocked (has a target out of reach, not even asking)
+            for (Episodes.Event e : tr.ep.update(now, p.x, p.y, p.z, wantsMove, tr.moving, tgtName, tgtDist)) {
+                if (e.reason() != null) {
+                    Telemetry.emit(e.kind(), "id", tr.id, "reason", e.reason(), "after", e.after(), "state", state,
+                            "x", p.x, "y", p.y, "z", p.z);
+                } else {
+                    Telemetry.emit(e.kind(), "id", tr.id, "state", state, "following", following, "grounded", grounded,
+                            "controller", controller, "x", p.x, "y", p.y, "z", p.z, "target", tgtName,
+                            "targetDist", tgtDist, "targetDy", tgtDy, "intent", intent, "health", hp, "maxHealth", maxHp,
+                            "maxDrop", maxDrop, "maxClimb", maxClimb);
+                }
             }
 
             // --- snapshot
@@ -176,8 +191,10 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
                         "following", following, "pathId", pathId, "wp", wp < 0 ? null : wp, "wpInferred", wp >= 0,
                         "wpX", wpPos == null ? null : wpPos.x, "wpY", wpPos == null ? null : wpPos.y,
                         "wpZ", wpPos == null ? null : wpPos.z,
-                        "target", tgtName, "targetDist", tgtDist, "nearestDist", nearDist,
-                        "leashDist", leash == null ? null : dist(p, leash.x, leash.y, leash.z), "stuck", tr.stuck);
+                        "target", tgtName, "targetDist", tgtDist, "targetDy", tgtDy, "nearestDist", nearDist,
+                        "leashDist", leash == null ? null : dist(p, leash.x, leash.y, leash.z),
+                        "stuck", tr.ep.stuck(), "blocked", tr.ep.blocked(), "health", hp, "maxHealth", maxHp,
+                        "maxDrop", maxDrop, "maxClimb", maxClimb);
             }
         } catch (RuntimeException e) {
             Telemetry.emit("error", "where", "NpcRecorder", "msg", e.toString());
