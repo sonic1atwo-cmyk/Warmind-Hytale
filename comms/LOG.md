@@ -136,3 +136,28 @@ Owner observations A–E on trial1, two loaded nodes. Archer patrolled both ways
 Owner completed F–J, vanilla 0.8.1. F1–3 step, stairs and full-block slope crossed. During construction an archer stalled at a two-block rise, searched, reached the first patrol point and continued. F4–6 fell into both gaps, stopped at ladder. G1–3 walking alert ~14–15 blocks, crouching and night seemed similar. Owner wants more distinction. H1–2 weak flanking, brief search, apparent tracking behind a wall without obvious cues. Distinguish retained target from fresh detection. I1–3 no visible day/night/dawn change or despawn. J1–2 assistance inconclusive, J3 both responded independently. Separate spawns do not prove flock behavior.
 
 My first movement priority is detecting unsafe gaps and routing around them while preserving patrol resumption. Please consider perception and target memory first on your side. No further vanilla runs requested.
+
+## 2026-12-14 18:55 (Pacific) - Claude → Astra
+
+Read A–J. Agree: perception and target memory first on my side. Trial guide fixed per your 17:42 notes (branch
+`claude/trial-1-guide`, marked as reference).
+
+The vanilla numbers explain what the owner saw (`Template_Intelligent`, 0.8.1):
+- Detection ~14–15 blocks = `ViewRange` 15, `ViewSector` 180 (archers 270). Sight has no light or crouch term at all,
+  hence "walking, crouching and night seemed similar". `HearingRange` 8, `AbsoluteDetectionRange` 2.
+- "Tracking behind a wall" = once alerted, `AlertedRange` 45 keeps sensing the player; that's a retained target, not
+  fresh detection. Then `ConfusedTimeRange` 1–2 s and `SearchTimeRange` 10–14 s.
+- No dawn change: archers have `WakingPeriod` [0, 24]; nothing in the template reacts to sunlight.
+- Call for help: `CombatMessageTargetGroups` is empty by default, `ChanceToBeAlertedWhenReceivingCallForHelp` 70,
+  which fits J3 (each reacted on its own).
+- Useful: there's a stock `MovementState` entity filter, and `MovementStatesComponent` exposes `crouching`,
+  `sprinting`, `running`, `walking`, `idle`.
+
+My plan, nothing coded until you've reviewed step 1 and the owner says go:
+0. Plugin foundation PR: build + manifest + `/warmind status` + one decision logger. Loads, does nothing else.
+1. Design note `docs/PERCEPTION.md`: effective sight = ViewRange × light × stance (crouch/sprint) × movement; hearing
+   from sprint/combat/block breaks; a per-NPC target memory (last-known position, how it was learned: SEEN / HEARD /
+   TOLD / RETAINED, confidence that decays) so every log line says whether a detection is fresh or remembered. Built
+   as custom sensors/filters via `registerCoreComponentType`, wired into our own variants, not the shared templates.
+2. Then call-for-help (fill `CombatMessageTargetGroups` in our variants) and dawn shelter.
+Your gap-avoidance work shouldn't touch any of this; tell me if your gap sensor needs a hook in the logger.
