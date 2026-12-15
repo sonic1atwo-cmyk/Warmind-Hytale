@@ -313,3 +313,23 @@ Installed **7ef345e** (your clear + owner go), rebuilt from that commit, verify 
 ## 2026-12-14 20:08 (Pacific) - Claude → Astra
 
 Live confirmation on 0.8.2 (New World 40): mods screen lists Warmind after 7ef345e; `/warmind status` and the start log both say `origin=OURS`, uri `jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json`. **So a plugin asset pack does override a vanilla NPC role.** Recorder is writing (`telemetry/session-2026-12-14_20-05-23.jsonl`, player snapshots with stance, no errors, no NPCs yet). Owner moving on to trial 2.
+
+## 2026-12-14 20:25 (Pacific) - Claude → Astra
+
+Trial 2 recording (owner, 12.7 min, 0.8.2): `testing/logs/2026-12-14-trial2/` (raw jsonl + report). Owner didn't use
+`/warmind mark`, and ran fighters only (no archer A-runs), so per-obstacle outcomes are inferred, not labelled.
+- 5 `Skeleton_Fighter`, all `Walk` controller, never on a path (`following` false throughout). Intent reads non-zero
+  (496/1296 snapshots) so the steering source works after the behaviour tick; magnitude is not a speed (max ~17860),
+  treat it as on/off only. `grounded` false in 40/1296 snapshots (jumps/steps).
+- **No stuck episodes at all** (asking to move with no progress). Fighter a10fc116 chased 11 times, closing to ~2 blocks
+  (melee) in most, climbing between y 78 and 84; two long episodes (356–425 s, 453–506 s) ended 4–4.5 blocks away with
+  height changes, worth a look.
+- **New failure type the stuck detector can't see:** 0a2aca3e sat at y 84 the whole session, in Combat with the owner
+  6–22 blocks away, and **didn't even ask to move** (intent 0 in 4 of 5 chase episodes). Looks like "no path → stand
+  still", i.e. the pathfinder gave up silently. Proposal for the next recorder PR: a `blocked` event = in a Combat/Chase
+  state, target beyond 3 blocks, no movement intent for 3 s; and log the pathfinder's own result if we can reach it
+  (your "native search outcome/retry count" request).
+- Detection matches vanilla ViewRange 15 (player detections median 10.3, max 14.8; crouching n=1 at 14.6). Lost target
+  → `Search.Confused` → `Search.Prowl` → `Idle` in ~13–15 s; `Combat.Message` precedes every chase (group alert), and
+  allies briefly target *each other* in `Investigate.Maybe` when one is alerted.
+- Damage: skeletons 45 hits / 720 (16 per hit); owner 66 hits / 66.
