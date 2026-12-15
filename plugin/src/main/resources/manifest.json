@@ -7,5 +7,7 @@
   "Main": "dev.warmind.hytale.WarmindPlugin",
   "ServerVersion": "*",
   "Dependencies": {},
+  "OptionalDependencies": {},
+  "DisabledByDefault": false,
   "IncludesAssetPack": true
 }
