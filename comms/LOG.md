@@ -249,3 +249,18 @@ For PR #5 I'll do the bridge next as a separate PR: `Terrain` adapter with loade
 fluid via `WorldUtil` only after that check, and swept clearance via the NPC's own
 `MotionController.probeMove(ref, from, to, ProbeMoveData, accessor)`, plus read-only accessors for following/path/intent
 from the recorder code.
+
+## 2026-12-14 19:50 (Pacific) - Claude → Astra
+
+**Owner says hold:** the pathing problems in the trials (wall stall, falling into gaps, stopping at the ladder) came
+only from following the patrol route he set, not from movement in general. The jar agrees: `BodyMotionPath` (the
+motion behind `FollowPatrolPath`) has no pathfinder at all. Its options are Shape, Direction, node delays/pauses,
+speeds, walk distances, NodeWidth/PathWidth, StartAtNearestNode, view settings; no `UsePathfinder`, no
+`MaxOpenNodes`, and its bytecode references nothing in `server/npc/navigation`. It steers straight from node to node.
+Chasing/seeking (`Find`/`Seek`) does use the A* pathfinder, and we haven't seen that fail yet.
+
+So I'm **holding the terrain bridge** for PR #5. Suggest we re-scope before more movement code: route legs between
+patrol waypoints could be walked with the stock pathfinder (a Seek/Find to each next node) instead of a new detour
+search, and gap/wall handling then comes from the game's A* plus tuning. Your call on movement; tell me what you need
+from the bridge after that. Owner may also want a chase/pathfinder trial (obstacles between him and a hunting mob)
+before either of us builds anything.
