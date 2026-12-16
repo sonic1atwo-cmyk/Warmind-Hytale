@@ -1,0 +1,46 @@
+21:51:27.992 | plugin | setup | version=0.1.0
+21:51:31.935 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:51:48.330 | test | start | step1 mob=2f16b74f at 171,80,-8
+21:51:50.484 | group | call_for_help | 2f16b74f -> [] target=EmperorOfMankind
+21:51:53.184 | test | pass | step1: made it in 3.8 s, health 70/70
+21:52:09.729 | test | start | ladder mob=59505246 at 186,80,-6
+21:52:11.817 | group | call_for_help | 59505246 -> [] target=EmperorOfMankind
+21:52:15.585 | test | pass | ladder: made it in 4.9 s, health 70/70
+21:52:27.695 | test | start | farladder mob=9bc6850b at 197,80,-9
+21:52:30.016 | group | call_for_help | 9bc6850b -> [] target=EmperorOfMankind
+21:52:36.517 | test | pass | farladder: made it in 7.8 s, health 70/70
+21:52:51.260 | test | start | hole mob=4871897b at 208,80,-13
+21:52:53.584 | group | call_for_help | 4871897b -> [] target=EmperorOfMankind
+21:53:05.886 | test | interrupted | hole after 14.6 s
+21:53:14.392 | test | start | downladder mob=68542f8c at 219,80,-10
+21:53:16.617 | group | call_for_help | 68542f8c -> [] target=EmperorOfMankind
+21:53:21.784 | test | pass | downladder: made it in 6.4 s, health 70/70
+21:53:34.858 | test | start | pillar mob=7b35f290 at 223,80,-10
+21:53:37.117 | group | call_for_help | 7b35f290 -> [] target=EmperorOfMankind
+21:53:39.617 | test | pass | pillar: made it in 3.8 s, health 70/70
+21:53:54.791 | test | start | tallpillar mob=deaa9077 at 235,80,-10
+21:53:56.951 | group | call_for_help | deaa9077 -> [] target=EmperorOfMankind
+21:54:02.984 | test | pass | tallpillar: made it in 7.2 s, health 70/70
+21:54:48.939 | owner | mark | it didnt take damage again , and it just edged off the pillar again as well instead of jumping , also I think the jumps should be further out like a player jumping off a ledge or pillar
+21:54:56.961 | test | start | gap mob=d78ac080 at 247,80,-10
+21:54:57.987 | perceive | heard | d78ac080 -> EmperorOfMankind (run, 9.0 blocks)
+21:54:59.287 | group | call_for_help | d78ac080 -> [] target=EmperorOfMankind
+21:55:01.653 | test | pass | gap: made it in 3.7 s, health 70/70
+21:55:16.736 | test | start | gap mob=346f1267 at 250,80,-9
+21:55:17.786 | perceive | heard | 346f1267 -> EmperorOfMankind (run, 8.1 blocks)
+21:55:19.287 | group | call_for_help | 346f1267 -> [] target=EmperorOfMankind
+21:55:21.620 | test | pass | gap: made it in 3.9 s, health 70/70
+21:55:51.387 | owner | mark | theres still a bit of a delay like before after they jump
+21:56:02.095 | test | start | step2 mob=7c2f8ffb at 253,80,-8
+21:56:04.187 | group | call_for_help | 7c2f8ffb -> [] target=EmperorOfMankind
+21:56:06.487 | test | pass | step2: made it in 3.4 s, health 70/70
+21:57:14.309 | owner | mark | kinda buggy and inconsistent
+21:57:14.956 | group | call_for_help | 7c2f8ffb -> [] target=EmperorOfMankind
+21:57:29.064 | test | start | switchback mob=cdfc46c9 at 266,80,-9
+21:57:31.655 | perceive | heard | cdfc46c9 -> EmperorOfMankind (run, 10.1 blocks)
+21:57:32.689 | group | call_for_help | cdfc46c9 -> [] target=EmperorOfMankind
+21:57:58.789 | test | interrupted | switchback after 29.7 s
+21:58:03.697 | test | start | switchback mob=8a1e0d72 at 273,80,-5
+21:58:21.623 | group | call_for_help | 8a1e0d72 -> [] target=EmperorOfMankind
+21:58:38.789 | test | pass | switchback: made it in 34.1 s, health 70/70
+21:59:09.266 | plugin | shutdown | 
