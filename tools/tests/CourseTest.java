@@ -69,8 +69,8 @@ public class CourseTest {
         check("hole: standing inside the pit footprint at ground height does not pass", hold(Courses.ALL.get("hole"), 3, 6, true, 6.5, 0, 4.5, 40).result() != Course.Result.PASS);
         check("gap: falling in fails at once", hold(Courses.ALL.get("gap"), 3, 3.1, false, 6.5, 1, 4.5, 40).result() == Course.Result.FAIL);
         check("leaving the landing area resets the 1 s hold", leaveAndReturn());
-        check("courses in order: step1, ladder, farladder, hole, downladder, pillar, gap, step2",
-                String.join(",", Courses.ALL.keySet()).equals("step1,ladder,farladder,hole,downladder,pillar,gap,step2"));
+        check("courses in order: step1, ladder, farladder, hole, downladder, pillar, tallpillar, gap, step2",
+                String.join(",", Courses.ALL.keySet()).equals("step1,ladder,farladder,hole,downladder,pillar,tallpillar,gap,step2"));
         System.exit(fails == 0 ? 0 : 1);
     }
 

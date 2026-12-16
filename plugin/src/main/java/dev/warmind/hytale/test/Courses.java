@@ -44,10 +44,18 @@ public final class Courses {
                 "The skeleton starts on top of a 7-block wall (too high to jump down), you're on the ground. It should climb down the ladder.",
                 d.solids, d.ladders, new double[]{9.5, 7, 4.5}, new double[]{2.5, 0, 4.5}, new Area(-1, 6, -1, 9, 0), 45, null));
 
-        Layout p = new Layout().floor(-1).box(4, 0, 4, 4, 3, 4);
-        add(new Course("pillar", "Down off a 4-block pillar",
-                "The skeleton starts on top of a 4-block pillar, you're on the ground. It should drop down (some damage is OK) and come for you.",
-                p.solids, p.ladders, new double[]{4.5, 4, 4.5}, new double[]{10.5, 0, 4.5}, new Area(5, 15, -1, 9, 0), 30, null));
+        // 5 high (owner, run 3: "make the pillar higher so it actually takes damage"); 5 is the route's drop limit.
+        Layout p = new Layout().floor(-1).box(4, 0, 4, 4, 4, 4);
+        add(new Course("pillar", "Down off a 5-block pillar",
+                "The skeleton starts on top of a 5-block pillar, you're on the ground. It should jump down (taking some damage) and come for you.",
+                p.solids, p.ladders, new double[]{4.5, 5, 4.5}, new double[]{10.5, 0, 4.5}, new Area(5, 15, -1, 9, 0), 30, null));
+
+        // Risk-based drops (owner, run 3): high enough to hurt, survivable at full health. Pass needs damage taken.
+        Layout tp = new Layout().floor(-1).box(4, 0, 4, 4, 7, 4);
+        add(new Course("tallpillar", "Down off an 8-block pillar (should cost health)",
+                "The skeleton starts on top of an 8-block pillar with no other way down. It should weigh the fall damage against its health and drop if it's survivable.",
+                tp.solids, tp.ladders, new double[]{4.5, 8, 4.5}, new double[]{10.5, 0, 4.5}, new Area(5, 15, -1, 9, 0), 30,
+                null));
 
         Layout g = new Layout().floor(-1).box(0, 0, 2, 5, 2, 6).box(8, 0, 2, 13, 2, 6);
         add(new Course("gap", "Jump a 2-block gap",

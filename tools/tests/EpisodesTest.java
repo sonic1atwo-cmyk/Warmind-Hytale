@@ -61,6 +61,16 @@ public class EpisodesTest {
 
         // a short pause on a patrol (no target) is neither
         check("patrol pause without target is nothing", run(new Episodes(), 0, 10, 0, false, false, null, Double.NaN).isEmpty());
+
+        // run 3 step2: 3.96 away but 2 below the player (standing at the ledge face) is blocked
+        Episodes ledge = new Episodes();
+        List<Event> lv = new ArrayList<>();
+        for (double t = 0; t <= 6; t += 0.1) lv.addAll(ledge.update(t, 0, 80, 0, false, false, "player:P", 3.96, 2.0));
+        check("target 2 above within 4.5 is still blocked: " + kinds(lv), kinds(lv).equals("blocked"));
+        Episodes melee = new Episodes();
+        List<Event> mv = new ArrayList<>();
+        for (double t = 0; t <= 6; t += 0.1) mv.addAll(melee.update(t, 0, 80, 0, false, false, "player:P", 2.0, 1.0));
+        check("target 1 above at 2 blocks (normal melee) is not blocked", mv.isEmpty());
         System.exit(fails == 0 ? 0 : 1);
     }
 }

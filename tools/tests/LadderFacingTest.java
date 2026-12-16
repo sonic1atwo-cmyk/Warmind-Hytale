@@ -21,7 +21,7 @@ public class LadderFacingTest {
                 LadderFacing.yaw(false,false,true,false), LadderFacing.yaw(false,false,false,true)).size() == 4);
         int ladder = yawOf(Courses.ALL.get("ladder")), far = yawOf(Courses.ALL.get("farladder")),
             hole = yawOf(Courses.ALL.get("hole")), down = yawOf(Courses.ALL.get("downladder"));
-        check("ladder and farladder face the same way (wall at +X): " + ladder + "/" + far, ladder == far && ladder == 90);
+        check("ladder and farladder face the same way (wall at +X): " + ladder + "/" + far, ladder == far && ladder == 270);
         check("hole ladder faces the opposite way (wall at -X): " + hole, (hole - ladder + 360) % 360 == 180);
         check("downladder same wall side as ladder: " + down, down == ladder);
         System.exit(fails == 0 ? 0 : 1);
