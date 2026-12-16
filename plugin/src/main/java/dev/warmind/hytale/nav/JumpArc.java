@@ -41,6 +41,51 @@ public final class JumpArc {
             }
         return true;
     }
+    /** Find a level crossing before native steering takes a downhill detour.
+     * This only selects a heading. Actual takeoff still uses measured speed. */
+    public boolean gapAhead(Profile m,double x,double y,double z,double dx,double dz,
+                            double distance,PlayerTravel travel,double nominalTime) {
+        if(distance<2 || Math.abs(y-Math.rint(y))>.06 || !supported(x,y,z)) return false;
+        int floor=cell(y+.01)-1;
+        for(double d=.25;d<=Math.min(3,distance);d+=.25) {
+            Block under=blocks.at(cell(x+dx*d),floor,cell(z+dz*d));
+            if(!under.loaded() || under.climbable() || under.fluid() || under.damage()>0) return false;
+            if(under.support()) continue;
+            if(!under.bodySafe()) return false;
+            double run=Math.max(0,d-radius-.4);
+            for(double t=0;t<run;t+=.2)
+                if(!open(x+dx*t,y,z+dz*t) || !supported(x+dx*t,y,z+dz*t)) return false;
+            Launch projected=choose(m,x+dx*run,y,z+dz*run,dx,dz,m.run,distance-run,travel,nominalTime,0);
+            return projected!=null && projected.rise()==0 && projected.distance()+run>d;
+        }
+        return false;
+    }
+
+    /** A short hop clears the last fraction of the lip. The route has already
+     * checked health, occupancy and depth. Check the full body through the arc. */
+    public static final double HOP_HEIGHT=.25;
+    public record Hop(double vx,double vy,double vz) {}
+    public Hop offLip(double x,double y,double z,VerticalRoute.Step step,double gravity) {
+        var a=step.from(); var b=step.to();
+        int dx=b.x()-a.x(),dz=b.z()-a.z(),depth=a.y()-b.y();
+        if(step.move()!=VerticalRoute.Move.DROP || Math.abs(dx)+Math.abs(dz)!=1 ||
+           !(gravity>0) || depth<2 || depth>5 || Math.abs(y-a.y())>.06) return null;
+        double along=(x-a.x()-.5)*dx+(z-a.z()-.5)*dz;
+        if(along<.5 || along>.5+radius+.001) return null;
+        double lift=Math.sqrt(2*gravity*HOP_HEIGHT);
+        double time=(lift+Math.sqrt(lift*lift+2*gravity*(y-b.y())))/gravity;
+        double bias=Math.max(0,.48-radius);
+        double ex=b.x()+.5+dx*bias,ez=b.z()+.5+dz*bias;
+        if(!supported(ex,b.y(),ez)) return null;
+        double vx=(ex-x)/time,vz=(ez-z)/time;
+        int samples=(int)Math.ceil((depth+1)*16);
+        for(int i=0;i<=samples;i++){
+            double t=time*i/samples;
+            if(!open(x+vx*t,y+lift*t-.5*gravity*t*t,z+vz*t)) return null;
+        }
+        return new Hop(vx,lift,vz);
+    }
+
     /** Require a real gap or obstacle at the front edge. Never launch on flat ground.
      * speed is observed forward speed. A stationary actor cannot sprint-jump.
      */
@@ -75,7 +120,7 @@ public final class JumpArc {
         if(flat && highLift==0) return null;
         int gait=speed>=m.run*.9 ? 2 : speed>=m.walk*.9 ? 1 : 0;
         double cap=gait==2 ? m.sprint : gait==1 ? m.run : m.walk;
-        double reach=measurements.limit(gait,cap*nominalTime);
+        double reach=measurements.launchRange(gait,cap*nominalTime);
         // Start looking before the front edge for a high ledge. At the edge the body
         // would already hit the wall on ascent. Require full landing support above.
         for(int rise=flat?2:0;rise<=(highLift>0?2:1);rise++) {

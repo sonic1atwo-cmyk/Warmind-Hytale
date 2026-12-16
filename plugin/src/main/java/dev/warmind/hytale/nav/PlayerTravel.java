@@ -44,6 +44,10 @@ public final class PlayerTravel {
         return peak<1.95 ? 0 : Math.min(configured*1.03,Math.sqrt(2*gravity*2.1));
     }
     public double ladderSpeed(double fallback){return ladder.capped(fallback);}
+    // A short or interrupted first sprint is not a reliable estimate of full range.
+    double launchRange(int gait,double fallback) {
+        return range[gait].count<3 ? fallback : limit(gait,fallback);
+    }
     public double limit(int gait,double fallback){return range[gait].capped(fallback);}
     public void observe(Object id,boolean eligible,boolean onGround,boolean jumping,boolean climbing,int gait,double x,double y,double z,double dt) {
         if(!eligible || !(dt>0 && dt<.25)) {
