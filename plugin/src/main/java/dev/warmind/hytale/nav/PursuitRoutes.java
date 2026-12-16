@@ -7,7 +7,7 @@ import java.util.Set;
 /** World-thread state shared by the chasers in one world. */
 public final class PursuitRoutes {
     private final SquadMovement movement=new SquadMovement(
-        new SquadMovement.Policy(1,30,45,20,JumpArc.MAX_DROP,15,5,256));
+        new SquadMovement.Policy(1,30,45,20,VerticalRoute.SEARCH_DEPTH,0,5,256));
     private long tick=Long.MIN_VALUE;
     private int remaining;
     /** Match SquadInputs' ranged roles. A firing pause is not a request for recovery. */
@@ -68,8 +68,17 @@ public final class PursuitRoutes {
         return null;
     }
 
+    /** Reserve a quarter of maximum health (minimum five). Only blocked
+     * pursuit may use damaging edges, with a shared cap for the whole trip. */
+    public record Risk(double reserve,double cap) {
+        public static Risk of(double maxHealth,boolean blocked) {
+            if(!(maxHealth>0) || !Double.isFinite(maxHealth)) return new Risk(5,0);
+            return new Risk(Math.max(5,.25*maxHealth),blocked?.40*maxHealth:0);
+        }
+    }
+
     public SquadMovement.Order decide(long now,long id,Cell here,Cell goal,boolean blocked,
-            double health,Terrain terrain,Set<Cell> occupied,int allowance) {
+            double health,double maxHealth,Terrain terrain,Set<Cell> occupied,int allowance) {
         if(now!=tick) {
             movement.sweep(now);
             tick=now;
@@ -82,8 +91,9 @@ public final class PursuitRoutes {
         // Only a blocked chase can spend health on a drop. A refreshed check
         // before each commitment also protects a mob injured since planning.
         int grant=Math.min(remaining,Math.min(32,Math.max(0,allowance)));
-        var order=movement.tick(id,now,here,goal,false,true,blocked?health:Math.min(5,health),
-                                terrain,occupied,grant);
+        Risk risk=Risk.of(maxHealth,blocked);
+        var order=movement.tick(id,now,here,goal,false,true,health,terrain,occupied,grant,
+                                risk.cap(),risk.reserve());
         remaining-=movement.lastPolls();
         return order;
     }

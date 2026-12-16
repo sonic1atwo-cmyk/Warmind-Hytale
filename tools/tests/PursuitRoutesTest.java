@@ -18,11 +18,11 @@ public final class PursuitRoutesTest {
         Cell mid=new Cell(2,1,0), high=new Cell(2,2,0);
         var pit=new MapView(Set.of(a,b,c,top),Set.of(c,mid,high));
         var routes=new PursuitRoutes();
-        check(routes.decide(0,1,a,top,true,50,pit,Set.of(),0).state()==SquadMovement.State.SEARCH);
-        check(routes.decide(1,1,a,top,true,50,pit,Set.of(),24).step().to().equals(b));
-        check(routes.decide(2,1,b,top,true,50,pit,Set.of(),24).step().to().equals(mid));
-        check(routes.decide(3,1,c,top,true,50,pit,Set.of(),24).step().move()==Move.LADDER);
-        check(routes.decide(4,1,c,null,false,50,pit,Set.of(),24).state()==SquadMovement.State.NATIVE);
+        check(routes.decide(0,1,a,top,true,50,50,pit,Set.of(),0).state()==SquadMovement.State.SEARCH);
+        check(routes.decide(1,1,a,top,true,50,50,pit,Set.of(),24).step().to().equals(b));
+        check(routes.decide(2,1,b,top,true,50,50,pit,Set.of(),24).step().to().equals(mid));
+        check(routes.decide(3,1,c,top,true,50,50,pit,Set.of(),24).step().move()==Move.LADDER);
+        check(routes.decide(4,1,c,null,false,50,50,pit,Set.of(),24).state()==SquadMovement.State.NATIVE);
         check(PursuitRoutes.descent(top,high,pit,Set.of()).equals(c));
         check(PursuitRoutes.descent(top,high,pit,Set.of(mid))==null);
         check(PursuitRoutes.fallback(new Cell(4,3,0),pit,Set.of()).equals(top));
@@ -40,11 +40,23 @@ public final class PursuitRoutesTest {
         check(PursuitRoutes.supportCell(over,drop,1.05,5,.8,.3).equals(over));
         check(PursuitRoutes.supportCell(over,null,1.05,5,.5,.3).equals(over));
         var ledge=new MapView(Set.of(pillar,b),Set.of());
-        check(routes.decide(5,2,pillar,b,false,50,ledge,Set.of(),24).step()==null);
-        check(routes.decide(6,3,pillar,b,true,14,ledge,Set.of(),24).step()==null);
-        check(routes.decide(7,4,pillar,b,true,50,ledge,Set.of(),24).step().move()==Move.DROP);
-        check(routes.decide(8,4,pillar,b,true,12,ledge,Set.of(),24).step()==null);
-        check(routes.decide(9,5,a,b,false,50,pit,Set.of(b),24).state()==SquadMovement.State.WAIT);
+        check(routes.decide(5,2,pillar,b,false,50,50,ledge,Set.of(),24).step()==null);
+        check(routes.decide(6,3,pillar,b,true,14,50,ledge,Set.of(),24).step()==null);
+        check(routes.decide(7,4,pillar,b,true,50,50,ledge,Set.of(),24).step().move()==Move.DROP);
+        check(routes.decide(8,4,pillar,b,true,12,50,ledge,Set.of(),24).step()==null);
+        check(routes.decide(9,5,a,b,false,50,50,pit,Set.of(b),24).state()==SquadMovement.State.WAIT);
+        var risk=PursuitRoutes.Risk.of(70,true);
+        check(risk.reserve()==17.5 && risk.cap()==28);
+        check(PursuitRoutes.Risk.of(12,true).reserve()==5);
+        check(PursuitRoutes.Risk.of(Double.NaN,true).cap()==0);
+        Cell highTop=new Cell(0,12,0);
+        var longFall=new MapView(Set.of(highTop,b),Set.of());
+        check(routes.decide(10,10,highTop,b,true,25,25,longFall,Set.of(),24).step()!=null);
+        check(routes.decide(11,10,highTop,b,false,25,25,longFall,Set.of(),24).step()==null);
+        check(routes.decide(12,11,highTop,b,true,24,24,longFall,Set.of(),24).step()==null);
+        check(routes.decide(13,12,highTop,b,true,20,40,longFall,Set.of(),24).step()!=null);
+        check(routes.decide(14,13,highTop,b,true,19,40,longFall,Set.of(),24).step()==null);
+        check(routes.decide(15,14,highTop,b,true,40,Double.NaN,longFall,Set.of(),24).step()==null);
         System.out.println("PASS "+checks+" pursuit route checks");
     }
 }

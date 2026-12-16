@@ -277,7 +277,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     if(actor.gravity()>0 && actor.gravity()<g)
                         actor=new Actor(actor.controller(),actor.width(),actor.height(),actor.maxClimb(),actor.maxDrop(),
                             g,actor.health(),actor.maxHealth(),actor.minRollSpeed(),actor.grounded());
-                    var live=new WorldTerrain(blocks,actor,blocked?JumpArc.MAX_DROP:5);
+                    var live=new WorldTerrain(blocks,actor);
                     Set<Cell> occupied=input==null?Set.of():input.occupied();
                     boolean fallback=goal==null;
                     goal=PursuitRoutes.goal(goal,new Cell((int)Math.floor(q.x),
@@ -288,7 +288,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     }
                     Cell support=PursuitRoutes.supportCell(new Cell(x,y,z),t.drop!=null?t.drop:t.lastStep,p.x,p.y,p.z,width/2);
                     var order=t.routes.decide(world.getTick(),t.member,support,goal,blocked,
-                        actor.health(),live,occupied,fallback?24:input.allowance());
+                        actor.health(),actor.maxHealth(),live,occupied,fallback?24:input.allowance());
                     if(order.state()==SquadMovement.State.WAIT) { steering.clearTranslation(); return; }
                     if(order.state()==SquadMovement.State.ARRIVED) t.recovery=0;
                     Step step=order.step();
@@ -326,7 +326,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                 if(!step.equals(t.drop)) {
                                     t.drop=step; t.dropTime=.85;
                                     Telemetry.emit("drop_start","id",id(chunk,i,ref),"depth",support.y()-to.y(),
-                                        "damage",step.damage(),"goalY",goal.y());
+                                        "damage",step.damage(),"goalY",goal.y(),"hpBefore",actor.health(),
+                                        "hpAfterEstimate",actor.health()-step.damage(),
+                                        "reserve",PursuitRoutes.Risk.of(actor.maxHealth(),blocked).reserve(),
+                                        "reason",step.damage()>0?"lowest_damage_in_budget":"no_damage_expected");
                                 }
                                 var hop=body.offLip(p.x,p.y,p.z,step,g);
                                 if(hop!=null) {

@@ -124,13 +124,12 @@ public final class JumpArc {
     /** A short hop clears the last fraction of the lip. The route has already
      * checked health, occupancy and depth. Check the full body through the arc. */
     public static final double HOP_HEIGHT=.75;
-    public static final int MAX_DROP=8;
     public record Hop(double vx,double vy,double vz) {}
     public Hop offLip(double x,double y,double z,VerticalRoute.Step step,double gravity) {
         var a=step.from(); var b=step.to();
         int dx=b.x()-a.x(),dz=b.z()-a.z(),depth=a.y()-b.y();
         if(step.move()!=VerticalRoute.Move.DROP || Math.abs(dx)+Math.abs(dz)!=1 ||
-           !(gravity>0) || depth<2 || depth>MAX_DROP || Math.abs(y-a.y())>.06) return null;
+           !(gravity>0) || depth<2 || depth>VerticalRoute.SEARCH_DEPTH || Math.abs(y-a.y())>.06) return null;
         double along=(x-a.x()-.5)*dx+(z-a.z()-.5)*dz;
         if(along<.32 || along>.5+radius+.001) return null;
         double lift=Math.sqrt(2*gravity*HOP_HEIGHT);

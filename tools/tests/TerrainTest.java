@@ -83,9 +83,22 @@ public class TerrainTest {
                 start,first,pt,java.util.Set.of())==null);
         Cell tall=new Cell(0,88,0), ground=new Cell(1,80,0);
         Fake field=new Fake().ground(79);
-        check("normal pursuit refuses a tall drop",!new WorldTerrain(field,actor(100),5).clear(tall,ground,Move.DROP));
-        check("blocked descent can check an eight-block shaft",new WorldTerrain(field,actor(100),8).clear(tall,ground,Move.DROP));
-        check("nine-block drop exceeds the limit",!new WorldTerrain(field,actor(100),8).clear(new Cell(0,89,0),ground,Move.DROP));
+        WorldTerrain shaft=new WorldTerrain(field,actor(100));
+        check("open nine-block shaft can be considered",shaft.clear(new Cell(0,89,0),ground,Move.DROP));
+        check("search stops beyond 32 blocks",!shaft.clear(new Cell(0,113,0),ground,Move.DROP));
+        field.set(1,85,0,LAVA);
+        check("reject hazard in shaft", !shaft.clear(tall,ground,Move.DROP));
+        Fake tower=new Fake().ground(79);
+        for(int h=80;h<88;h++) tower.set(0,h,0,STONE);
+        var routes=new dev.warmind.hytale.nav.PursuitRoutes();
+        var skeleton=new WorldTerrain(tower,new Actor("Walk",.6,1.9,1,3,32,70,70,15,true));
+        var healthy=routes.decide(1,1,tall,ground,true,70,70,skeleton,java.util.Set.of(),32);
+        check("8-block drop with 27 predicted damage is affordable at 70/70",
+            healthy.step()!=null && healthy.step().move()==Move.DROP && healthy.step().damage()==27);
+        check("same drop refused at 40/70 after injury",
+            routes.decide(2,1,tall,ground,true,40,70,skeleton,java.util.Set.of(),32).step()==null);
+        check("no voluntary damaging drop on ordinary approach",
+            routes.decide(3,2,tall,ground,false,70,70,skeleton,java.util.Set.of(),32).step()==null);
         System.exit(fails == 0 ? 0 : 1);
     }
 }
