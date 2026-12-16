@@ -68,5 +68,6 @@ public final class Courses {
         add(new Course("step2", "Jump up a 2-block ledge",
                 "You're on a 2-block ledge with no ladder. The skeleton should jump up to you.",
                 t.solids, t.ladders, new double[]{3.5, 0, 4.5}, new double[]{10.5, 2, 4.5}, new Area(8, 13, 1, 7, 2), 30, null));
+        add(Switchback.course());
     }
 }

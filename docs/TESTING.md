@@ -40,3 +40,16 @@ Course ladders are placed flat against their wall (each wall side gets its own y
 | step2 | jump up a 2-block ledge, no ladder | on the ledge within 30 s |
 
 Group and detection courses (call for help, squad spacing, hearing, memory) come next, once movement passes.
+
+## Switchback
+
+After the individual tests, use `/warmind test switchback` in an empty, disposable world with open sky.
+Stay on the goal for up to 120 seconds. The skeleton starts facing a dead end. It must retreat west,
+round either arm and climb to the first platform. Reaching the summit opens a second bridge.
+It can jump the two-block trench, take either bridge or recover on the trench ladder after a fall.
+The course gives the mob no directions.
+
+A pass requires the retreat, summit and crossing in order, then one second alive on the goal platform.
+Chat shows checkpoints and the path summary. The recorder adds `test_checkpoint`, `test_gate` and
+`test_path`. Distance is 3D travel. A stall is four seconds within half a block of an anchor, including
+time spent idle. Use `/warmind test clear` after the result.

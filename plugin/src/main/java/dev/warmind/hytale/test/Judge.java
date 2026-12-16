@@ -19,14 +19,26 @@ public final class Judge {
     private final Course course;
     private double since = Double.NaN;
 
-    public Judge(Course course) { this.course = course; }
+    private final Switchback.Progress progress;
+    private String checkpoint;
+    public Judge(Course course) {
+        this.course=course;
+        progress=Switchback.NAME.equals(course.name()) ? new Switchback.Progress() : null;
+    }
+    public Switchback.Progress progress(){return progress;}
+    public String checkpoint(){return checkpoint;}
 
     public Verdict judge(Sample s) {
+        checkpoint=null;
         if (!s.alive()) return Verdict.fail("the mob died or despawned after " + secs(s.t()));
         if (!Double.isNaN(s.health()) && !(s.health() > 0)) return Verdict.fail("the mob died after " + secs(s.t()));
         if (s.t() >= course.limit()) return Verdict.fail("didn't make it within " + (int) course.limit() + " s" + where(s));
         String fail = course.failFast() == null ? null : course.failFast().apply(s);
         if (fail != null) return Verdict.fail(fail + " after " + secs(s.t()));
+        if(progress!=null) {
+            checkpoint=progress.sample(s);
+            if(!progress.done()) return Verdict.PENDING;
+        }
         boolean in = s.grounded() && course.landing().contains(s.x(), s.y(), s.z());
         if (!in) { since = Double.NaN; return Verdict.PENDING; }
         if (Double.isNaN(since)) since = s.t();

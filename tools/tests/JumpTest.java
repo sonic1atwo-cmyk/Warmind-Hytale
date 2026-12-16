@@ -65,6 +65,13 @@ public class JumpTest {
         var lip=new JumpArc(pillar,.6,1.8);
         var step=new VerticalRoute.Step(new VerticalRoute.Cell(4,4,4),new VerticalRoute.Cell(5,0,4),
             VerticalRoute.Move.DROP,0);
+        var launchHop=lip.offLip(4.98,4,4.5,step,g,11,h->0);
+        check(launchHop!=null && launchHop.vy()==11 && launchHop.vx()>0);
+        var reduced=lip.offLip(4.98,4,4.5,step,g,11,h->h>5.5?7:0);
+        check(reduced!=null && reduced.vy()<11 && reduced.vy()>7 && reduced.vy()*reduced.vy()<=3*g);
+        check(lip.offLip(4.98,4,4.5,step,g,11,h->h>4.75?7:0).vy()==Math.sqrt(48));
+        check(new JumpArc((x,y,z)->y==6?stone:pillar.at(x,y,z),.6,1.8)
+            .offLip(4.98,4,4.5,step,g,11,h->0)==null);
         var hop=lip.offLip(5.17,4,4.5,step,g);
         check(hop!=null && Math.abs(hop.vy()-Math.sqrt(48))<1e-6 && hop.vx()>0 && hop.vz()==0);
         check(lip.offLip(4.5,4,4.5,step,g)==null);

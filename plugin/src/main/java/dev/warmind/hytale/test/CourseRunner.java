@@ -62,6 +62,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
     private static volatile Path dataDir;
 
     private static final class Run {
+        int courseStone;
         Course course; Judge judge; String role, worldName; Ref<EntityStore> mob;
         int ox, oy, oz; double start; boolean done, warned; String mobId;
     }
@@ -105,6 +106,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
             ChunkStore chunks = world.getChunkStore();
             List<int[]> plan = new ArrayList<>(); // x,y,z,want,wantRot
             List<UndoLog.Entry> undo = new ArrayList<>();
+            r.courseStone=solid;
             String refusal = preflight(r, c, chunks, solid, ladder, plan, undo);
             if (refusal != null) { pr.sendMessage(Message.raw("Test not started, nothing changed: " + refusal)); return; }
             Path file = undoFile(who);
@@ -215,6 +217,34 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                 if (h != null) { hp = h.get(); max = h.getMax(); }
             }
             Course.Verdict v = r.judge.judge(new Course.Sample(t, alive, grounded, x, y, z, hp, max));
+            var progress=r.judge.progress();
+            if(progress!=null) {
+                String point=r.judge.checkpoint();
+                if(point!=null) {
+                    Telemetry.emit("test_checkpoint","mob",r.mobId,"course",r.course.name(),"point",point,"elapsed",t);
+                    pr.sendMessage(Message.raw("Switchback / "+point+" ("+Judge.secs(t)+")"));
+                    if("summit".equals(point)) {
+                        World w=store.getExternalData().getWorld();
+                        w.execute(()->{
+                            if(RUNS.get(pr.getUuid())!=r || r.done) return;
+                            try {
+                                openGate(r,w.getChunkStore());
+                                Telemetry.emit("test_gate","mob",r.mobId,"open",true);
+                                pr.sendMessage(Message.raw("North bridge open."));
+                            } catch(RuntimeException ex) {
+                                Telemetry.emit("error","where","Switchback.gate","msg",ex.toString());
+                                pr.sendMessage(Message.raw("Gate did not fully open. The other bridge remains available."));
+                            }
+                        });
+                    }
+                }
+                if(v.result()!=Course.Result.PENDING) {
+                    Telemetry.emit("test_path","mob",r.mobId,"stage",progress.stage(),"distance",progress.distance(),
+                        "stalls",progress.stalls(),"trench",progress.fell(),"hpLost",progress.lost(hp));
+                    pr.sendMessage(Message.raw(String.format(Locale.ROOT,
+                        "Switchback %d/3 checkpoints, %.1f blocks travelled, %d stalls",progress.stage(),progress.distance(),progress.stalls())));
+                }
+            }
             if (v.result() == Course.Result.PENDING) {
                 if (!r.warned && r.course.limit() - t <= 10) {
                     r.warned = true;
@@ -264,11 +294,32 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                     long k = key(dx, dy, dz);
                     int want = ladders.contains(k) ? ladder : solids.contains(k) ? solid : 0;
                     int wantRot = ladders.contains(k) ? ladderRotation(solids, dx, dy, dz) : 0;
-                    if (was == want && wasRot == wantRot && wasFill == 0) continue;
+                    // Gate cells can change during the run. Include them in the pre-build undo even if identical.
+                    boolean gate=Switchback.NAME.equals(c.name()) && dx==Switchback.GATE_X && dz==Switchback.GATE_Z
+                            && dy>=Switchback.GATE_BOTTOM && dy<=Switchback.GATE_TOP;
+                    if (!gate && was == want && wasRot == wantRot && wasFill == 0) continue;
                     plan.add(new int[]{x, y, z, want, wantRot});
                     undo.add(new UndoLog.Entry(r.worldName, x, y, z, was, wasRot, wasFill));
                 }
         return null;
+    }
+
+    private static void openGate(Run r,ChunkStore chunks) {
+        int x=r.ox+Switchback.GATE_X,z=r.oz+Switchback.GATE_Z;
+        List<int[]> edits=new ArrayList<>();
+        for(int dy=Switchback.GATE_TOP;dy>=Switchback.GATE_BOTTOM;dy--) {
+            int y=r.oy+dy;
+            var sec=chunks.getChunkSectionReferenceAtBlock(x,y,z);
+            if(sec==null || !sec.isValid()) throw new IllegalStateException("gate unloaded");
+            var bs=chunks.getStore().getComponent(sec,BlockSection.getComponentType());
+            var be=chunks.getStore().getComponent(sec,BlockComponentSection.getComponentType());
+            int idx=ChunkUtil.indexBlock(x,y,z);
+            if(bs==null || bs.get(x,y,z)!=r.courseStone || bs.getFiller(x,y,z)!=0 ||
+               (be!=null && (be.getBlockReference(idx)!=null || be.getBlockHolder(idx)!=null)))
+                throw new IllegalStateException("gate changed");
+            edits.add(new int[]{x,y,z,0,0});
+        }
+        apply(chunks,edits,r.courseStone,0);
     }
 
     private static void apply(ChunkStore chunks, List<int[]> plan, int solid, int ladder) {

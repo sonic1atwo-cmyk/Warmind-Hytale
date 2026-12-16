@@ -111,11 +111,13 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
             t.sample=true; t.x=p.x; t.z=p.z; t.wait-=dt; t.age+=dt;
             if(t.drop!=null && (!mc.onGround() || (t.dropTime-=dt)<=0)) t.drop=null;
+            boolean landedLevel=false;
             if(t.flight) {
                 t.peakY=Math.max(t.peakY,p.y);
                 if(!mc.onGround() || t.age<.12) return;
                 Telemetry.emit("jump_end","id",id(chunk,i,ref),"travel",Math.hypot(p.x-t.launchX,p.z-t.launchZ),"seconds",t.age,
                                "peak",t.peakY-t.launchY,"rise",p.y-t.launchY);
+                landedLevel=Math.abs(p.y-t.launchY)<.25;
                 t.flight=false;
             }
             if(t.wait>0 || (t.climb==null && (!mc.onGround() || !mc.canSteer(ref,store)
@@ -214,6 +216,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(steering==null) return;
             var dir=steering.getTranslation();
             double len=Math.hypot(dir.x,dir.z);
+            // Cover missing native intent on the first grounded tick after a gap.
+            if(landedLevel && !ranged && len<.05 && distance>2.5 &&
+               body.walkLine(p.x,p.y,p.z,p.x+dx,p.z+dz)) {
+                steering.setTranslation(dx,0,dz);
+            }
             boolean forward=distance>=1 && speed>=0 && !(len>.05 && (dir.x*dx+dir.z*dz)<len*.85);
             double base=cfg.getBaseSpeed(),run=base*cfg.getForwardRunSpeedMultiplier();
             // MotionControllerWalk.computeNewFallSpeed uses PhysicsMath, not
@@ -248,7 +255,8 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 else t.recovery=Math.max(0,t.recovery-dt);
                 boolean blocked=t.recovery>0;
                 t.backupCooldown-=dt;
-                if(blocked && t.backup==null && t.backupCooldown<=0 && t.drop==null && Math.abs(speed)<.35) {
+                if(!ranged && player!=null && (blocked || (q.y-p.y>=1.95 && q.y-p.y<=2.25))
+                   && t.backup==null && t.backupCooldown<=0 && t.drop==null && Math.abs(speed)<.35) {
                     t.backup=body.backUp(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime,q.y-p.y,lift);
                     t.backupCooldown=t.backup==null ? .5 : 3;
                     t.backupTime=1.5;
@@ -331,7 +339,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                         "reserve",PursuitRoutes.Risk.of(actor.maxHealth(),blocked).reserve(),
                                         "reason",step.damage()>0?"lowest_damage_in_budget":"no_damage_expected");
                                 }
-                                var hop=body.offLip(p.x,p.y,p.z,step,g);
+                                var hop=body.offLip(p.x,p.y,p.z,step,g,lift,actor::fallDamage);
                                 if(hop!=null) {
                                     t.drop=null;
                                     t.wait=.75;
@@ -370,7 +378,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             }
             t.boosted=false;
             t.backup=null;
-            t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=.6;
+            t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=0;
             steering.clearTranslation();
             mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),null,false);
             Telemetry.emit("jump","id",id(chunk,i,ref),"gait",jump.gait(),"planned",jump.distance(),

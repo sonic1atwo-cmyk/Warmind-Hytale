@@ -126,13 +126,28 @@ public final class JumpArc {
     public static final double HOP_HEIGHT=.75;
     public record Hop(double vx,double vy,double vz) {}
     public Hop offLip(double x,double y,double z,VerticalRoute.Step step,double gravity) {
+        return offLip(x,y,z,step,gravity,0,h->0);
+    }
+    /** Prefer player lift, then smaller arcs within the damage already budgeted for this edge. */
+    public Hop offLip(double x,double y,double z,VerticalRoute.Step step,double gravity,
+                      double playerLift,java.util.function.DoubleUnaryOperator damage) {
         var a=step.from(); var b=step.to();
         int dx=b.x()-a.x(),dz=b.z()-a.z(),depth=a.y()-b.y();
         if(step.move()!=VerticalRoute.Move.DROP || Math.abs(dx)+Math.abs(dz)!=1 ||
            !(gravity>0) || depth<2 || depth>VerticalRoute.SEARCH_DEPTH || Math.abs(y-a.y())>.06) return null;
         double along=(x-a.x()-.5)*dx+(z-a.z()-.5)*dz;
-        if(along<.32 || along>.5+radius+.001) return null;
-        double lift=Math.sqrt(2*gravity*HOP_HEIGHT);
+        if(along<0 || along>.5+radius+.001) return null;
+        double small=Math.sqrt(2*gravity*HOP_HEIGHT);
+        for(double lift=Math.min(playerLift,Math.sqrt(4*gravity));lift>small;lift-=.5) {
+            if(damage.applyAsDouble(depth+lift*lift/(2*gravity))<=step.damage()) {
+                Hop h=arcTo(x,y,z,b,dx,dz,depth,gravity,lift);
+                if(h!=null) return h;
+            }
+        }
+        return along<.32?null:arcTo(x,y,z,b,dx,dz,depth,gravity,small);
+    }
+    private Hop arcTo(double x,double y,double z,VerticalRoute.Cell b,int dx,int dz,int depth,
+                      double gravity,double lift) {
         double time=(lift+Math.sqrt(lift*lift+2*gravity*(y-b.y())))/gravity;
         double bias=Math.max(0,.48-radius);
         double ex=b.x()+.5+dx*bias,ez=b.z()+.5+dz*bias;

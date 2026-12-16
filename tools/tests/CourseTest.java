@@ -16,6 +16,11 @@ public class CourseTest {
     /** Feed the same position from t0 to t1 every 0.05 s; return the final verdict. */
     static Course.Verdict hold(Course c, double t0, double t1, boolean grounded, double x, double y, double z, double hp) {
         Judge j = new Judge(c);
+        if(c.name().equals("switchback")) {
+            j.judge(s(.1,true,1.5,0,4.5,50));
+            j.judge(s(.2,true,5.5,4,7.5,50));
+            j.judge(s(.3,true,11.5,4,4.5,50));
+        }
         Course.Verdict v = Course.Verdict.PENDING;
         for (double t = t0; t <= t1 + 1e-9 && v.result() == Course.Result.PENDING; t += 0.05) v = j.judge(s(t, grounded, x, y, z, hp));
         return v;
@@ -69,8 +74,8 @@ public class CourseTest {
         check("hole: standing inside the pit footprint at ground height does not pass", hold(Courses.ALL.get("hole"), 3, 6, true, 6.5, 0, 4.5, 40).result() != Course.Result.PASS);
         check("gap: falling in fails at once", hold(Courses.ALL.get("gap"), 3, 3.1, false, 6.5, 1, 4.5, 40).result() == Course.Result.FAIL);
         check("leaving the landing area resets the 1 s hold", leaveAndReturn());
-        check("courses in order: step1, ladder, farladder, hole, downladder, pillar, tallpillar, gap, step2",
-                String.join(",", Courses.ALL.keySet()).equals("step1,ladder,farladder,hole,downladder,pillar,tallpillar,gap,step2"));
+        check("courses in order: step1, ladder, farladder, hole, downladder, pillar, tallpillar, gap, step2, switchback",
+                String.join(",", Courses.ALL.keySet()).equals("step1,ladder,farladder,hole,downladder,pillar,tallpillar,gap,step2,switchback"));
         System.exit(fails == 0 ? 0 : 1);
     }
 
