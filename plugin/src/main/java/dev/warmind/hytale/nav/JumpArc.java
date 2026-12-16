@@ -5,6 +5,10 @@ import dev.warmind.hytale.bridge.BlockSource;
 
 /** Plan against loaded blocks only. Distances refer to feet, not block centres. */
 public final class JumpArc {
+    public static double launchLift(double force,double playerGravity,double airGravity) {
+        return force*Math.sqrt(airGravity/playerGravity);
+    }
+
     public record Profile(double walk, double run, double sprint, double lift, double gravity) {
         public double flight(double rise) {
             double discriminant=lift*lift-2*gravity*rise;
@@ -56,6 +60,17 @@ public final class JumpArc {
         Block front=blocks.at(fx,cell(y),fz), below=blocks.at(fx,cell(y)-1,fz);
         if(!front.loaded() || !below.loaded() || front.climbable() || below.climbable()) return null;
         boolean flat=front.bodySafe() && below.support();
+        // A runner can turn away from a gap before the last half block.
+        // Start the scan earlier, but never accept a landing before that gap.
+        double minLanding=ahead+.25;
+        if(flat && speed>=m.walk*.9 && Math.abs(targetRise)<.6) {
+            double probe=ahead+.55;
+            Block gap=blocks.at(cell(x+dx*probe),cell(y)-1,cell(z+dz*probe));
+            if(gap.bodySafe() && !gap.climbable() && !gap.support()) {
+                flat=false;
+                minLanding=probe+radius;
+            }
+        }
         double highLift=targetRise>=1.95 ? PlayerTravel.ledgeLift(m.gravity,configuredLift) : 0;
         if(flat && highLift==0) return null;
         int gait=speed>=m.run*.9 ? 2 : speed>=m.walk*.9 ? 1 : 0;
@@ -68,7 +83,7 @@ public final class JumpArc {
             double time=arc.flight(rise);
             if(!(time>0 && time<=3)) continue;
             // Prefer a full-speed landing. Shorten the stride for a narrow platform.
-            for(double distance=Math.min(remaining,Math.min(cap*time,reach*time/arc.flight(0)));distance>=ahead+.25;distance-=.125) {
+            for(double distance=Math.min(remaining,Math.min(cap*time,reach*time/arc.flight(0)));distance>=minLanding;distance-=.125) {
                 double endX=x+dx*distance,endZ=z+dz*distance;
                 if(!supported(endX,y+rise,endZ) || !open(endX,y+rise,endZ)) continue;
                 int samples=(int)Math.ceil(Math.max(distance,arc.lift*time)*8);
