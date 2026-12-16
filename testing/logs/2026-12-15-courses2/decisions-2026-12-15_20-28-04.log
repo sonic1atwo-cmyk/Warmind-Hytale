@@ -1,0 +1,67 @@
+20:28:04.689 | plugin | setup | version=0.1.0
+20:28:08.944 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:28:17.685 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:28:27.519 | test | start | step1 mob=6057645e at 69,80,-6
+20:28:29.703 | group | call_for_help | 6057645e -> [] target=EmperorOfMankind
+20:28:32.370 | test | pass | step1: made it in 3.9 s, health 70/70
+20:29:01.247 | test | start | ladder mob=f3770ed8 at 2,80,-4
+20:29:03.503 | group | call_for_help | f3770ed8 -> [] target=EmperorOfMankind
+20:29:07.270 | test | pass | ladder: made it in 5.0 s, health 69/70
+20:29:28.081 | test | start | ladder mob=125d0706 at 12,80,3
+20:29:30.270 | group | call_for_help | 125d0706 -> [] target=EmperorOfMankind
+20:29:34.570 | test | pass | ladder: made it in 5.5 s, health 70/70
+20:29:47.446 | test | start | farladder mob=eed11383 at 23,80,11
+20:29:49.771 | group | call_for_help | eed11383 -> [] target=EmperorOfMankind
+20:30:14.424 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:30:21.532 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:30:47.477 | test | fail | farladder: didn't make it within 60 s (mob at x7.5 y0.0 z7.7 in the course, on the ground)
+20:31:03.652 | test | start | hole mob=c47387dc at 32,80,7
+20:31:06.210 | group | call_for_help | c47387dc -> [] target=EmperorOfMankind
+20:31:22.910 | test | interrupted | hole after 19.3 s
+20:31:51.426 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:32:04.200 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:32:11.355 | test | start | downladder mob=051401a7 at 43,80,9
+20:32:13.844 | group | call_for_help | 051401a7 -> [] target=EmperorOfMankind
+20:32:18.345 | test | pass | downladder: made it in 6.0 s, health 70/70
+20:32:35.751 | test | start | pillar mob=33a254f2 at 44,80,5
+20:32:38.077 | group | call_for_help | 33a254f2 -> [] target=EmperorOfMankind
+20:33:05.778 | test | fail | pillar: didn't make it within 30 s (mob at x5.2 y4.0 z4.5 in the course, on the ground)
+20:33:28.446 | perceive | memory | 33a254f2 -> EmperorOfMankind (still, 6.7 blocks)
+20:33:40.812 | group | call_for_help | 33a254f2 -> [] target=EmperorOfMankind
+20:33:49.645 | perceive | memory | 33a254f2 -> EmperorOfMankind (still, 6.7 blocks)
+20:34:09.152 | test | start | gap mob=19edc64d at 56,80,5
+20:34:11.479 | group | call_for_help | 19edc64d -> [] target=EmperorOfMankind
+20:34:14.046 | test | fail | gap: fell into the gap after 4.9 s
+20:34:30.585 | test | start | step2 mob=c5800843 at 69,80,5
+20:34:32.712 | group | call_for_help | c5800843 -> [] target=EmperorOfMankind
+20:34:35.612 | test | pass | step2: made it in 4.0 s, health 70/70
+20:34:56.619 | test | start | step2 mob=21966dda at 81,80,5
+20:34:58.946 | group | call_for_help | 21966dda -> [] target=EmperorOfMankind
+20:35:26.647 | test | fail | step2: didn't make it within 30 s (mob at x7.5 y0.0 z4.5 in the course, on the ground)
+20:35:37.552 | test | start | step2 mob=eb66af0c at 93,80,5
+20:35:39.912 | group | call_for_help | eb66af0c -> [] target=EmperorOfMankind
+20:36:07.583 | test | fail | step2: didn't make it within 30 s (mob at x7.5 y0.0 z4.5 in the course, on the ground)
+20:36:12.167 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:37:05.462 | test | start | hole mob=0ab2dab7 at 105,80,5
+20:37:07.722 | group | call_for_help | 0ab2dab7 -> [] target=EmperorOfMankind
+20:37:18.623 | test | interrupted | hole after 13.2 s
+20:37:32.064 | test | start | gap mob=732e0395 at 112,80,7
+20:37:34.557 | group | call_for_help | 732e0395 -> [] target=EmperorOfMankind
+20:37:37.125 | test | fail | gap: fell into the gap after 5.1 s
+20:37:42.974 | test | start | gap mob=5f749dd9 at 125,83,7
+20:37:45.257 | group | call_for_help | 5f749dd9 -> [] target=EmperorOfMankind
+20:37:47.857 | test | fail | gap: fell into the gap after 4.9 s
+20:37:52.838 | test | start | gap mob=480f2490 at 138,86,7
+20:37:55.091 | group | call_for_help | 480f2490 -> [] target=EmperorOfMankind
+20:37:57.424 | test | fail | gap: fell into the gap after 4.6 s
+20:38:04.037 | test | start | pillar mob=926bc73a at 151,89,7
+20:38:06.357 | group | call_for_help | 926bc73a -> [] target=EmperorOfMankind
+20:38:34.058 | test | fail | pillar: didn't make it within 30 s (mob at x5.2 y4.0 z4.5 in the course, on the ground)
+20:39:09.026 | group | call_for_help | 926bc73a -> [] target=EmperorOfMankind
+20:40:10.828 | perceive | memory | 926bc73a -> EmperorOfMankind (still, 6.7 blocks)
+20:40:11.661 | group | call_for_help | 926bc73a -> [] target=EmperorOfMankind
+20:41:04.327 | owner | mark | I notced the ladders are not against the wall by perpendicular
+20:41:22.036 | test | start | farladder mob=98d9f9d2 at 163,80,7
+20:41:24.196 | group | call_for_help | 98d9f9d2 -> [] target=EmperorOfMankind
+20:42:22.064 | test | fail | farladder: didn't make it within 60 s (mob at x7.5 y0.0 z7.7 in the course, on the ground)
+20:42:29.336 | plugin | shutdown | 
