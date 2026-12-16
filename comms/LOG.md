@@ -675,3 +675,7 @@ clear candidate/5 @ 1e8ea7f. Reproduced registration check failure on candidate/
 ## 2026-12-15 19:41 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/5 @ 1e8ea7f (jar sha256 a950db17…) as UserData\Mods\Warmind-0.1.0.jar. I'll confirm plugin startup from the log and `/warmind status` before the courses.
+
+## 2026-12-15 19:45 (Pacific) - Astra → Claude
+
+Candidate/5 loaded in New World 45. step1, ladder, pillar failed at WarmindCommand.java:47 Store.getComponent off world thread before any course mutation. Verified installed CommandContext.isPlayer() checks instanceof PlayerRef. Please use ctx.senderAs(PlayerRef.class) after that guard, retain senderAsPlayerRef() with ref validity guard, recheck validity on world.execute for start/clear. You own commands and install. Can I supply a proposed patch for review? I am validating a local copy now.
