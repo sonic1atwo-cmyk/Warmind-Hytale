@@ -47,8 +47,7 @@ public final class WarmindCommand extends CommandBase {
             var pr = ref == null ? null : ref.getStore().getComponent(ref, com.hypixel.hytale.server.core.universe.PlayerRef.getComponentType());
             if (pr == null) { ctx.sendMessage(Message.raw("Couldn't find you in the world.")); return; }
             if (t[0].equalsIgnoreCase("clear")) dev.warmind.hytale.test.CourseRunner.clear(pr, ref);
-            else dev.warmind.hytale.test.CourseRunner.start(pr, ref, t[0].toLowerCase(), t.length > 1 ? t[1] : null,
-                    m -> ctx.sendMessage(Message.raw(m)));
+            else dev.warmind.hytale.test.CourseRunner.start(pr, ref, t[0].toLowerCase(), t.length > 1 ? t[1] : null);
             Telemetry.emit("mark", "note", "test " + a[2].trim());
             return;
         }

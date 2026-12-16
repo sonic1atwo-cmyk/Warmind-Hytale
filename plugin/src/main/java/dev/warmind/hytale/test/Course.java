@@ -5,21 +5,31 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * One in-game test course, described game-free (block layout relative to an origin, where the mob and the player
- * start, and how the run is graded). {@link CourseRunner} builds it, runs it and restores the area afterwards.
+ * One in-game test course, described game-free: block layout relative to an origin, where the mob and the player
+ * start, the landing area the mob must reach, and any instant-fail rule. {@link CourseRunner} builds and restores it;
+ * {@link Judge} grades it.
  *
- * Coordinates are relative to the origin block: x 0..15 and z 0..8 is the course; y 0 is ground level (the floor is
+ * Coordinates are relative to the origin block: the course lives in x 0..15, z 0..8; y 0 is ground level (the floor is
  * laid at y -1). Everything in the {@link #CLEAR} box is cleared to air first, so the course is the same wherever it
- * is built. A course may dig below y 0 (the hole) down to y -6.
+ * is built. A course may dig down to y -6.
  */
 public record Course(String name, String title, String watch, List<int[]> solids, List<int[]> ladders,
-                     double[] mob, double[] player, double limit, Function<Sample, Verdict> grade) {
+                     double[] mob, double[] player, Area landing, double limit, Function<Sample, String> failFast) {
 
     /** Clearing box: {minX, minY, minZ, maxX, maxY, maxZ} relative to the origin. */
     public static final int[] CLEAR = {-1, -6, -1, 15, 8, 9};
 
+    /** Block columns x0..x1, z0..z1 (inclusive) where the mob must stand, feet at height y. */
+    public record Area(int x0, int x1, int z0, int z1, int y) {
+        public boolean contains(double x, double y, double z) {
+            return x >= x0 && x < x1 + 1 && z >= z0 && z < z1 + 1 && Math.abs(y - this.y) <= 0.2;
+        }
+        public String describe() { return "x" + x0 + ".." + x1 + " z" + z0 + ".." + z1 + " at height " + y; }
+    }
+
     /** What the runner observes about the test mob each tick, relative to the origin. */
-    public record Sample(double t, boolean alive, double x, double y, double z, double health, double maxHealth) { }
+    public record Sample(double t, boolean alive, boolean grounded, double x, double y, double z, double health,
+                         double maxHealth) { }
 
     public enum Result { PENDING, PASS, FAIL }
 

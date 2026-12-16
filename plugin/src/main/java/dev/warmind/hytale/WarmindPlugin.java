@@ -39,6 +39,7 @@ public final class WarmindPlugin extends JavaPlugin {
         getEntityStoreRegistry().registerSystem(new DamageRecorder());
         // Behaviour (each can be switched off in game with /warmind feature <name> off).
         Features.open(getDataDirectory());
+        dev.warmind.hytale.test.CourseRunner.open(getDataDirectory());
         getEntityStoreRegistry().registerSystem(new CallForHelpSystem());
         getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.group.SquadBoard());
         getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.nav.PursuitMovement());
