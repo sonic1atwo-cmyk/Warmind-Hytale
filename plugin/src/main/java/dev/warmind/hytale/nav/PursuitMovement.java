@@ -61,7 +61,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     }
     @Override public Query<EntityStore> getQuery(){return NPCComponent.getComponentType();}
     @Override public Set<Dependency<EntityStore>> getDependencies(){
-        return Set.of(new SystemDependency<>(Order.AFTER,RoleSystems.BehaviourTickSystem.class));
+        // Publish translation before Hytale consumes it this tick.
+        return Set.of(new SystemDependency<>(Order.AFTER,RoleSystems.BehaviourTickSystem.class),
+            new SystemDependency<>(Order.BEFORE,com.hypixel.hytale.server.npc.systems.SteeringSystem.class));
     }
     @Override public void tick(float dt,int i,ArchetypeChunk<EntityStore> chunk,
                                Store<EntityStore> store,CommandBuffer<EntityStore> buffer) {
@@ -139,7 +141,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     var live=new WorldTerrain(blocks,Actor.of(ref,store));
                     String end=landed?"landed":t.age>3+l.top()-l.bottom()?"timeout"
                         : r>1.6 || p.y<l.bottom()-.15?"contact"
-                        : !live.floor(new Cell(l.x(),l.bottom(),l.z()))?"exit"
+                        : !live.ladderFoot(new Cell(l.x(),l.bottom(),l.z()))?"exit"
                         : !body.open(cx,p.y,cz)?"body":null;
                     for(int h=l.bottom()+1;end==null && h<=Math.min(y,l.top()-1);h++)
                         if(!live.ladder(new Cell(l.x(),h,l.z()))) end="rung";
@@ -208,7 +210,8 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     if(order.state()==SquadMovement.State.ARRIVED) t.recovery=0;
                     Step step=order.step();
                     if(step!=null) {
-                        if(!step.equals(t.lastStep)) {
+                        boolean changed=!step.equals(t.lastStep);
+                        if(changed) {
                             t.lastStep=step;
                             Telemetry.emit("route_step","id",id(chunk,i,ref),"move",step.move().name(),
                                 "to",step.to().toString(),"blocked",blocked,"damage",step.damage());
@@ -218,7 +221,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         double length=Math.hypot(vx,vz);
                         if(step.move()==Move.LADDER && goal.y()<y && to.y()<=y) {
                             Cell bottom=PursuitRoutes.descent(step.from(),to,live,occupied);
-                            if(bottom==null || !body.open(to.x()+.5,p.y,to.z()+.5)) return;
+                            if(bottom==null || !body.open(to.x()+.5,p.y,to.z()+.5)) {
+                                if(changed) Telemetry.emit("descent_rejected","id",id(chunk,i,ref),
+                                    "reason",bottom==null?"shaft_or_landing":"entry");
+                                return;
+                            }
                             t.climb=new LadderExit(to.x(),bottom.y(),to.z(),y,0,0);
                             t.descending=true; t.age=0;
                             Telemetry.emit("ladder_start","id",id(chunk,i,ref),"top",y,"down",true);

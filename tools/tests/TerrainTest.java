@@ -71,6 +71,16 @@ public class TerrainTest {
         check("with a ladder the route uses it and takes no drop: " + lres + " " + lr.steps(),
                 lres == VerticalRoute.Result.FOUND && lr.steps().stream().noneMatch(s -> s.move() == Move.DROP)
                         && lr.steps().stream().anyMatch(s -> s.move() == Move.LADDER));
+        // A climbable with Solid material is traversable, not a floor under the next rung.
+        Block solidRung=new Block(true,true,true,false,true,0,"solid_ladder");
+        for(int y=80;y<84;y++) p.set(1,y,0,solidRung);
+        Cell start=new Cell(0,84,0), first=new Cell(1,83,0), base=new Cell(1,80,0);
+        check("ladder top cannot masquerade as a floor", !pt.floor(new Cell(1,84,0)));
+        check("solid ladder ends on real ground", base.equals(
+            dev.warmind.hytale.nav.PursuitRoutes.descent(start,first,pt,java.util.Set.of())));
+        p.set(1,79,0,LAVA);
+        check("no descent into lava", dev.warmind.hytale.nav.PursuitRoutes.descent(
+                start,first,pt,java.util.Set.of())==null);
         System.exit(fails == 0 ? 0 : 1);
     }
 }

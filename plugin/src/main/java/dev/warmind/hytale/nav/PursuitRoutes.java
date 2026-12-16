@@ -29,7 +29,7 @@ public final class PursuitRoutes {
         for(int y=top.y();y>=top.y()-32;y--) {
             Cell c=new Cell(next.x(),y,next.z());
             if(occupied.contains(c)) return null;
-            if(y<top.y() && live.floor(c)) return c;
+            if(y<top.y() && live.ladderFoot(c)) return c;
             if(!live.ladder(c) && (y!=top.y() || !live.ladder(next) || next.y()==y)) return null;
         }
         return null;
