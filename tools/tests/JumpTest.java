@@ -31,6 +31,19 @@ public class JumpTest {
         check(!LadderExit.permits("Combat.Default",false));
         check(!LadderExit.permits("Combat.Attack",true));
         check(!LadderExit.permits(null,true));
+        // Candidate 6 recorded lift 6.48, which only reaches 0.66 at g=32.
+        double g=32, full=JumpArc.launchLift(11.8,35,g);
+        var walk=new JumpArc.Profile(1.65,5.5,7,full,g);
+        check(new JumpArc.Profile(1.65,5.5,7,6.48,g).flight(2)==0);
+        check(Math.abs(full*full/(2*g)-11.8*11.8/70)<1e-6);
+        BlockSource ledgeMap=(x,y,z)->(y<0 || (x>=8 && y<2))?stone:air;
+        var rising=new JumpArc(ledgeMap,.6,1.8).choose(walk,6.5,0,4.5,1,0,6,4,
+            PlayerTravel.of(new Object()),2*11.8/35,2,full);
+        check(rising!=null && rising.rise()==2 && rising.lift()*rising.lift()/(2*g)>2);
+        BlockSource gapMap=(x,y,z)->y<0 && (x<6 || x>=8)?stone:air;
+        var early=new JumpArc(gapMap,.6,1.8).choose(walk,4.9,0,4.5,1,0,6,6.6,
+            PlayerTravel.of(new Object()),2*11.8/35,0);
+        check(early!=null && early.distance()+4.9>=8.3 && early.speed()<=7);
         var high=ledge(2.1,3,2,false,7,2);
         check(high!=null && high.rise()==2 && high.speed()<=7 && high.lift()<=Math.sqrt(147));
         check(ledge(0,0,2,false,7,2)!=null);
