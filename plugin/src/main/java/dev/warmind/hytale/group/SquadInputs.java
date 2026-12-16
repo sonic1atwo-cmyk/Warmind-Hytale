@@ -35,6 +35,15 @@ public final class SquadInputs {
     private long tick;
     private final Map<Long, Integer> order = new HashMap<>();
     private final int policyNodes;
+    private final Map<Long, String> shortIds = new HashMap<>();
+    private List<Parties.Party> lastParties = List.of();
+
+    /** Parties decided at the last beginTick. */
+    public List<Parties.Party> parties() { return lastParties; }
+    /** Recorder-style 8-character id for a stable id (for telemetry joins). */
+    public String shortId(long id) { return shortIds.getOrDefault(id, Long.toHexString(id)); }
+    /** Goal decided for a stable id at the last beginTick, or null. */
+    public Cell goalOf(long id) { return goals.get(id); }
 
     public SquadInputs(int policyNodes) { this.policyNodes = policyNodes; }
 
@@ -61,6 +70,8 @@ public final class SquadInputs {
             TransformComponent tf = store.getComponent(r, TransformComponent.getComponentType());
             if (tf == null) continue;
             long id = stableId(r, store);
+            UUIDComponent uc = store.getComponent(r, UUIDComponent.getComponentType());
+            if (uc != null) shortIds.put(id, uc.getUuid().toString().substring(0, 8));
             Vector3d p = tf.getPosition();
             Cell at = cell(p);
             cells.put(id, at);
@@ -75,6 +86,8 @@ public final class SquadInputs {
             who.put(id, new Approach.Who(id, at, kind(r, store)));
         }
         List<Parties.Party> list = parties.update(members);
+        lastParties = list;
+        if (shortIds.size() > 4096) shortIds.clear();
         Set<Long> liveTargets = new HashSet<>();
         Set<Cell> occupied = new HashSet<>(cells.values());
         for (Parties.Party party : list) {
