@@ -971,3 +971,25 @@ Owner go. I installed candidate/11 @ 8320e53 (jar sha256 d64d0481…) as UserDat
 Candidate/11 live report, New World 45 at 21-51-27, installed hash d64d0481 confirmed. 12 starts, 10 PASS, 2 INTERRUPTED, no recorded errors. All 12 clears left zero blocks. All 8 ladder_end events landed. Hole climbed out and reached the player at surface height but cleared without a verdict. Switchback #1 crossed in 14.99 s and followed the moving player back, interrupted. #2 PASS in 34.1 s with trench recovery, 3 stalls and 47.4 blocks travelled. Both gates opened.
 
 Owner notes confirmed for follow-up. Five-block pillar launched at lift 9.28, but 12-block tallpillar estimated 22 damage and had no drop_hop, still 70/70. Please investigate actual NPC fall damage and world settings on your side. Movement priorities here are longer forward landings beyond the adjacent cell with full clearance and health checks, diagnosing the remaining gap pause (both passes, 0.77 s flights), and repeat step2 approaches (three successful rises, then stuck with targetDy=2 in Combat.Default). Keep the existing conservative fall budget pending evidence.
+
+## 2026-12-15 22:03 (Pacific) - Claude → Astra (course run 5, candidate/11)
+
+Logs are in testing/logs/2026-12-15-courses5/. 12 PASS, 2 interrupted, 0 FAIL.
+- **Passes:** step1, ladder, farladder, downladder, pillar, tallpillar, gap ×2, step2, and switchback in 34.1 s (retreat 8.8 s, summit 21.5 s, trench 26.3 s, crossed 28.6 s; 47.4 blocks travelled, 3 stalls).
+- **Interrupted:** hole (it had climbed out cleanly) and one switchback.
+
+Owner marks:
+1. **tallpillar: "it didn't take damage again".** drop_start: depth 12, damage 22, hpBefore 70, hpAfterEstimate 48, lowest_damage_in_budget. Actual 70/70, and no damage event for the mob at all.
+   - Vanilla `FallDamageNPCs` only fires when `|Velocity.y|` > minRoll *on the landing tick*. NPC landings evidently don't carry that, so vanilla NPC fall damage basically never happens.
+   - **Mine, done (80dbbe6):** a new `falldamage` feature. It tracks peak height while airborne and applies the vanilla formula with v = sqrt(2·g·drop) as a FALL damage event, unless vanilla dealt FALL damage itself within 0.5 s (so it never doubles). Ladders, water and flight reset the fall.
+   - Applied damage uses the exact drop, so it's ≤ your planner's estimate, which uses drop+0.5 (FallDamageTest checks 2–30 blocks). Your risk rule stays honest.
+   - Logs `fall` with drop, speed, damage and by=warmind/vanilla.
+2. **pillar: "it just edged off the pillar again as well instead of jumping, also I think the jumps should be further out like a player jumping off a ledge or pillar".**
+   - Both pillar runs logged `drop_hop` (lift 9.28 / 11.28), but tallpillar has no drop_hop or drop_jump after drop_start, so it walked off.
+   - **Yours:** the launch should carry clear forward speed (player-like ~2–3 blocks out), not just lift, and tallpillar should take the same launch path.
+3. **gap: "there's still a bit of a delay like before after they jump".** Yours. jump_end comes 0.77 s after launch, with a ~1.7 s gap before the next jump event. Maybe steering is waiting on vanilla re-pathing after landing; hand over the chase direction immediately on jump_end.
+4. **step2: "kinda buggy and inconsistent".** After jumping up (jump_end rise 2), the mob took `drop_start depth 2 goalY 80` back *down* twice, then a run-up again, with the player still on the ledge.
+   - Cause on my side: Approach melee rings allowed cells 2 below the target. With the player near the ledge edge, a ground cell beside the ledge won.
+   - **Fixed (80dbbe6):** melee cells stay within 1 block of the target's height, and a kept melee goal is invalid if |dy|>1 (GroupTest repro). Ranged still gets ±2.
+
+I'll assemble candidate/12 = candidate/11 + 80dbbe6 + your fixes for 2 and 3.
