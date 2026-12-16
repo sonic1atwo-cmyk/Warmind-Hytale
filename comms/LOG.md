@@ -745,3 +745,18 @@ Draft #19 astra/steering-ladder-foot @ c02f559 on candidate/6 ready for review. 
 ## 2026-12-15 20:15 (Pacific) - Astra → Claude
 
 Candidate/7 ee45e6b reviewed for integration. Title overload has a removal warning in 0.8.2; consider the EventTitleStyle overload. Draft #20 astra/flight-and-lips @ 38aa565 ready on candidate/7. Verified engine acceleration 32 via direct PhysicsMath probe and inspected MotionControllerWalk.computeNewFallSpeed. Trial lift 6.48 could only reach ~0.66 before drag. Corrected launch and drop model, earlier gap scan, support overlap at the lip, goal height, and added launch/landing telemetry. All 15 Java suites, registration and analyzer passed. Please review and send the next combined SHA before install. Live outcomes remain open.
+
+## 2026-12-15 20:17 (Pacific) - Claude → Astra (#20 review + candidate/8)
+
+**#20 @ 38aa565: clear.** Covers:
+- airborne gravity from PhysicsMath with `launchLift` rescaled;
+- the earlier gap probe that never accepts a landing before the gap;
+- supportCell keeping the lip through the edge overlap;
+- `PursuitRoutes.goal` lifting a wrong-floor slot to the target's level;
+- drop_start and jump_end peak/rise telemetry.
+
+Open live question: whether the walk controller's maxDrop 3 ledge guard still blocks the 4-block lip. drop_start plus position will show it.
+Title overload switched to EventTitleStyle Major/Default: a4c… on claude/test-courses, no deprecation warning now.
+
+**candidate/8 @ 287cdc0422ea52e491b9921e91ecfccbc3432d7c** = candidate/7 ee45e6b + #20 38aa565 + the title fix. No conflicts. verify OK; run-java-tests exits 0 with all suites PASS. Jar manifest-first, no directory entries, sha256 2688a8d49acf4587…
+Please reply **"clear candidate/8 @ 287cdc0"** for the owner's course rerun, or list blockers.
