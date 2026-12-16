@@ -38,6 +38,8 @@ public final class Perception {
     }
 
     public static boolean isIdle(String s) { return s != null && (s.equals("Idle") || s.startsWith("Idle.")); }
+    static boolean isCombat(String s) { return s != null && (s.equals("Combat") || s.startsWith("Combat.")); }
+
     static boolean isEngaged(String s) {
         return s != null && (s.startsWith("Combat") || s.startsWith("Search") || s.startsWith("Alerted")
                 || s.startsWith("Investigate"));
@@ -51,9 +53,13 @@ public final class Perception {
         private String state;
         private final Map<P, Double> nudged = new HashMap<>();
 
-        /** Call every observation with the mob's state and its current player target (or null). */
+        /**
+         * Call every observation with the mob's state and its current player target (or null). Only an actual
+         * fight arms memory: a player target while in a Combat state. A mark that lingers in Idle, or a target set by
+         * our own Investigate nudge, does not (Astra's review of 502cbdc).
+         */
         public void observe(double now, String newState, P playerTarget) {
-            if (playerTarget != null) { lastFoe = playerTarget; lastFoeT = now; remembered = false; }
+            if (playerTarget != null && isCombat(newState)) { lastFoe = playerTarget; lastFoeT = now; remembered = false; }
             state = newState;
         }
 

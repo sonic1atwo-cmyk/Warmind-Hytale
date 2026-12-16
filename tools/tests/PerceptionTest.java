@@ -40,6 +40,19 @@ public class PerceptionTest {
         again.observe(0, "Combat", "P"); again.observe(15, "Idle", null); again.nudged("P", 15, true);
         again.observe(16, "Combat", "P"); again.observe(30, "Idle", null);
         check("a new fight can be remembered again", "P".equals(again.recall(30, 5)));
+
+        // Astra's review: only real combat arms memory
+        Mind<String> idleMark = new Mind<>();
+        idleMark.observe(0, "Idle.Default", "P");
+        check("Idle with a lingering mark: nothing to recall", idleMark.recall(0, 5) == null && idleMark.recall(20, 5) == null);
+        Mind<String> inv = new Mind<>();
+        inv.observe(0, "Combat.Chase", "P"); inv.observe(14, "Idle", null);
+        check("lost fight: recall", "P".equals(inv.recall(14, 5)));
+        inv.nudged("P", 14, true);
+        inv.observe(15, "Investigate", "P"); inv.observe(25, "Idle", "P");
+        check("our own Investigate (and Idle with the mark after it) does not rearm", inv.recall(25, 5) == null && inv.recall(40, 5) == null);
+        inv.observe(41, "Combat.Default", "P"); inv.observe(55, "Idle", null);
+        check("the next real fight rearms", "P".equals(inv.recall(55, 5)));
         System.exit(fails == 0 ? 0 : 1);
     }
 }
