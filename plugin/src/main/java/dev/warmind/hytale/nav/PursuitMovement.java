@@ -192,7 +192,21 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double lift=JumpArc.launchLift(cfg.getJumpForce(),modelG,g);
             var profile=new JumpArc.Profile(base*cfg.getForwardWalkSpeedMultiplier(),run,
                 base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,lift),g);
-            var jump=!forward || t.drop!=null ? null : body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,PlayerTravel.of(world),2*cfg.getJumpForce()/modelG,q.y-p.y,lift);
+            double nominalTime=2*cfg.getJumpForce()/modelG;
+            var travel=PlayerTravel.of(world);
+            boolean crossing=t.drop==null && Math.abs(q.y-p.y)<.6 && speed>=0 &&
+                body.gapAhead(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime);
+            var jump=(!forward && !crossing) || t.drop!=null ? null :
+                body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,travel,nominalTime,q.y-p.y,lift);
+            if(crossing && jump==null) {
+                // Do not steer beyond the last supported stride without a valid launch.
+                double stride=Math.max(.25,Math.max(0,speed)*dt+.1);
+                if(body.supported(p.x+dx*stride,p.y,p.z+dz*stride) &&
+                   body.open(p.x+dx*stride,p.y,p.z+dz*stride)) {
+                    steering.setTranslation(dx,0,dz);
+                    return;
+                }
+            }
             if(jump==null) {
                 var player=store.getComponent(target,PlayerRef.getComponentType());
                 if(player!=null && NpcRecorder.BLOCKED.blockedOn(ref,"player:"+player.getUsername()))
@@ -216,7 +230,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         t.routes=worlds.computeIfAbsent(world,k->new PursuitRoutes());
                         t.member=SquadInputs.stableId(ref,store);
                     }
-                    Cell support=PursuitRoutes.supportCell(new Cell(x,y,z),t.drop,p.x,p.y,p.z,width/2);
+                    Cell support=PursuitRoutes.supportCell(new Cell(x,y,z),t.drop!=null?t.drop:t.lastStep,p.x,p.y,p.z,width/2);
                     var order=t.routes.decide(world.getTick(),t.member,support,goal,blocked,
                         actor.health(),live,occupied,fallback?24:input.allowance());
                     if(order.state()==SquadMovement.State.WAIT) { steering.clearTranslation(); return; }
@@ -245,7 +259,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             return;
                         }
                         if(step.move()==Move.DROP) {
-                            // Align before leaving the lip. Only drive horizontally and leave gravity intact.
+                            // Align first. Use the short arc only where the feet still overlap the lip.
                             boolean alongZ=to.x()==support.x();
                             double lateral=alongZ ? support.x()+.5-p.x : support.z()+.5-p.z;
                             if(Math.abs(lateral)>.12) {
@@ -257,6 +271,15 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                     t.drop=step; t.dropTime=.85;
                                     Telemetry.emit("drop_start","id",id(chunk,i,ref),"depth",support.y()-to.y(),
                                         "damage",step.damage(),"goalY",goal.y());
+                                }
+                                var hop=body.offLip(p.x,p.y,p.z,step,g);
+                                if(hop!=null) {
+                                    t.drop=null;
+                                    t.wait=.75;
+                                    mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),null,false);
+                                    Telemetry.emit("drop_hop","id",id(chunk,i,ref),"depth",support.y()-to.y(),
+                                        "lift",hop.vy(),"damage",step.damage());
+                                    return;
                                 }
                                 double v=Math.min(2.5,Math.max(.8,length/Math.sqrt(2*(support.y()-to.y())/g)));
                                 mc.setVelocity(new Vector3d(v*vx/length,0,v*vz/length),null,false);

@@ -68,7 +68,7 @@ public final class WorldTerrain implements VerticalRoute.Terrain {
 
     @Override
     public double damage(Cell from, Cell to) {
-        return actor.fallDamage(from.y() - to.y());
+        return actor.fallDamage(from.y() - to.y() + JumpArc.HOP_HEIGHT);
     }
 
     private boolean ladderOrFloor(Cell c) { return ladder(c) || floor(c); }

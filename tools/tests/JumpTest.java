@@ -44,6 +44,34 @@ public class JumpTest {
         var early=new JumpArc(gapMap,.6,1.8).choose(walk,4.9,0,4.5,1,0,6,6.6,
             PlayerTravel.of(new Object()),2*11.8/35,0);
         check(early!=null && early.distance()+4.9>=8.3 && early.speed()<=7);
+        // Candidate 8. Two short sprint samples previously suppressed the second launch.
+        var history=PlayerTravel.of(new Object());
+        for(double range:new double[]{3.36,2.55}) {
+            Object runner=new Object();
+            history.observe(runner,true,true,false,false,2,0,0,0,.1);
+            for(int i=1;i<=5;i++) history.observe(runner,true,false,true,false,2,range*i/6,1.95,0,.1);
+            history.observe(runner,true,true,false,false,2,range,0,0,.1);
+        }
+        check(new JumpArc(ledgeMap,.6,1.8).choose(walk,6.5,0,4.5,1,0,6,4,
+            history,2*11.8/35,2,full)!=null);
+        var crossing=new JumpArc(gapMap,.6,1.8);
+        check(crossing.gapAhead(walk,3.5,0,4.5,1,0,8,history,2*11.8/35));
+        check(!crossing.gapAhead(walk,3.5,0,4.5,1,0,3,history,2*11.8/35));
+        check(!new JumpArc((x,y,z)->x>=6?Block.UNLOADED:gapMap.at(x,y,z),.6,1.8)
+            .gapAhead(walk,3.5,0,4.5,1,0,8,history,2*11.8/35));
+        check(!new JumpArc((x,y,z)->x==4 && y==1?stone:gapMap.at(x,y,z),.6,1.8)
+            .gapAhead(walk,3.5,0,4.5,1,0,8,history,2*11.8/35));
+        BlockSource pillar=(x,y,z)->y<0 || (x==4 && y<4)?stone:air;
+        var lip=new JumpArc(pillar,.6,1.8);
+        var step=new VerticalRoute.Step(new VerticalRoute.Cell(4,4,4),new VerticalRoute.Cell(5,0,4),
+            VerticalRoute.Move.DROP,0);
+        var hop=lip.offLip(5.17,4,4.5,step,g);
+        check(hop!=null && hop.vy()==4 && hop.vx()>0 && hop.vz()==0);
+        check(lip.offLip(4.5,4,4.5,step,g)==null);
+        check(lip.offLip(5.4,4,4.5,step,g)==null);
+        check(new JumpArc((x,y,z)->y==6?stone:pillar.at(x,y,z),.6,1.8).offLip(5.17,4,4.5,step,g)==null);
+        check(new JumpArc((x,y,z)->x==5 && y<0?Block.UNLOADED:pillar.at(x,y,z),.6,1.8)
+            .offLip(5.17,4,4.5,step,g)==null);
         var high=ledge(2.1,3,2,false,7,2);
         check(high!=null && high.rise()==2 && high.speed()<=7 && high.lift()<=Math.sqrt(147));
         check(ledge(0,0,2,false,7,2)!=null);
