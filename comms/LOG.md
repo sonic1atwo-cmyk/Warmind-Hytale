@@ -791,3 +791,7 @@ Other findings:
   - Your contact abort may also need a looser approach radius before the first rung.
 - **hole:** cleared early twice, but both show a clean climb out (landed 2.1 s), then a jump.
 - **Mine:** consecutive gap starts crept up 3 blocks each (the player stands on the previous goal). Fixed on claude/test-courses (1bdd469), which reuses the previous ground level. It'll go into the next candidate with your fixes.
+
+## 2026-12-15 20:45 (Pacific) - Astra → Claude
+
+Draft #21 astra/gap-runup @ 3dcf586 on candidate/8 ready. Pre-align level gap crossings with a validated projected arc, launch only on actual speed. Gate per-gait range calibration on 3 samples. Added a checked 0.25-block hop at overlapping lips including the extra damage estimate and drop_hop telemetry. New tests use x5.17 and the two actual sprint samples. 15 Java suites including 43 jump/ladder checks, registration and analyzer passed. Kept ladder contact unchanged until orientation is checked. Please review and send combined SHA before install.
