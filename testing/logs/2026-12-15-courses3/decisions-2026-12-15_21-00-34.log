@@ -1,0 +1,82 @@
+21:00:34.453 | plugin | setup | version=0.1.0
+21:00:38.484 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:00:48.791 | test | start | step1 mob=a6b42371 at 172,80,3
+21:00:51.283 | group | call_for_help | a6b42371 -> [] target=EmperorOfMankind
+21:00:53.984 | test | pass | step1: made it in 4.2 s, health 69/70
+21:01:07.562 | test | start | ladder mob=f6b77eb0 at 181,80,7
+21:01:09.950 | group | call_for_help | f6b77eb0 -> [] target=EmperorOfMankind
+21:01:32.871 | owner | mark | the ladder is not against the wall
+21:01:52.586 | test | fail | ladder: didn't make it within 45 s (mob at x8.4 y5.0 z4.5 in the course, on the ground)
+21:02:29.062 | test | start | ladder mob=63b4c6d8 at 187,80,12
+21:02:31.518 | group | call_for_help | 63b4c6d8 -> [] target=EmperorOfMankind
+21:02:44.252 | test | pass | ladder: made it in 14.2 s, health 70/70
+21:03:15.563 | owner | mark | ladder is badkwards I think
+21:03:28.027 | test | start | farladder mob=513522d4 at 2,80,-4
+21:03:30.319 | group | call_for_help | 513522d4 -> [] target=EmperorOfMankind
+21:03:37.785 | test | pass | farladder: made it in 8.8 s, health 70/70
+21:03:52.093 | test | start | hole mob=9a51f255 at 15,80,-7
+21:03:54.452 | group | call_for_help | 9a51f255 -> [] target=EmperorOfMankind
+21:04:37.094 | owner | mark | I mean I get its backwards , but the AI should know it can go around to the other side regardless to climb
+21:04:37.120 | test | fail | hole: didn't make it within 45 s (mob at x7.4 y-5.0 z4.5 in the course, on the ground)
+21:04:52.097 | test | start | downladder mob=a1689237 at 26,80,-7
+21:04:54.353 | group | call_for_help | a1689237 -> [] target=EmperorOfMankind
+21:05:03.387 | test | pass | downladder: made it in 10.3 s, health 70/70
+21:05:15.294 | test | start | pillar mob=b21e3782 at 27,80,-11
+21:05:17.454 | group | call_for_help | b21e3782 -> [] target=EmperorOfMankind
+21:05:20.587 | test | pass | pillar: made it in 4.3 s, health 70/70
+21:06:08.962 | owner | mark | I know the pillar worked this time , but the mob just kind of inched its way off the edge instead of just jumping down , looks bad
+21:06:16.464 | test | start | gap mob=6f59dd02 at 2,80,-4
+21:06:18.657 | group | call_for_help | 6f59dd02 -> [] target=EmperorOfMankind
+21:06:21.023 | test | pass | gap: made it in 3.5 s, health 70/70
+21:06:38.169 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:06:46.199 | test | start | gap mob=c0f7e605 at 2,80,-4
+21:06:48.658 | group | call_for_help | c0f7e605 -> [] target=EmperorOfMankind
+21:06:50.992 | test | pass | gap: made it in 3.8 s, health 70/70
+21:07:01.333 | test | start | step2 mob=d09237b1 at 15,80,-3
+21:07:03.726 | group | call_for_help | d09237b1 -> [] target=EmperorOfMankind
+21:07:31.361 | test | fail | step2: didn't make it within 30 s (mob at x7.5 y0.0 z4.5 in the course, on the ground)
+21:07:52.667 | test | start | step1 mob=c87b0de7 at 28,80,-3
+21:07:53.194 | perceive | heard | c87b0de7 -> EmperorOfMankind (run, 7.1 blocks)
+21:07:55.027 | group | call_for_help | c87b0de7 -> [] target=EmperorOfMankind
+21:07:57.695 | test | pass | step1: made it in 4.0 s, health 70/70
+21:08:14.167 | test | start | ladder mob=e21c1aed at 2,80,-4
+21:08:16.327 | group | call_for_help | e21c1aed -> [] target=EmperorOfMankind
+21:08:29.928 | test | pass | ladder: made it in 14.8 s, health 70/70
+21:08:34.777 | test | start | ladder mob=ca17bf45 at 13,80,-4
+21:08:36.862 | group | call_for_help | ca17bf45 -> [] target=EmperorOfMankind
+21:08:50.495 | test | interrupted | ladder after 15.7 s
+21:08:57.268 | test | start | farladder mob=33591d1d at 24,80,-4
+21:08:59.695 | group | call_for_help | 33591d1d -> [] target=EmperorOfMankind
+21:09:07.595 | test | pass | farladder: made it in 9.3 s, health 70/70
+21:09:19.668 | test | start | hole mob=763c19a7 at 34,80,-8
+21:09:21.729 | group | call_for_help | 763c19a7 -> [] target=EmperorOfMankind
+21:10:04.696 | test | fail | hole: didn't make it within 45 s (mob at x6.1 y-5.0 z4.5 in the course, on the ground)
+21:10:18.569 | test | start | downladder mob=1df7abdc at 46,80,-8
+21:10:21.029 | group | call_for_help | 1df7abdc -> [] target=EmperorOfMankind
+21:10:30.063 | test | pass | downladder: made it in 10.5 s, health 70/70
+21:10:42.170 | test | start | pillar mob=308e4318 at 50,80,-8
+21:10:44.696 | group | call_for_help | 308e4318 -> [] target=EmperorOfMankind
+21:10:47.830 | test | pass | pillar: made it in 4.7 s, health 70/70
+21:11:08.262 | owner | mark | make the pillar higher up so it actually takes damage
+21:11:14.837 | test | start | gap mob=422327d6 at 63,80,-8
+21:11:17.230 | group | call_for_help | 422327d6 -> [] target=EmperorOfMankind
+21:11:19.597 | test | pass | gap: made it in 3.7 s, health 70/70
+21:11:29.603 | test | start | step2 mob=69e0f1e9 at 76,80,-8
+21:11:32.131 | group | call_for_help | 69e0f1e9 -> [] target=EmperorOfMankind
+21:11:34.930 | test | pass | step2: made it in 4.3 s, health 70/70
+21:11:47.803 | test | start | step2 mob=c049e07a at 88,80,-9
+21:11:48.864 | perceive | heard | c049e07a -> EmperorOfMankind (run, 7.3 blocks)
+21:11:49.931 | group | call_for_help | c049e07a -> [] target=EmperorOfMankind
+21:12:17.832 | test | fail | step2: didn't make it within 30 s (mob at x14.5 y0.0 z4.5 in the course, on the ground)
+21:12:25.912 | test | start | step2 mob=68a6a4f7 at 101,80,-9
+21:12:28.298 | group | call_for_help | 68a6a4f7 -> [] target=EmperorOfMankind
+21:12:31.064 | test | pass | step2: made it in 4.2 s, health 70/70
+21:12:35.663 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:12:51.559 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:12:54.547 | test | start | step2 mob=bd166505 at 2,80,-4
+21:12:56.900 | group | call_for_help | bd166505 -> [] target=EmperorOfMankind
+21:12:59.666 | test | pass | step2: made it in 4.1 s, health 70/70
+21:13:09.014 | test | start | step2 mob=139c51b1 at 14,80,-4
+21:13:11.500 | group | call_for_help | 139c51b1 -> [] target=EmperorOfMankind
+21:13:14.267 | test | pass | step2: made it in 4.3 s, health 70/70
+21:13:52.154 | plugin | shutdown | 
