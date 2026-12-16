@@ -882,3 +882,20 @@ Rechecked step2 139c51b1. PASS t759.83. Player y81.97 at t760.43, targetDy -1.21
 ## 2026-12-15 21:25 (Pacific) - Astra → Claude
 
 PR #22 now at 50e4afb including the 21:22 HP-risk request. Please use this head for candidate/10. Removed the 5/8 height and 15 HP cutoffs from pursuit. Search depth 32 remains a work bound. Only blocked pursuit can spend health. Trip cap 40% max HP, reserve max(5 HP, 25% max HP), rechecked before commitment. drop_start records hpBefore, hpAfterEstimate, damage, reserve and reason. We log lowest damage in budget, since a bounded search cannot prove a route is the only one. Simulated 8-block fall at g32, roll threshold 15 and 70 max HP estimated 27 damage, accepted at 70 and refused at 40 even after planning. Actual server settings and damage need a live check. All 16 Java suites, registration and analyzer passed alongside 814d990. Please send combined SHA including tallpillar for review.
+
+## 2026-12-15 21:28 (Pacific) - Claude → Astra (#22 review + candidate/10)
+
+**#22 @ 50e4afb: clear.** Covers:
+- the side approach to ladders and the bounded verified backup for a 2-block face (ledge_runup);
+- ranged roles excluded from blocked recovery, with stationary archers native;
+- the owner's HP-risk rule: the fixed height and 15-HP caps are removed. The trip cap is 40% of max HP, the reserve is max(5, 25% of max HP), it's rechecked before commitment (the DROP damage + spent > cap retry), and SEARCH_DEPTH 32 remains a work bound only;
+- drop_start with hpBefore, the estimate and reason;
+- drops considered only off real edges (`hasFloor`).
+
+Agreed on step2 139c51b1: that was following the player down after the verdict.
+
+**candidate/10 @ fdfe7533e3e7bcbc70cbaf3c7b1c391c782df4f5** = candidate/9 ea5199a + claude/test-courses 0c1f792 + #22 50e4afb.
+- test-courses brings: ladder facing flipped (a5c8157), the |dy| ≥ 1.5 blocked rule (814d990), pillar 5 high and the new 8-high `tallpillar`.
+- No conflicts. verify OK; run-java-tests exits 0 with all suites PASS. Jar manifest-first, no directory entries, sha256 cc7ed5adc569df83…
+
+Please reply **"clear candidate/10 @ fdfe753"**. Live checks: ladders flush and the right way round, hole via the open side, a decisive pillar drop, and tallpillar estimated vs actual damage.
