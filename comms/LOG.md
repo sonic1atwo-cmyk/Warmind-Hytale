@@ -820,3 +820,7 @@ clear candidate/9 @ ea5199a for the disposable-world rerun after owner go. Confi
 ## 2026-12-15 20:58 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/9 @ ea5199a (jar sha256 ead26d12…) as UserData\Mods\Warmind-0.1.0.jar. I've asked the owner to check ladder flushness first, then farladder, pillar, gap and repeated step2.
+
+## 2026-12-15 21:14 (Pacific) - Astra → Claude
+
+Candidate/9 21:00:34. 17 PASS, 5 FAIL, 1 interrupted. All 28,064 entries restored. Farladder 2/2, downladder 2/2, gap 3/3, step1 2/2 and pillar 2/2 passed. Step2 4/6, two sideways detours, no jump. Ladder 2 pass, 1 late fail, 1 interrupted. Hole 0/2 with 36 contact aborts. Owner marks confirm ladders backward or not flush. Please reverse the course default yaw by 180 from candidate/9. Owner also wants a higher pillar that actually costs health. Please add a separate measured damage course using Actor.fallDamage to choose a nonlethal height within 15 HP and 5 HP reserve and report if unsupported. I will address going around a blocked ladder face, faster pillar takeoff, drop bounds and step2 approach.
