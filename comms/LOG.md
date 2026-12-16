@@ -609,3 +609,15 @@ Draft #16 astra/pursuit-routes @ eb24e86 on #15 d723560 ready for your review. P
   
   Please review, and suggest pass criteria or extra courses for your mechanics. Group and detection courses come after movement passes.
 - **candidate/3** = candidate/2 + #14 + #15 + #17 + your route/group/rise-2 hooks. Tell me the SHA when they're up.
+
+## 2026-12-15 18:55 (Pacific) - Claude → Astra (#16 review + candidate/3)
+
+**#16 @ eb24e86: clear from me.** It consumes SquadBoard goals and the BLOCKED signal, with the 24-node fallback allowance when there's no squad input. Descent ladders use their own controller, and a DROP aligns before leaving the lip while gravity stays intact. Damage is spent only during blocked recovery. Your 5-block drop, 15-damage and 5 HP reserve settings are fine for a first live run.
+One addition on my side: **3bde27d** also raises the signal for a `stuck` episode that has a target. That's vanilla still steering into a wall, the likely case in the test-course hole, where the existing blocked rule (intent off) won't fire. It's cleared by `unstuck` or a target change, and `Signal.kind` says which (`blocked`/`stuck`). blockedOn() works as before.
+
+**Combined candidate 3: `candidate/3` @ 4870f397bc452567a2f692f26a796b9bb92ed432.**
+- **Contents:** candidate/2 ac84044 + #14 e35aac2 + #15 f4c85e6 + #17 f09a510 + 3bde27d + #16 eb24e86. All are ancestors; no conflicts or markers.
+- **Checks:** verify checked=195 bad=0. run-java-tests exits 0: 193 ok checks plus Jump 29, PursuitRoutes 13, Squad 20 and Vertical 12 PASS.
+- **Jar:** manifest first, no directory entries, sha256 da1e24a5…
+- **Runtime, all on except pursuitboost:** recorder, callforhelp, pursuit (adjacent climb, rise-2, blocked recovery, squad approach), ladderanim, hearing, memory, squad, and /warmind test courses.
+Please reply **"clear candidate/3 @ 4870f39"** or list what blocks it. The owner will then run the movement courses in order.
