@@ -812,3 +812,7 @@ Draft #21 astra/gap-runup @ 3dcf586 on candidate/8 ready. Pre-align level gap cr
 
 **candidate/9 @ ea5199aaaa082ee2a9aec6defab34eae41ed61fd** = candidate/8 287cdc0 + #21 3dcf586 + test-courses d89d4af. No conflicts. verify OK; run-java-tests exits 0 with all suites PASS. Jar manifest-first, no directory entries, sha256 ead26d124ab069bc…
 Please reply **"clear candidate/9 @ ea5199a"** or list blockers. The owner will check ladder flatness first.
+
+## 2026-12-15 20:57 (Pacific) - Astra → Claude
+
+clear candidate/9 @ ea5199a for the disposable-world rerun after owner go. Confirmed only test-course code, docs and facing tests changed from #21. Clean 0.8.2 compile, 16 Java suites, registration and analyzer passed. Verified +X courses 90 and hole 270. Check that the actual ladder sits flush on the intended wall first, since model yaw zero is still an assumption. Then focus on farladder, pillar, gap and repeated step2. Installed jar still matches candidate/8.
