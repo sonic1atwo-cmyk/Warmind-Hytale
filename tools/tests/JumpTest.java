@@ -83,6 +83,22 @@ public class JumpTest {
         var tall=new VerticalRoute.Step(new VerticalRoute.Cell(4,8,4),new VerticalRoute.Cell(5,0,4),
             VerticalRoute.Move.DROP,12);
         var higher=new JumpArc((x,y,z)->y<0 || (x==4 && y<8)?stone:air,.6,1.8);
+        var drop12=new VerticalRoute.Step(new VerticalRoute.Cell(4,12,4),new VerticalRoute.Cell(5,0,4),
+            VerticalRoute.Move.DROP,22);
+        var tower=new JumpArc((x,y,z)->y<0 || (x==4 && y<12)?stone:air,.6,1.8);
+        var far=new VerticalRoute.Cell(10,0,4);
+        var leap=tower.dropJump(4.5,12,4.5,drop12,g,11,h->h<=12.75?22:25,far,c->true);
+        check(leap!=null && leap.vy()==Math.sqrt(48) && leap.vx()>2.5 && leap.vz()==0);
+        check(tower.dropJump(4.5,12,4.5,drop12,g,11,h->22,far,c->false)==null);
+        var two=lip.dropJump(4.5,4,4.5,step,g,11,h->0,far,c->c.x()<7);
+        check(two!=null && two.vy()==11 && Math.abs(two.vx()*(11+Math.sqrt(121+8*g))/g-2)<.001);
+        var near=lip.dropJump(4.5,4,4.5,step,g,11,h->0,step.to(),c->true);
+        check(near!=null && near.vx()*(near.vy()+Math.sqrt(near.vy()*near.vy()+8*g))/g<1.5);
+        check(lip.resumeChase(6.5,0,4.5,1,0,4,0,.25,false));
+        check(!lip.resumeChase(6.5,0,4.5,-1,0,4,0,.25,false));
+        check(!lip.resumeChase(6.5,0,4.5,1,0,4,0,0,false));
+        check(!lip.resumeChase(6.5,0,4.5,1,0,4,0,.25,true));
+        check(!lip.resumeChase(6.5,0,4.5,1,0,2,0,.25,false));
         check(higher.offLip(5.1,8,4.5,tall,g)!=null);
         check(new JumpArc(ledgeMap,.6,1.8).ledgeAhead(walk,3.5,0,4.5,1,0,7,history,2*11.8/35,2,full));
         check(!new JumpArc((x,y,z)->x==5 && y==1?stone:ledgeMap.at(x,y,z),.6,1.8)

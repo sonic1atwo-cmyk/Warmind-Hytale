@@ -26,7 +26,7 @@ import org.joml.Vector3d;
 /** Walk-controller assist, restricted to undead in an actual chase. */
 public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     private static final class Track {
-        double x,z,wait,age,launchX,launchZ;
+        double x,z,wait,age,launchX,launchZ,carry;
         boolean sample,flight,boosted;
         LadderExit climb;
         JumpArc.Entry entry;
@@ -111,13 +111,17 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
             t.sample=true; t.x=p.x; t.z=p.z; t.wait-=dt; t.age+=dt;
             if(t.drop!=null && (!mc.onGround() || (t.dropTime-=dt)<=0)) t.drop=null;
-            boolean landedLevel=false;
+            if(t.carry>0) {
+                t.carry-=dt;
+                Telemetry.emit("landing_stride","id",id(chunk,i,ref),"dt",.30-t.carry,"speed",speed,
+                    "distance",distance,"ground",mc.onGround(),"steer",mc.canSteer(ref,store));
+            }
             if(t.flight) {
                 t.peakY=Math.max(t.peakY,p.y);
                 if(!mc.onGround() || t.age<.12) return;
                 Telemetry.emit("jump_end","id",id(chunk,i,ref),"travel",Math.hypot(p.x-t.launchX,p.z-t.launchZ),"seconds",t.age,
                                "peak",t.peakY-t.launchY,"rise",p.y-t.launchY);
-                landedLevel=Math.abs(p.y-t.launchY)<.25;
+                t.carry=Math.abs(p.y-t.launchY)<.25 ? .30 : 0;
                 t.flight=false;
             }
             if(t.wait>0 || (t.climb==null && (!mc.onGround() || !mc.canSteer(ref,store)
@@ -216,11 +220,6 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(steering==null) return;
             var dir=steering.getTranslation();
             double len=Math.hypot(dir.x,dir.z);
-            // Cover missing native intent on the first grounded tick after a gap.
-            if(landedLevel && !ranged && len<.05 && distance>2.5 &&
-               body.walkLine(p.x,p.y,p.z,p.x+dx,p.z+dz)) {
-                steering.setTranslation(dx,0,dz);
-            }
             boolean forward=distance>=1 && speed>=0 && !(len>.05 && (dir.x*dx+dir.z*dz)<len*.85);
             double base=cfg.getBaseSpeed(),run=base*cfg.getForwardRunSpeedMultiplier();
             // MotionControllerWalk.computeNewFallSpeed uses PhysicsMath, not
@@ -246,6 +245,12 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     steering.setTranslation(dx,0,dz);
                     return;
                 }
+            }
+            if(jump==null && t.drop==null && t.backup==null &&
+               body.resumeChase(p.x,p.y,p.z,dx,dz,distance,q.y-p.y,t.carry,ranged)) {
+                // Keep steering through the first few ticks of native replanning.
+                steering.setTranslation(dx,0,dz);
+                return;
             }
             if(jump==null) {
                 var player=store.getComponent(target,PlayerRef.getComponentType());
@@ -339,13 +344,14 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                         "reserve",PursuitRoutes.Risk.of(actor.maxHealth(),blocked).reserve(),
                                         "reason",step.damage()>0?"lowest_damage_in_budget":"no_damage_expected");
                                 }
-                                var hop=body.offLip(p.x,p.y,p.z,step,g,lift,actor::fallDamage);
+                                var hop=body.dropJump(p.x,p.y,p.z,step,g,lift,actor::fallDamage,goal,
+                                    cell->!occupied.contains(cell) && live.floor(cell));
                                 if(hop!=null) {
                                     t.drop=null;
                                     t.wait=.75;
                                     mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),null,false);
                                     Telemetry.emit("drop_hop","id",id(chunk,i,ref),"depth",support.y()-to.y(),
-                                        "lift",hop.vy(),"damage",step.damage());
+                                        "lift",hop.vy(),"speed",Math.hypot(hop.vx(),hop.vz()),"damage",step.damage());
                                     return;
                                 }
                                 // Stop driving outward if the hop failed its clearance check near the edge.
@@ -378,7 +384,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             }
             t.boosted=false;
             t.backup=null;
-            t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=0;
+            t.carry=0;t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=0;
             steering.clearTranslation();
             mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),null,false);
             Telemetry.emit("jump","id",id(chunk,i,ref),"gait",jump.gait(),"planned",jump.distance(),

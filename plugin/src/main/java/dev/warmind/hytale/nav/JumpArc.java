@@ -146,6 +146,43 @@ public final class JumpArc {
         }
         return along<.32?null:arcTo(x,y,z,b,dx,dz,depth,gravity,small);
     }
+    /** Extend a routed drop only over a clear, unoccupied continuation toward the goal. */
+    public Hop dropJump(double x,double y,double z,VerticalRoute.Step step,double gravity,double playerLift,
+                        java.util.function.DoubleUnaryOperator damage,VerticalRoute.Cell goal,
+                        java.util.function.Predicate<VerticalRoute.Cell> freeFloor) {
+        var a=step.from(); var b=step.to();
+        int dx=b.x()-a.x(),dz=b.z()-a.z(),depth=a.y()-b.y();
+        double along=(x-a.x()-.5)*dx+(z-a.z()-.5)*dz;
+        if(step.move()!=VerticalRoute.Move.DROP || Math.abs(dx)+Math.abs(dz)!=1 ||
+           !(gravity>0) || depth<2 || depth>VerticalRoute.SEARCH_DEPTH || Math.abs(y-a.y())>.06 ||
+           along<-.1 || along>.5+radius+.001) return null;
+        int reach=Math.min(3,(goal.x()-a.x())*dx+(goal.z()-a.z())*dz);
+        int clear=1;
+        for(int k=2;k<=reach;k++) {
+            var end=new VerticalRoute.Cell(a.x()+k*dx,b.y(),a.z()+k*dz);
+            if(!freeFloor.test(end) || !walkLine(b.x()+.5,b.y(),b.z()+.5,end.x()+.5,end.z()+.5)) break;
+            clear=k;
+        }
+        double small=Math.sqrt(2*gravity*HOP_HEIGHT);
+        for(int k=clear;k>=2;k--) {
+            var end=new VerticalRoute.Cell(a.x()+k*dx,b.y(),a.z()+k*dz);
+            for(double lift=Math.max(small,Math.min(playerLift,Math.sqrt(4*gravity)));;lift=Math.max(small,lift-.5)) {
+                if(damage.applyAsDouble(depth+lift*lift/(2*gravity))<=step.damage()) {
+                    Hop hop=arcTo(x,y,z,end,0,0,depth,gravity,lift);
+                    if(hop!=null) return hop;
+                }
+                if(!(lift>small)) break;
+            }
+        }
+        return offLip(x,y,z,step,gravity,playerLift,damage);
+    }
+
+    public boolean resumeChase(double x,double y,double z,double dx,double dz,double distance,
+                               double rise,double remaining,boolean ranged) {
+        return remaining>0 && !ranged && distance>2.5 && Math.abs(rise)<.6 &&
+               walkLine(x,y,z,x+dx*1.5,z+dz*1.5);
+    }
+
     private Hop arcTo(double x,double y,double z,VerticalRoute.Cell b,int dx,int dz,int depth,
                       double gravity,double lift) {
         double time=(lift+Math.sqrt(lift*lift+2*gravity*(y-b.y())))/gravity;
