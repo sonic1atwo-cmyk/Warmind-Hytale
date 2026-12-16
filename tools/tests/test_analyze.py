@@ -55,4 +55,9 @@ out = run([{"t":0,"ev":"session"},{"t":1,"ev":"seen","id":"g","role":"Skel"},
            {"t":3,"ev":"heard","id":"g","player":"player:P","stance":"sprint","dist":14.2,"dy":0.0,"state":"Idle"},
            {"t":3.1,"ev":"state","id":"g","from":"Idle","to":"Investigate.Maybe"}])
 check("hearing row shows stance, distance and next state", "| heard | player:P | sprint | 14.2 | 0.0 | Investigate.Maybe |" in out)
+out = run([{"t":0,"ev":"session"},{"t":10,"ev":"test_start","course":"step1","mob":"m1"},
+           {"t":23,"ev":"test_end","course":"step1","mob":"m1","result":"PASS","why":"made it in 13.2 s","elapsed":13.2},
+           {"t":30,"ev":"test_start","course":"pillar","mob":"m2"},
+           {"t":40,"ev":"test_end","course":"pillar","mob":"m2","result":"INTERRUPTED","why":"cleared before a verdict","elapsed":10}])
+check("test table shows pass and interrupted", "| step1 | m1 | PASS | 13.2 |" in out and "| pillar | m2 | INTERRUPTED | 10.0 |" in out)
 sys.exit(1 if fails else 0)

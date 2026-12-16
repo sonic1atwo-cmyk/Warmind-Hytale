@@ -16,6 +16,10 @@ rotation, filler of every changed block) is written to `tests/undo-<your id>.txt
 building, so a crash or restart doesn't lose it; blocks that can't be restored yet stay in it until the next
 `/warmind test clear` near the area. It can't restore block contents, which is why those areas are refused.
 
+The result shows **big on screen** and in chat (`PASS <course>: ...` / `FAIL <course>: ...`); a "10 seconds left"
+warning shows before the limit. **Let each course run until it says PASS or FAIL.** Clearing or starting another
+course early logs it as INTERRUPTED (no verdict).
+
 **Pass** = the mob stands on the ground (not on a rung, not mid-air) inside the course's landing area for 1 s, alive,
 before the time limit. A mob that dies, despawns or arrives late fails; on `gap`, falling in fails at once.
 

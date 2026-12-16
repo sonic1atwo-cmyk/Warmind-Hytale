@@ -63,7 +63,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
 
     private static final class Run {
         Course course; Judge judge; String role, worldName; Ref<EntityStore> mob;
-        int ox, oy, oz; double start; boolean done; String mobId;
+        int ox, oy, oz; double start; boolean done, warned; String mobId;
     }
 
     private static final Map<UUID, Run> RUNS = new ConcurrentHashMap<>();
@@ -138,6 +138,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                 return;
             }
             r.start = Telemetry.now();
+            title(pr, "TEST: " + c.title(), "Stand still and watch. " + (int) c.limit() + " s", true);
             pr.sendMessage(Message.raw("TEST " + c.name() + ": " + c.title()));
             pr.sendMessage(Message.raw(c.watch()));
             pr.sendMessage(Message.raw("Pass = on the ground in " + c.landing().describe() + " for " + (int) Judge.HOLD
@@ -195,14 +196,22 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                 if (h != null) { hp = h.get(); max = h.getMax(); }
             }
             Course.Verdict v = r.judge.judge(new Course.Sample(t, alive, grounded, x, y, z, hp, max));
-            if (v.result() == Course.Result.PENDING) return;
+            if (v.result() == Course.Result.PENDING) {
+                if (!r.warned && r.course.limit() - t <= 10) {
+                    r.warned = true;
+                    title(pr, "10 seconds left", r.course.title(), false);
+                    pr.sendMessage(Message.raw("10 seconds left on " + r.course.name() + "."));
+                }
+                return;
+            }
             r.done = true;
             String line = (v.result() == Course.Result.PASS ? "PASS " : "FAIL ") + r.course.name() + ": " + v.why();
+            title(pr, (v.result() == Course.Result.PASS ? "PASS: " : "FAIL: ") + r.course.title(), v.why(), true);
             pr.sendMessage(Message.raw(line));
             pr.sendMessage(Message.raw("Course left in place to look at. /warmind test clear restores it; /warmind test "
                     + r.course.name() + " runs it again."));
             Telemetry.emit("test_end", "course", r.course.name(), "mob", r.mobId, "result", v.result().name(),
-                    "why", v.why(), "t", t, "x", x, "y", y, "z", z, "health", hp, "grounded", grounded);
+                    "why", v.why(), "elapsed", t, "x", x, "y", y, "z", z, "health", hp, "grounded", grounded);
             DecisionLog.write("test", v.result().name().toLowerCase(Locale.ROOT), r.course.name() + ": " + v.why());
         } catch (RuntimeException e) {
             Telemetry.emit("error", "where", "CourseRunner.tick", "msg", e.toString());
@@ -255,6 +264,15 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
     /** Remove the test mob and restore every recorded block. True when nothing is left to restore. */
     private static boolean restoreAll(PlayerRef pr, UUID who, Store<EntityStore> store, World world) {
         Run r = RUNS.get(who);
+        if (r != null && !r.done && r.start > 0) {
+            r.done = true;
+            double t = Telemetry.now() - r.start;
+            Telemetry.emit("test_end", "course", r.course.name(), "mob", r.mobId, "result", "INTERRUPTED",
+                    "why", "cleared before a verdict", "elapsed", t);
+            DecisionLog.write("test", "interrupted", r.course.name() + " after " + String.format(Locale.ROOT, "%.1f s", t));
+            pr.sendMessage(Message.raw("No verdict for " + r.course.name() + ": it was cleared after "
+                    + String.format(Locale.ROOT, "%.0f", t) + " s (the limit is " + (int) r.course.limit() + " s)."));
+        }
         if (r != null && r.mob != null && r.mob.isValid()) {
             try { store.removeEntity(r.mob, RemoveReason.REMOVE); } catch (RuntimeException ignored) { }
         }
@@ -296,6 +314,14 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
             return false;
         }
         return true;
+    }
+
+    /** Big on-screen text (falls back silently to chat-only if the client can't show it). */
+    private static void title(PlayerRef pr, String title, String sub, boolean major) {
+        try {
+            com.hypixel.hytale.server.core.util.EventTitleUtil.showEventTitleToPlayer(pr, Message.raw(title),
+                    Message.raw(sub == null ? "" : sub), major);
+        } catch (RuntimeException ignored) { }
     }
 
     /** A plain stone (solid=true) or a climbable ladder (solid=false) block id, or -1. */

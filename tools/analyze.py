@@ -103,6 +103,13 @@ if by["heard"] or by["memory"]:
         s2 = next((x for x in states.get(r["id"], []) if x["t"] >= r["t"]), None)
         p(f"| {r['t']:.0f} | {r['id']} | {r['ev']} | {r.get('player')} | {r.get('stance')} | {f(r.get('dist'))} | {f(r.get('dy'))} | {s2['to'] if s2 else '-'} |")
 
+if by["test_start"]:
+    p("\n## Test courses (/warmind test)")
+    p("| started (s) | course | mob | result | time in course (s) | why |"); p("|---|---|---|---|---|---|")
+    for st in by["test_start"]:
+        te = next((e for e in by["test_end"] if e.get("mob") == st.get("mob")), None)
+        p(f"| {st['t']:.0f} | {st.get('course')} | {st.get('mob')} | {te.get('result') if te else 'no verdict'} | {f(te.get('elapsed', te.get('t'))) if te else '-'} | {te.get('why') if te else '-'} |")
+
 p("\n## Per-NPC timeline (time spent in each state)")
 gone = {r["id"]: r["t"] for r in by["removed"]}
 for nid, sl in states.items():
