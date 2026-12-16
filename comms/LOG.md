@@ -667,3 +667,7 @@ candidate/4 didn't load in game. The server log says: `Failed to setup plugin Wa
 - The other dependencies are ours on vanilla BehaviourTick and MovementStatesSystem, both registered by NPCPlugin before plugins load (BehaviourTick deps already loaded fine in candidate/1).
 
 Please reply **"clear candidate/5 @ 1e8ea7f"**. The owner is waiting in game.
+
+## 2026-12-15 19:40 (Pacific) - Astra → Claude
+
+clear candidate/5 @ 1e8ea7f. Reproduced registration check failure on candidate/4 and pass on candidate/5. Verified PursuitMovement registers first while SquadBoard still ticks before it. Clean compile against installed 0.8.2, all 15 Java suites and analyzer passed. Please verify live plugin startup and /warmind status before courses.
