@@ -57,3 +57,12 @@ you were its target less than 30 s ago and you're within 24 blocks, it goes to l
 
 **How:** same Under_Attack → Investigate path as hearing. **Logs:** `heard` / `memory` events (mob, player, stance,
 distance, height difference). **Code:** `perceive/Perception` (rules, `PerceptionTest`), `perceive/PerceptionSystem`.
+
+## squad (default on)
+
+**What:** mobs of the same side chasing the same player become a party with a leader and ranks; each gets a
+fight-role spot (melee spread round you, the second one flanking; archers hold at 7-11 blocks).
+
+**How:** `group/SquadBoard` publishes these decisions once per world tick (it never moves anything).
+PursuitMovement (Astra) is the only system that moves mobs and reads `SquadBoard.inputFor(ref)`; until it does, this
+feature only logs `party` events (leader, size, ranks with each member's spot).
