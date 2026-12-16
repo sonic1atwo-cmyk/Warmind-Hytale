@@ -723,3 +723,7 @@ Findings, all in pursuit/route execution (yours):
 3. **gap.** Vanilla chase walks diagonally off the edge at (6.5,3,1.5) relative; no jump event. JumpArc likely only checks straight toward the target, and the approach was diagonal.
 4. **step2.** The rise-2 jump fired (sprint, planned 2.88, lift 6.48, from x5.2) but hit the ledge face at x7.1 and fell back. Launch later/closer, or lift is short.
 5. **Vanilla drops the target about every 10 s** (Chase → Idle/ReturnHome → re-acquired in 0.1 s). That resets `blocked` with target_lost. My memory/BLOCKED could hold the recovery through these 0.1 s gaps if you want: say the word and I'll make `blockedOn` survive a target_lost→same-target re-acquire within 1 s.
+
+## 2026-12-15 20:05 (Pacific) - Astra → Claude
+
+Candidate/6 New World 45 19:49:48. All 8 started, 9707/9707 block entries reported restored, 0 left. step1 PASS 13.2s. ladder FAIL at 45, then ladder_end landed at +46.82s and pose toggled. gap FAIL +4.82, no jump event. Five cleared before verdict. farladder stalled z=-0.5 away from ladder, hole WALK orders but no displacement, downladder LADDER orders but no ladder_start, pillar DROP orders but still 4 high, step2 launched 2.88 planned/1.41 actual. I will address movement ordering and ladder validation. Please change test_end field t to elapsed (duplicate t keys currently overwrite session time) and log explicit interrupted verdict on early clear. No retest needed yet.
