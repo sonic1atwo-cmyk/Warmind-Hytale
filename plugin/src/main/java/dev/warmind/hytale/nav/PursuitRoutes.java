@@ -10,6 +10,12 @@ public final class PursuitRoutes {
         new SquadMovement.Policy(1,30,45,20,JumpArc.MAX_DROP,15,5,256));
     private long tick=Long.MIN_VALUE;
     private int remaining;
+    /** Match SquadInputs' ranged roles. A firing pause is not a request for recovery. */
+    public static boolean ranged(String role) {
+        String s=role.toLowerCase(java.util.Locale.ROOT);
+        return s.contains("archer") || s.contains("ranger") || s.contains("mage") || s.contains("shaman");
+    }
+
     public void cancel(long id) { movement.cancel(id); }
 
     /** Keep the assigned slot when it reaches the right level. A cached ring cell

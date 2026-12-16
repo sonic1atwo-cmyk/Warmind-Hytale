@@ -88,6 +88,18 @@ public class JumpTest {
         check(other!=null && other.sideZ()==3.5);
         check(new JumpArc((x,y,z)->z!=4?Block.UNLOADED:pit.at(x,y,z),.6,1.8)
             .sideEntry(5.3,0,4.5,4.5,4.5,1)==null);
+        check(PursuitRoutes.ranged("Skeleton_Archer_Patrol") && PursuitRoutes.ranged("Zombie_Mage"));
+        check(!PursuitRoutes.ranged("Skeleton_Fighter"));
+        var runway=new JumpArc(ledgeMap,.6,1.8);
+        var backup=runway.backUp(walk,7.5,0,4.5,1,0,3,history,2*11.8/35,2,full);
+        check(backup!=null && backup.x()<6 && backup.aligned(1,0,2));
+        check(!backup.aligned(0,1,2) && !backup.aligned(1,0,0));
+        BlockSource backFace=(x,y,z)->(y<0 || (x<=13 && x>=8 && y<2))?stone:air;
+        check(new JumpArc(backFace,.6,1.8).backUp(walk,14.5,0,4.5,-1,0,4,history,2*11.8/35,2,full)!=null);
+        check(new JumpArc((x,y,z)->x==6?Block.UNLOADED:ledgeMap.at(x,y,z),.6,1.8)
+            .backUp(walk,7.5,0,4.5,1,0,3,history,2*11.8/35,2,full)==null);
+        check(new JumpArc((x,y,z)->x==6?air:ledgeMap.at(x,y,z),.6,1.8)
+            .backUp(walk,7.5,0,4.5,1,0,3,history,2*11.8/35,2,full)==null);
         var high=ledge(2.1,3,2,false,7,2);
         check(high!=null && high.rise()==2 && high.speed()<=7 && high.lift()<=Math.sqrt(147));
         check(ledge(0,0,2,false,7,2)!=null);

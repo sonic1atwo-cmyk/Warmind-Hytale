@@ -77,6 +77,27 @@ public final class JumpArc {
         return false;
     }
 
+    public record RunUp(double x,double z,double dx,double dz) {
+        public boolean aligned(double ux,double uz,double rise) {
+            return dx*ux+dz*uz>.95 && rise>=1.95 && rise<=2.25;
+        }
+    }
+
+    /** Recover only at the face of a two-block obstacle. Check the entire retreat
+     * and a feasible forward arc before giving up any ground. */
+    public RunUp backUp(Profile m,double x,double y,double z,double dx,double dz,double distance,
+                        PlayerTravel travel,double nominal,double rise,double lift) {
+        if(rise<1.95 || rise>2.25 || distance<1 || Math.abs(y-Math.rint(y))>.06) return null;
+        int fx=cell(x+dx*(radius+.55)),fz=cell(z+dz*(radius+.55));
+        if(!blocks.at(fx,cell(y+.01),fz).support() || !blocks.at(fx,cell(y+.01)+1,fz).support()) return null;
+        for(double back:new double[]{2.6,2.2,1.8}) {
+            double ax=x-dx*back,az=z-dz*back;
+            if(walkLine(x,y,z,ax,az) && ledgeAhead(m,ax,y,az,dx,dz,distance+back,travel,nominal,rise,lift))
+                return new RunUp(ax,az,dx,dz);
+        }
+        return null;
+    }
+
     /** Round the near corner of a ladder when its panel blocks a head-on mount. */
     public record Entry(double cornerX,double cornerZ,double sideX,double sideZ) {}
     public boolean walkLine(double x,double y,double z,double ex,double ez) {

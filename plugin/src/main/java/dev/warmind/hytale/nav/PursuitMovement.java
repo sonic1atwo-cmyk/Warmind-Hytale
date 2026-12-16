@@ -35,7 +35,8 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         boolean descending;
         PursuitRoutes routes;
         long member;
-        double recovery;
+        double recovery,backupTime,backupCooldown;
+        JumpArc.RunUp backup;
         Step lastStep,drop;
         double dropTime,launchY,peakY;
         void release() {
@@ -80,6 +81,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(name==null || !(name.startsWith("Skeleton_") || name.equals("Zombie") || name.startsWith("Zombie_"))) {
                 stop(chunk,i,ref,"role"); return;
             }
+            boolean ranged=PursuitRoutes.ranged(name);
             var state=chunk.getComponent(i,StateSupport.getComponentType());
             var mark=chunk.getComponent(i,MarkedEntitySupport.getComponentType());
             var role=npc.getRole();
@@ -128,6 +130,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             var blocks=new Blocks(world);
             var body=new JumpArc(blocks,width,height);
             int x=(int)Math.floor(p.x),y=(int)Math.floor(p.y+.01),z=(int)Math.floor(p.z);
+            var steering=role.getBodySteering();
+            if(ranged && t.climb==null && (steering==null || !steering.hasTranslation()
+                    || steering.getTranslation().lengthSquared()<.0025)) {
+                t.release(); t.recovery=0; t.backup=null; return;
+            }
             if(t.climb==null && q.y>p.y+1) {
                 for(int d=0;d<5;d++) {
                     int a=x+(d==0?1:d==1?-1:0),b=z+(d==2?1:d==3?-1:0);
@@ -139,7 +146,6 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     break;
                 }
             }
-            var steering=role.getBodySteering();
             if(t.climb!=null) {
                 var l=t.climb;
                 double cx=l.x()+.5,cz=l.z()+.5;
@@ -236,10 +242,33 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             }
             if(jump==null) {
                 var player=store.getComponent(target,PlayerRef.getComponentType());
-                if(player!=null && NpcRecorder.BLOCKED.blockedOn(ref,"player:"+player.getUsername()))
+                if(ranged) { t.recovery=0; t.backup=null; }
+                else if(player!=null && NpcRecorder.BLOCKED.blockedOn(ref,"player:"+player.getUsername()))
                     t.recovery=6; // the blocked signal clears as soon as the first step succeeds
                 else t.recovery=Math.max(0,t.recovery-dt);
                 boolean blocked=t.recovery>0;
+                t.backupCooldown-=dt;
+                if(blocked && t.backup==null && t.backupCooldown<=0 && t.drop==null && Math.abs(speed)<.35) {
+                    t.backup=body.backUp(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime,q.y-p.y,lift);
+                    t.backupCooldown=t.backup==null ? .5 : 3;
+                    t.backupTime=1.5;
+                    if(t.backup!=null) Telemetry.emit("ledge_runup","id",id(chunk,i,ref),"distance",distance);
+                }
+                if(t.backup!=null) {
+                    var b=t.backup;
+                    double bx=b.x()-p.x,bz=b.z()-p.z,remaining=Math.hypot(bx,bz);
+                    if((t.backupTime-=dt)>0 && b.aligned(dx,dz,q.y-p.y) && remaining<=3 &&
+                       body.walkLine(p.x,p.y,p.z,b.x(),b.z())) {
+                        if(remaining>.18) {
+                            steering.setTranslation(bx/remaining,0,bz/remaining);
+                            return;
+                        }
+                        if(speed>=0) t.backup=null;
+                        steering.setTranslation(dx,0,dz);
+                        return;
+                    }
+                    t.backup=null;
+                }
                 var input=SquadBoard.inputFor(ref,store).orElse(null);
                 Cell goal=input==null ? null : input.goal();
                 if(blocked || goal!=null) {
@@ -337,6 +366,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 return;
             }
             t.boosted=false;
+            t.backup=null;
             t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=.6;
             steering.clearTranslation();
             mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),null,false);
