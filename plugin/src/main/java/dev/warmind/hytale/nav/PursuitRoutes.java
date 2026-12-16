@@ -12,6 +12,33 @@ public final class PursuitRoutes {
     private int remaining;
     public void cancel(long id) { movement.cancel(id); }
 
+    /** Keep the assigned slot when it reaches the right level. A cached ring cell
+     * below a ledge must not keep a melee chaser on the wrong floor. */
+    public static Cell goal(Cell assigned,Cell target,Terrain live,Set<Cell> occupied) {
+        if(assigned==null) return fallback(target,live,occupied);
+        if(Math.abs(assigned.y()-target.y())<=1) return assigned;
+        Cell sameLevel=new Cell(assigned.x(),target.y(),assigned.z());
+        if(!occupied.contains(sameLevel) && live.floor(sameLevel)) return sameLevel;
+        int radius=Math.max(Math.abs(assigned.x()-target.x()),Math.abs(assigned.z()-target.z()));
+        if(radius>2) return assigned; // preserve ranged spacing
+        Cell better=fallback(target,live,occupied);
+        return better!=null && Math.abs(better.y()-target.y())<Math.abs(assigned.y()-target.y())
+            ? better : assigned;
+    }
+
+    /** The centre can enter the air cell while part of the feet still rests on
+     * the lip. Keep checking the original edge until ground contact is lost. */
+    public static Cell supportCell(Cell here,Step drop,double x,double y,double z,double radius) {
+        if(drop==null || drop.move()!=Move.DROP) return here;
+        Cell a=drop.from(), b=drop.to();
+        int dx=b.x()-a.x(), dz=b.z()-a.z();
+        double vx=x-a.x()-.5,vz=z-a.z()-.5;
+        if(Math.abs(y-a.y())>.06 || Math.abs(dx)+Math.abs(dz)!=1 ||
+           Math.abs(vx*dz-vz*dx)>.13 || here.x()!=b.x() || here.z()!=b.z()) return here;
+        double along=vx*dx+vz*dz;
+        return along>=.5 && along<=.5+radius+.001 ? a : here;
+    }
+
     public static Cell fallback(Cell target, Terrain live, Set<Cell> occupied) {
         for(int dy:new int[]{0,-1,1,-2}) {
             for(int i=0;i<4;i++) {

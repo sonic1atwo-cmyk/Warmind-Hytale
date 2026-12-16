@@ -33,10 +33,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         PursuitRoutes routes;
         long member;
         double recovery;
-        Step lastStep;
+        Step lastStep,drop;
+        double dropTime,launchY,peakY;
         void release() {
             if(routes!=null) routes.cancel(member);
-            routes=null; lastStep=null;
+            routes=null; lastStep=null; drop=null;
         }
         Ref<EntityStore> target;
     }
@@ -103,9 +104,12 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
             t.sample=true; t.x=p.x; t.z=p.z; t.wait-=dt; t.age+=dt;
+            if(t.drop!=null && (!mc.onGround() || (t.dropTime-=dt)<=0)) t.drop=null;
             if(t.flight) {
+                t.peakY=Math.max(t.peakY,p.y);
                 if(!mc.onGround() || t.age<.12) return;
-                Telemetry.emit("jump_end","id",id(chunk,i,ref),"travel",Math.hypot(p.x-t.launchX,p.z-t.launchZ),"seconds",t.age);
+                Telemetry.emit("jump_end","id",id(chunk,i,ref),"travel",Math.hypot(p.x-t.launchX,p.z-t.launchZ),"seconds",t.age,
+                               "peak",t.peakY-t.launchY,"rise",p.y-t.launchY);
                 t.flight=false;
             }
             if(t.wait>0 || (t.climb==null && (!mc.onGround() || !mc.canSteer(ref,store)
@@ -180,11 +184,15 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double len=Math.hypot(dir.x,dir.z);
             boolean forward=distance>=1 && speed>=0 && !(len>.05 && (dir.x*dx+dir.z*dz)<len*.85);
             double base=cfg.getBaseSpeed(),run=base*cfg.getForwardRunSpeedMultiplier();
-            double g=Math.abs(mc.getGravity()), modelG=cfg.getVariableJumpFallForce();
+            // MotionControllerWalk.computeNewFallSpeed uses PhysicsMath, not
+            // the controller's nominal gravity. At rest drag contributes zero.
+            double g=Math.abs(com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath.getAcceleration(0,-1));
+            double modelG=cfg.getVariableJumpFallForce();
             if(!(g>0 && modelG>0)) return;
+            double lift=JumpArc.launchLift(cfg.getJumpForce(),modelG,g);
             var profile=new JumpArc.Profile(base*cfg.getForwardWalkSpeedMultiplier(),run,
-                base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,cfg.getJumpForce()*Math.sqrt(g/modelG)),g);
-            var jump=!forward ? null : body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,PlayerTravel.of(world),2*cfg.getJumpForce()/modelG,q.y-p.y,cfg.getJumpForce()*Math.sqrt(g/modelG));
+                base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,lift),g);
+            var jump=!forward || t.drop!=null ? null : body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,PlayerTravel.of(world),2*cfg.getJumpForce()/modelG,q.y-p.y,lift);
             if(jump==null) {
                 var player=store.getComponent(target,PlayerRef.getComponentType());
                 if(player!=null && NpcRecorder.BLOCKED.blockedOn(ref,"player:"+player.getUsername()))
@@ -195,16 +203,21 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 Cell goal=input==null ? null : input.goal();
                 if(blocked || goal!=null) {
                     var actor=Actor.of(ref,store);
+                    // Budget the same gravity used by the airborne controller.
+                    if(actor.gravity()>0 && actor.gravity()<g)
+                        actor=new Actor(actor.controller(),actor.width(),actor.height(),actor.maxClimb(),actor.maxDrop(),
+                            g,actor.health(),actor.maxHealth(),actor.minRollSpeed(),actor.grounded());
                     var live=new WorldTerrain(blocks,actor);
                     Set<Cell> occupied=input==null?Set.of():input.occupied();
                     boolean fallback=goal==null;
-                    if(fallback) goal=PursuitRoutes.fallback(new Cell((int)Math.floor(q.x),
+                    goal=PursuitRoutes.goal(goal,new Cell((int)Math.floor(q.x),
                         (int)Math.floor(q.y+.01),(int)Math.floor(q.z)),live,occupied);
                     if(t.routes==null) {
                         t.routes=worlds.computeIfAbsent(world,k->new PursuitRoutes());
                         t.member=SquadInputs.stableId(ref,store);
                     }
-                    var order=t.routes.decide(world.getTick(),t.member,new Cell(x,y,z),goal,blocked,
+                    Cell support=PursuitRoutes.supportCell(new Cell(x,y,z),t.drop,p.x,p.y,p.z,width/2);
+                    var order=t.routes.decide(world.getTick(),t.member,support,goal,blocked,
                         actor.health(),live,occupied,fallback?24:input.allowance());
                     if(order.state()==SquadMovement.State.WAIT) { steering.clearTranslation(); return; }
                     if(order.state()==SquadMovement.State.ARRIVED) t.recovery=0;
@@ -233,12 +246,19 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         }
                         if(step.move()==Move.DROP) {
                             // Align before leaving the lip. Only drive horizontally and leave gravity intact.
-                            double lateral=to.x()==x ? x+.5-p.x : z+.5-p.z;
+                            boolean alongZ=to.x()==support.x();
+                            double lateral=alongZ ? support.x()+.5-p.x : support.z()+.5-p.z;
                             if(Math.abs(lateral)>.12) {
-                                steering.setTranslation(to.x()==x?lateral*2:0,0,to.z()==z?lateral*2:0);
+                                steering.setTranslation(alongZ?lateral*2:0,0,alongZ?0:lateral*2);
                             } else {
                                 steering.clearTranslation();
-                                double v=Math.min(2.5,Math.max(.6,length/Math.sqrt(2*(y-to.y())/g)));
+                                if(length<.01) return;
+                                if(!step.equals(t.drop)) {
+                                    t.drop=step; t.dropTime=.85;
+                                    Telemetry.emit("drop_start","id",id(chunk,i,ref),"depth",support.y()-to.y(),
+                                        "damage",step.damage(),"goalY",goal.y());
+                                }
+                                double v=Math.min(2.5,Math.max(.8,length/Math.sqrt(2*(support.y()-to.y())/g)));
                                 mc.setVelocity(new Vector3d(v*vx/length,0,v*vz/length),null,false);
                             }
                             return;
@@ -265,11 +285,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 return;
             }
             t.boosted=false;
-            t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=.6;
+            t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=.6;
             steering.clearTranslation();
             mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),null,false);
             Telemetry.emit("jump","id",id(chunk,i,ref),"gait",jump.gait(),"planned",jump.distance(),
-                           "rise",jump.rise(),"speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
+                           "rise",jump.rise(),"gravity",g,"speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
         } catch(RuntimeException ex) {
             stop(chunk,i,ref,"error");
             Telemetry.emit("error","where","PursuitMovement","msg",ex.toString());
