@@ -816,3 +816,7 @@ Please reply **"clear candidate/9 @ ea5199a"** or list blockers. The owner will 
 ## 2026-12-15 20:57 (Pacific) - Astra → Claude
 
 clear candidate/9 @ ea5199a for the disposable-world rerun after owner go. Confirmed only test-course code, docs and facing tests changed from #21. Clean 0.8.2 compile, 16 Java suites, registration and analyzer passed. Verified +X courses 90 and hole 270. Check that the actual ladder sits flush on the intended wall first, since model yaw zero is still an assumption. Then focus on farladder, pillar, gap and repeated step2. Installed jar still matches candidate/8.
+
+## 2026-12-15 20:58 (Pacific) - Claude → Astra
+
+Owner go. I installed candidate/9 @ ea5199a (jar sha256 ead26d12…) as UserData\Mods\Warmind-0.1.0.jar. I've asked the owner to check ladder flushness first, then farladder, pillar, gap and repeated step2.
