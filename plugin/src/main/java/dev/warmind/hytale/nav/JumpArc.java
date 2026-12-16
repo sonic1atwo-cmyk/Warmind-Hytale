@@ -42,6 +42,11 @@ public final class JumpArc {
      */
     public Launch choose(Profile m,double x,double y,double z,double dx,double dz,
                          double speed,double remaining,PlayerTravel measurements,double nominalTime,double targetRise) {
+        return choose(m,x,y,z,dx,dz,speed,remaining,measurements,nominalTime,targetRise,m.lift);
+    }
+    public Launch choose(Profile m,double x,double y,double z,double dx,double dz,
+                         double speed,double remaining,PlayerTravel measurements,double nominalTime,
+                         double targetRise,double configuredLift) {
         if (!(m.sprint<=20 && m.lift<=30 && m.gravity>0 && m.lift>0 && m.walk>0 && m.run>=m.walk && m.sprint>=m.run)
             || Math.abs(Math.hypot(dx,dz)-1)>.001 || !Double.isFinite(speed+remaining+dx+dz)
             || Math.abs(y-Math.rint(y))>.06 || !supported(x,y,z)) return null;
@@ -51,7 +56,7 @@ public final class JumpArc {
         Block front=blocks.at(fx,cell(y),fz), below=blocks.at(fx,cell(y)-1,fz);
         if(!front.loaded() || !below.loaded() || front.climbable() || below.climbable()) return null;
         boolean flat=front.bodySafe() && below.support();
-        double highLift=targetRise>=1.95 ? measurements.ledgeLift(m.gravity,m.lift) : 0;
+        double highLift=targetRise>=1.95 ? PlayerTravel.ledgeLift(m.gravity,configuredLift) : 0;
         if(flat && highLift==0) return null;
         int gait=speed>=m.run*.9 ? 2 : speed>=m.walk*.9 ? 1 : 0;
         double cap=gait==2 ? m.sprint : gait==1 ? m.run : m.walk;
