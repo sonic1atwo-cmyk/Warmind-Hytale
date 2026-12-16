@@ -51,4 +51,8 @@ out = run([{"t":0,"ev":"session"},{"t":1,"ev":"seen","id":"e","role":"Skel"},{"t
            {"t":5,"ev":"call","id":"e","role":"Skel","target":"player:P","candidates":3,"told":1,"receivers":"f"},
            {"t":5.2,"ev":"state","id":"f","from":"Idle","to":"Investigate.Maybe"}])
 check("call row lists receiver and its next state", "| 1 of 3 nearby | f | f:Investigate.Maybe |" in out)
+out = run([{"t":0,"ev":"session"},{"t":1,"ev":"seen","id":"g","role":"Skel"},
+           {"t":3,"ev":"heard","id":"g","player":"player:P","stance":"sprint","dist":14.2,"dy":0.0,"state":"Idle"},
+           {"t":3.1,"ev":"state","id":"g","from":"Idle","to":"Investigate.Maybe"}])
+check("hearing row shows stance, distance and next state", "| heard | player:P | sprint | 14.2 | 0.0 | Investigate.Maybe |" in out)
 sys.exit(1 if fails else 0)

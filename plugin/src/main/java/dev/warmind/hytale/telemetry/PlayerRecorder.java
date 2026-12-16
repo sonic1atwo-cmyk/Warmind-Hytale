@@ -35,6 +35,12 @@ public final class PlayerRecorder extends EntityTickingSystem<EntityStore> {
         for (List<Seen> list : PLAYERS.values()) list.removeIf(s -> !s.ref().isValid());
     }
 
+    /** Latest known players in a world (read-only snapshot list; same world thread). */
+    public static List<Seen> players(String world) {
+        List<Seen> list = PLAYERS.get(world);
+        return list == null ? List.of() : List.copyOf(list);
+    }
+
     /** Latest stance of a specific player entity, or null when we don't know it. */
     static String stanceOf(String world, Ref<EntityStore> ref) {
         List<Seen> list = PLAYERS.get(world);

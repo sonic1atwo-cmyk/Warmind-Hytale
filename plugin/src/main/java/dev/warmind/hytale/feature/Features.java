@@ -18,8 +18,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Features {
     public static final String CALL_FOR_HELP = "callforhelp";
-    public static final String PURSUIT = "pursuit", BOOST = "pursuitboost", LADDER_ANIM = "ladderanim";
-    static final Map<String, Boolean> DEFAULTS = Map.of(CALL_FOR_HELP, true, PURSUIT, true, BOOST, false, LADDER_ANIM, true);
+    public static final String PURSUIT = "pursuit", BOOST = "pursuitboost", LADDER_ANIM = "ladderanim",
+            HEARING = "hearing", MEMORY = "memory";
+    static final Map<String, Boolean> DEFAULTS = Map.of(CALL_FOR_HELP, true, PURSUIT, true, BOOST, false, LADDER_ANIM, true,
+            HEARING, true, MEMORY, true);
 
     private static final Map<String, Boolean> on = new ConcurrentHashMap<>(DEFAULTS);
     private static Path file;
