@@ -73,8 +73,13 @@ public final class WorldTerrain implements VerticalRoute.Terrain {
 
     private boolean ladderOrFloor(Cell c) { return ladder(c) || floor(c); }
 
+    @Override public boolean ladderFoot(Cell p) {
+        return support(p.x(),p.y()-1,p.z()) && body(p.x(),p.y(),p.z(),bodyBlocks,true);
+    }
+
     private boolean support(int x, int y, int z) {
-        return blocks.at(x, y, z).support();
+        Block b=blocks.at(x,y,z);
+        return b.support() && !b.climbable() && !b.fluid() && !"(unknown)".equals(b.id());
     }
 
     /** Body of {@code tall} blocks from (x,y,z) upward is clear; ladders allowed only when {@code onLadder}. */
