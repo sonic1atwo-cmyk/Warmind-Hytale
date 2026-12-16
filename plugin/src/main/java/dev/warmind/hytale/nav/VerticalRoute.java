@@ -6,6 +6,8 @@ import java.util.*;
  * Prefer any reachable non-injuring route within the search area over a damaging drop.
  */
 public final class VerticalRoute {
+    /** Bound terrain probes, independent of how much damage an actor can afford. */
+    public static final int SEARCH_DEPTH=32;
     public record Cell(int x, int y, int z) {}
     public enum Move { WALK, LADDER, DROP }
     public record Step(Cell from, Cell to, Move move, double damage) {}
@@ -46,7 +48,7 @@ public final class VerticalRoute {
      */
     public VerticalRoute(Terrain terrain, Cell start, Cell goal, int maxDrop,
                          double budget, int maxNodes) {
-        if (maxDrop < 1 || maxDrop > 32 || !Double.isFinite(budget) || budget < 0 || maxNodes < 1)
+        if (maxDrop < 1 || maxDrop > SEARCH_DEPTH || !Double.isFinite(budget) || budget < 0 || maxNodes < 1)
             throw new IllegalArgumentException("invalid route bounds");
         this.terrain = terrain;
         this.goal = goal;
@@ -115,13 +117,15 @@ public final class VerticalRoute {
         for (int dir=0; dir<4; dir++) {
             int x = p.x + (dir==0 ? 1 : dir==1 ? -1 : 0);
             int z = p.z + (dir==2 ? 1 : dir==3 ? -1 : 0);
+            boolean hasFloor=false;
             for (int dy=1; dy>=-1; dy--) {
                 Cell q = new Cell(x,p.y+dy,z);
                 boolean floor = terrain.floor(q);
+                hasFloor |= floor;
                 if (standing && floor) offer(n,q,Move.WALK);
                 if ((climbing && floor) || terrain.ladder(q)) offer(n,q,Move.LADDER);
             }
-            if (!standing) continue;
+            if (!standing || hasFloor) continue;
             // Never drop straight off an unsupported rung. Sweep the full fall
             // including any intermediate unknown, solid or hazardous cells.
             for (int depth=2; depth<=maxDrop; depth++) {

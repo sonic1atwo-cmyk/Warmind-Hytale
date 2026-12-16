@@ -11,7 +11,7 @@ public final class SquadMovement {
                          int maxDrop, double damageCap, double reserve, int nodes) {
         public Policy {
             if (spacing < 1 || leaseTicks < 1 || stallTicks < 1 || retryTicks < 1 ||
-                maxDrop < 1 || maxDrop > 32 || !(damageCap >= 0) || !(reserve > 0) ||
+                maxDrop < 1 || maxDrop > VerticalRoute.SEARCH_DEPTH || !(damageCap >= 0) || !(reserve > 0) ||
                 !Double.isFinite(damageCap + reserve) || nodes < 1) throw new IllegalArgumentException();
         }
     }
@@ -83,6 +83,11 @@ public final class SquadMovement {
      */
     public Order tick(long id, long now, Cell here, Cell goal, boolean chase,
                       boolean grounded, double hp, Terrain live, Set<Cell> occupied, int allowance) {
+        return tick(id,now,here,goal,chase,grounded,hp,live,occupied,allowance,policy.damageCap,policy.reserve);
+    }
+
+    Order tick(long id,long now,Cell here,Cell goal,boolean chase,boolean grounded,double hp,
+               Terrain live,Set<Cell> occupied,int allowance,double cap,double reserve) {
         lastPolls=0;
         Trip t = trips.get(id);
         if (t==null || !t.goal.equals(goal)) {
@@ -113,7 +118,7 @@ public final class SquadMovement {
         if (t.plan==null) {
             if (chase && now-t.progress<policy.stallTicks) return order(State.NATIVE);
             if (!Double.isFinite(hp) || hp<=0) return order(State.WAIT);
-            double budget=Math.max(0,Math.min(policy.damageCap-t.spent,hp-policy.reserve));
+            double budget=Math.max(0,Math.min(cap-t.spent,hp-reserve));
             Cell avoid=t.avoid;
             t.avoid=null;
             Terrain search=avoid==null ? live : new Terrain() {
@@ -137,7 +142,10 @@ public final class SquadMovement {
             t.avoid=next.to();
             return retry(t,id,now);
         }
-        if (!t.plan.canCommit(live,t.index,here,hp,policy.reserve,0)) return retry(t,id,now);
+        // Health, max health and pursuit state can change after the route is found.
+        if (next.move()==Move.DROP && next.damage()>0 && next.damage()+t.spent>cap)
+            return retry(t,id,now);
+        if (!t.plan.canCommit(live,t.index,here,hp,reserve,0)) return retry(t,id,now);
         // Reserve all contiguous ladder rungs and the dismount together. Two
         // actors entering from opposite ends must not meet halfway up.
         List<Step> steps=t.plan.steps();
