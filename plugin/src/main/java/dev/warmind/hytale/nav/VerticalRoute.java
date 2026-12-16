@@ -24,8 +24,12 @@ public final class VerticalRoute {
     }
 
     private record Node(Cell pos, double cost, int length, Node prev, Step step) {}
-    private final PriorityQueue<Node> open = new PriorityQueue<>(
-        Comparator.comparingDouble(Node::cost).thenComparingInt(Node::length));
+    private final PriorityQueue<Node> open;
+    private int estimate(Node n) {
+        int walk=Math.abs(n.pos.x-goal.x)+Math.abs(n.pos.z-goal.z);
+        int rise=goal.y-n.pos.y;
+        return n.length+Math.max(walk,rise>0?rise:(-rise+maxDrop-1)/maxDrop);
+    }
     private final Map<Cell,Node> best = new HashMap<>();
     private final Terrain terrain;
     private final Cell goal;
@@ -45,6 +49,8 @@ public final class VerticalRoute {
         this.terrain = terrain;
         this.goal = goal;
         this.maxDrop = maxDrop;
+        open=new PriorityQueue<>(Comparator.comparingDouble(Node::cost)
+            .thenComparingInt(this::estimate).thenComparingInt(n -> -n.length));
         this.maxNodes = maxNodes;
         this.budget = budget;
         if (!terrain.floor(goal) || !(terrain.floor(start) || terrain.ladder(start))) {
@@ -56,6 +62,7 @@ public final class VerticalRoute {
         best.put(start,first);
     }
 
+    int polls() { return polls; }
     public List<Step> steps() { return route; }
 
     /** Charge even obsolete queue entries against the per-call allowance. */

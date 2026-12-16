@@ -36,11 +36,12 @@ public final class PlayerTravel {
     public double lift(double gravity,double fallback) {
         return Math.min(fallback,Math.sqrt(2*gravity*peak.capped(Double.POSITIVE_INFINITY)));
     }
-    /** Only allow a small calibration correction to a near-two-block profile.
-     * Keep the ordinary lift and range limits for all lower jumps. */
-    double ledgeLift(double gravity,double normal) {
-        if(peak.count<3 || peak.median<=2 || normal*normal/(2*gravity)<1.95) return 0;
-        return Math.min(normal*1.03,Math.sqrt(2*gravity*Math.min(2.1,peak.median)));
+    /** Preserve the configured player arc for ledges. Short sampled jumps still
+     * cap ordinary jumps but should not disable a full-force takeoff. */
+    static double ledgeLift(double gravity,double configured) {
+        if(!(gravity>0 && configured>0 && configured<=30)) return 0;
+        double peak=configured*configured/(2*gravity);
+        return peak<1.95 ? 0 : Math.min(configured*1.03,Math.sqrt(2*gravity*2.1));
     }
     public double ladderSpeed(double fallback){return ladder.capped(fallback);}
     public double limit(int gait,double fallback){return range[gait].capped(fallback);}

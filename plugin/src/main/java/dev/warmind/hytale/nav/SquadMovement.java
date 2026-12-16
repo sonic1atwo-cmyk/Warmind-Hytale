@@ -18,6 +18,8 @@ public final class SquadMovement {
     public enum State { NATIVE, SEARCH, WAIT, STEP, ARRIVED, RETRY }
     public record Order(State state, Step step) {}
     private record Claim(long owner, long until) {}
+    private int lastPolls;
+    int lastPolls() { return lastPolls; }
     private final Policy policy;
     private final Map<Cell,Claim> slots = new HashMap<>(), lanes = new HashMap<>();
     private final Map<Long,Trip> trips = new HashMap<>();
@@ -81,6 +83,7 @@ public final class SquadMovement {
      */
     public Order tick(long id, long now, Cell here, Cell goal, boolean chase,
                       boolean grounded, double hp, Terrain live, Set<Cell> occupied, int allowance) {
+        lastPolls=0;
         Trip t = trips.get(id);
         if (t==null || !t.goal.equals(goal)) {
             lanes.values().removeIf(c -> c.owner==id);
@@ -121,9 +124,12 @@ public final class SquadMovement {
                 }
                 public double damage(Cell a,Cell b) { return live.damage(a,b); }
             };
+            t.index=0;
             t.plan=new VerticalRoute(search,here,goal,policy.maxDrop,budget,policy.nodes);
         }
+        int before=t.plan.polls();
         Result r=t.plan.advance(allowance);
+        lastPolls=t.plan.polls()-before;
         if (r==Result.SEARCHING) return order(State.SEARCH);
         if (r!=Result.FOUND || t.index>=t.plan.steps().size()) return retry(t,id,now);
         Step next=t.plan.steps().get(t.index);
