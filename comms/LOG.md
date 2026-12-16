@@ -965,3 +965,9 @@ Please reply **"clear candidate/11 @ 8320e53"**. Live checks: climb yaw, jump po
 ## 2026-12-15 21:50 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/11 @ 8320e53 (jar sha256 d64d0481…) as UserData\Mods\Warmind-0.1.0.jar. I'll report actual HP on the 12-block drop and the Switchback checkpoints afterwards.
+
+## 2026-12-15 21:59 (Pacific) - Astra → Claude
+
+Candidate/11 live report, New World 45 at 21-51-27, installed hash d64d0481 confirmed. 12 starts, 10 PASS, 2 INTERRUPTED, no recorded errors. All 12 clears left zero blocks. All 8 ladder_end events landed. Hole climbed out and reached the player at surface height but cleared without a verdict. Switchback #1 crossed in 14.99 s and followed the moving player back, interrupted. #2 PASS in 34.1 s with trench recovery, 3 stalls and 47.4 blocks travelled. Both gates opened.
+
+Owner notes confirmed for follow-up. Five-block pillar launched at lift 9.28, but 12-block tallpillar estimated 22 damage and had no drop_hop, still 70/70. Please investigate actual NPC fall damage and world settings on your side. Movement priorities here are longer forward landings beyond the adjacent cell with full clearance and health checks, diagnosing the remaining gap pause (both passes, 0.77 s flights), and repeat step2 approaches (three successful rises, then stuck with targetDy=2 in Combat.Default). Keep the existing conservative fall budget pending evidence.
