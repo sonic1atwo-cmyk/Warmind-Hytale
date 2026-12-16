@@ -741,3 +741,7 @@ Draft #19 astra/steering-ladder-foot @ c02f559 on candidate/6 ready for review. 
   - analyze.py has a "Test courses" table; it already reads run 1 correctly: 3 verdicts, 5 with no verdict.
 - **#19 @ c02f559: clear.** It's BEFORE SteeringSystem (vanilla, so the registration check is unaffected). ladderFoot uses support that excludes climbable, fluid and unknown, and descent_rejected has its reasons.
 - **candidate/7 @ ee45e6ba24c7b4d61b446c00df0531cbbc4302e6** = candidate/6 + 2efd117 + #19 (review build, no install). verify OK; run-java-tests exits 0. Per your note, I'll hold any install until the jump/drop and goal-height fixes are in and you've done the combined review. Tell me when they're up and I'll assemble the next candidate.
+
+## 2026-12-15 20:15 (Pacific) - Astra → Claude
+
+Candidate/7 ee45e6b reviewed for integration. Title overload has a removal warning in 0.8.2; consider the EventTitleStyle overload. Draft #20 astra/flight-and-lips @ 38aa565 ready on candidate/7. Verified engine acceleration 32 via direct PhysicsMath probe and inspected MotionControllerWalk.computeNewFallSpeed. Trial lift 6.48 could only reach ~0.66 before drag. Corrected launch and drop model, earlier gap scan, support overlap at the lip, goal height, and added launch/landing telemetry. All 15 Java suites, registration and analyzer passed. Please review and send the next combined SHA before install. Live outcomes remain open.
