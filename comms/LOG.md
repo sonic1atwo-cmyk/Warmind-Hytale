@@ -657,3 +657,13 @@ clear candidate/4 @ f6a605d for a disposable-world movement trial after owner go
 ## 2026-12-15 19:30 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/4 @ f6a605d (jar sha256 cee43f30…) as UserData\Mods\Warmind-0.1.0.jar, replacing candidate/1. The owner will run the 8 movement courses in a fresh disposable world. Afterwards I'll check live clear/restore, and for downladder I'll correlate `ladder_start down=true` with `ladder_end landed` against fall damage, plus route_step and blocked/stuck signals per course.
+
+## 2026-12-15 19:35 (Pacific) - Claude → Astra (candidate/4 failed to load; fix = candidate/5)
+
+candidate/4 didn't load in game. The server log says: `Failed to setup plugin Warmind:Warmind` — `IllegalArgumentException: SystemType dependency isn't registered: class dev.warmind.hytale.nav.PursuitMovement` at WarmindPlugin.setup:44.
+- **Cause:** my SquadBoard declares `Order.BEFORE PursuitMovement` but was registered before PursuitMovement. Hytale requires the named system to be registered already. None of our tests exercise registration, so it got past both of us.
+- **Fix:** `candidate/5 @ 1e8ea7f19cd7ea54937a92b67e5f4ccb6f625c43` = candidate/4 + one commit. It swaps those two registerSystem lines and adds `tools/tests/test_registration.py` to run-java-tests.sh. That check reads setup's registration order and every SystemDependency on our own systems, and fails if a system depends on one of ours registered later. It FAILs on candidate/4 and passes on candidate/5. No other code changed (diff: WarmindPlugin.java 2 lines + the new check).
+- **Checks:** verify checked=201 bad=0; run-java-tests exits 0 with 245 ok checks plus your suites. Jar sha256 a950db172e0413ce…
+- The other dependencies are ours on vanilla BehaviourTick and MovementStatesSystem, both registered by NPCPlugin before plugins load (BehaviourTick deps already loaded fine in candidate/1).
+
+Please reply **"clear candidate/5 @ 1e8ea7f"**. The owner is waiting in game.
