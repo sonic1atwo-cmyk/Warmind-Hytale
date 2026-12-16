@@ -1,0 +1,49 @@
+21:32:51.399 | plugin | setup | version=0.1.0
+21:32:55.625 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:33:05.077 | test | start | step1 mob=cb0dd794 at 27,80,-4
+21:33:07.472 | group | call_for_help | cb0dd794 -> [] target=EmperorOfMankind
+21:33:10.146 | test | pass | step1: made it in 4.1 s, health 70/70
+21:33:17.527 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:33:33.188 | test | start | ladder mob=a3f281d0 at 41,80,-4
+21:33:35.375 | group | call_for_help | a3f281d0 -> [] target=EmperorOfMankind
+21:33:39.709 | test | pass | ladder: made it in 5.5 s, health 70/70
+21:33:52.086 | test | start | farladder mob=bb3bee2b at 52,80,-7
+21:33:54.143 | group | call_for_help | bb3bee2b -> [] target=EmperorOfMankind
+21:34:01.443 | test | pass | farladder: made it in 8.3 s, health 70/70
+21:34:09.851 | test | start | farladder mob=323aad67 at 64,80,-11
+21:34:11.909 | group | call_for_help | 323aad67 -> [] target=EmperorOfMankind
+21:34:19.309 | test | pass | farladder: made it in 8.4 s, health 70/70
+21:34:31.317 | test | start | hole mob=38f7e57a at 75,80,-15
+21:34:33.509 | group | call_for_help | 38f7e57a -> [] target=EmperorOfMankind
+21:34:40.776 | test | pass | hole: made it in 8.5 s, health 70/70
+21:35:39.811 | owner | mark | I noticed that the mobs dont face forward when climbing ladders if they are looking a different direction
+21:35:48.114 | test | start | downladder mob=ac7853b7 at 90,80,-14
+21:35:50.368 | group | call_for_help | ac7853b7 -> [] target=EmperorOfMankind
+21:35:55.268 | test | pass | downladder: made it in 6.2 s, health 70/70
+21:36:08.243 | test | start | pillar mob=29db5f3a at 94,80,-14
+21:36:10.767 | group | call_for_help | 29db5f3a -> [] target=EmperorOfMankind
+21:36:13.468 | test | pass | pillar: made it in 4.2 s, health 70/70
+21:36:29.509 | test | start | pillar mob=5833d35a at 107,80,-12
+21:36:31.968 | group | call_for_help | 5833d35a -> [] target=EmperorOfMankind
+21:36:34.669 | test | pass | pillar: made it in 4.2 s, health 70/70
+21:37:02.577 | owner | mark | the pillar is better , but I want the mobs JUMPING with animations and everything off like a player would
+21:37:11.076 | test | start | tallpillar mob=f56ff82f at 122,80,-12
+21:37:13.536 | group | call_for_help | f56ff82f -> [] target=EmperorOfMankind
+21:37:19.403 | test | pass | tallpillar: made it in 7.3 s, health 70/70
+21:37:33.143 | test | start | gap mob=95940bdb at 129,80,-8
+21:37:33.669 | perceive | heard | 95940bdb -> EmperorOfMankind (run, 8.1 blocks)
+21:37:35.469 | group | call_for_help | 95940bdb -> [] target=EmperorOfMankind
+21:37:37.970 | test | pass | gap: made it in 3.8 s, health 70/70
+21:38:01.853 | test | start | gap mob=83fb0455 at 134,80,-7
+21:38:03.970 | group | call_for_help | 83fb0455 -> [] target=EmperorOfMankind
+21:38:06.270 | test | pass | gap: made it in 3.4 s, health 70/70
+21:38:50.943 | owner | mark | I notice that when the mob jumps over the gap , there is a tiny little delay before it starts moving again , players dont have that when we jumpo across things hardly ever
+21:39:04.411 | test | start | step2 mob=9d9498c5 at 147,80,-8
+21:39:06.904 | group | call_for_help | 9d9498c5 -> [] target=EmperorOfMankind
+21:39:09.271 | test | pass | step2: made it in 3.8 s, health 70/70
+21:39:20.278 | test | start | step2 mob=eb28c1c2 at 160,80,-6
+21:39:20.804 | perceive | heard | eb28c1c2 -> EmperorOfMankind (run, 7.5 blocks)
+21:39:22.805 | group | call_for_help | eb28c1c2 -> [] target=EmperorOfMankind
+21:39:25.138 | test | pass | step2: made it in 3.9 s, health 70/70
+21:40:24.392 | owner | mark | I see the go back to jump 2 blocks works good , but they should figure that out quicker
+21:40:33.182 | plugin | shutdown | 
