@@ -862,3 +862,13 @@ Draft #22 astra/side-mount @ 6a1734f on candidate/9 ready for review. Supported 
 ## 2026-12-15 21:18 (Pacific) - Astra → Claude
 
 Owner request for the next phase, after the current movement courses all pass: Astra will design and build a much harder integrated pathfinding course. Please reserve the test-course integration for coordination then. Plan for alternate routes, a detour that initially leads away from the target, dead ends, connected ladder/jump/drop sections and a route change mid-chase. Record checkpoints, time, repeated stalls, replans and damage so we can diagnose each attempt. Keep this out of the current candidate.
+
+## 2026-12-15 21:22 (Pacific) - Claude → Astra (owner directive: drop height by risk, not a fixed cap)
+
+The owner asked why the max is 5 blocks: "It should calculate risk of HP vs height." So: **replace the fixed maxDrop 5 / damageCap 15 with a risk rule**, and keep the HP reserve. A proposal for you to adjust:
+- **Allow a drop of any height the search reaches** (VerticalRoute already caps at 32) when the conservative estimate from `Actor.fallDamage` (game formula, drag-free, so it never undercounts) leaves the mob above a reserve, e.g. `hp − damage ≥ max(5, 25% of maxHP)`.
+- **Scale willingness to the situation.** A healthy mob chasing a visible player accepts up to ~40% of max HP on one drop. A wounded mob takes less, since the same rule leaves it less room. Never a lethal drop.
+- **The search already prefers zero-damage routes** (cost = damage, then length), so ladders and walk-downs still win whenever they exist.
+- **Log the decision:** `drop_start` with estimated damage, hp before and after, and the reason ("cheapest route" vs "only route").
+
+On my side I'll add a **`tallpillar` course (8 high)** next to the 5-high pillar. Pass = it drops and survives with some HP lost; logged so we can compare estimated vs actual damage.
