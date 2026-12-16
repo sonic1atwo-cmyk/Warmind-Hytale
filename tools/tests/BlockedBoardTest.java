@@ -26,6 +26,18 @@ public class BlockedBoardTest {
         b.raise("gone", new BlockedBoard.Signal("player:A", 0, 0, 0, 0, 0));
         b.prune(k -> !k.equals("gone"));
         check("removed NPCs are pruned", b.of("gone").isEmpty());
+
+        // stuck with a target also signals (vanilla pressing into the pit wall)
+        Episodes st = new Episodes(); BlockedBoard<String> sb = new BlockedBoard<>();
+        for (double t = 0; t <= 6; t += 0.1)
+            for (Episodes.Event e : st.update(t, 0, 80, 0, true, true, "player:A", 2)) sb.apply("npc", e, "player:A", t, 0, 80, 0, 5);
+        check("stuck pushing at a target 2 away (in reach) still signals: " + sb.of("npc"), sb.blockedOn("npc", "player:A") && "stuck".equals(sb.of("npc").get().kind()));
+        sb.retarget("npc", "player:B");
+        check("stuck signal cleared on target change", sb.of("npc").isEmpty());
+        Episodes nt = new Episodes(); BlockedBoard<String> nb = new BlockedBoard<>();
+        for (double t = 0; t <= 6; t += 0.1)
+            for (Episodes.Event e : nt.update(t, 0, 80, 0, true, true, null, Double.NaN)) nb.apply("npc", e, null, t, 0, 80, 0, 0);
+        check("stuck with no target (patrol) does not signal", nb.of("npc").isEmpty());
         System.exit(fails == 0 ? 0 : 1);
     }
 }
