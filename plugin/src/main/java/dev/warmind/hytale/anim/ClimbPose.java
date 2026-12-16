@@ -17,6 +17,26 @@ public final class ClimbPose {
         posed.removeIf(k -> !alive.test(k));
     }
 
+    /** Airborne and still going up faster than this (blocks/s): show the jump pose (owner, run 4). */
+    public static final double JUMP_RISE = 1.0;
+
+    /** A mob launched by a jump or hop: off the ground, rising, not on a ladder, not swimming or flying. */
+    public static boolean jumping(boolean onGround, boolean onLadder, boolean inFluid, boolean flying, double verticalSpeed) {
+        return !onGround && !onLadder && !inFluid && !flying && verticalSpeed > JUMP_RISE;
+    }
+
+    /**
+     * Unit direction (dx, dz) from a ladder cell to its wall, so a climber faces the wall (owner, run 4: "mobs don't
+     * face forward when climbing ladders"). Null when no side has a wall. Same flag order as LadderFacing.
+     */
+    public static int[] wallDirection(boolean wallPlusX, boolean wallMinusX, boolean wallPlusZ, boolean wallMinusZ) {
+        if (wallPlusX) return new int[]{1, 0};
+        if (wallMinusX) return new int[]{-1, 0};
+        if (wallPlusZ) return new int[]{0, 1};
+        if (wallMinusZ) return new int[]{0, -1};
+        return null;
+    }
+
     public static boolean climbing(boolean feetClimbable, boolean headClimbable, boolean onGround, boolean inFluid,
                                    double verticalSpeed) {
         if (inFluid || !(feetClimbable || headClimbable)) return false;

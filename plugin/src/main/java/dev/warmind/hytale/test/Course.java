@@ -17,7 +17,7 @@ public record Course(String name, String title, String watch, List<int[]> solids
                      double[] mob, double[] player, Area landing, double limit, Function<Sample, String> failFast) {
 
     /** Clearing box: {minX, minY, minZ, maxX, maxY, maxZ} relative to the origin. */
-    public static final int[] CLEAR = {-1, -6, -1, 15, 8, 9};
+    public static final int[] CLEAR = {-1, -6, -1, 15, 14, 9}; // up to 14: tallpillar's mob stands at 12
 
     /** Block columns x0..x1, z0..z1 (inclusive) where the mob must stand, feet at height y. */
     public record Area(int x0, int x1, int z0, int z1, int y) {

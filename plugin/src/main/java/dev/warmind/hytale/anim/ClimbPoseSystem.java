@@ -71,14 +71,31 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
             boolean on = ClimbPose.climbing(blocks.at(x, y, z).climbable(), blocks.at(x, y + 1, z).climbable(),
                     ms.onGround, ms.inFluid, vy);
             if (on) {
+                // Face the wall while climbing, whatever the mob was looking at.
+                int ly = blocks.at(x, y, z).climbable() ? y : y + 1;
+                int[] w = ClimbPose.wallDirection(blocks.at(x + 1, ly, z).support(), blocks.at(x - 1, ly, z).support(),
+                        blocks.at(x, ly, z + 1).support(), blocks.at(x, ly, z - 1).support());
+                if (w != null) {
+                    float yaw = com.hypixel.hytale.math.vector.Rotation3f.lookAt(w[0], 0, w[1]).yaw();
+                    tf.getRotation().setYaw(yaw);
+                    var head = chunk.getComponent(index, com.hypixel.hytale.server.core.modules.entity.component.HeadRotation.getComponentType());
+                    if (head != null) head.getRotation().setYaw(yaw);
+                }
                 ms.climbing = true;
                 ms.jumping = false;
                 ms.falling = false;
                 ms.fallingFar = false;
                 ms.idle = false;
                 if (posed.add(ref)) Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", true, "y", p.y);
-            } else if (posed.remove(ref)) {
-                Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", false, "y", p.y);
+            } else {
+                if (posed.remove(ref)) Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", false, "y", p.y);
+                // Jumps and hops are velocity launches, so the controller shows a fall; show a jump while rising.
+                if (Features.enabled(Features.JUMP_ANIM) && ClimbPose.jumping(ms.onGround, false, ms.inFluid, ms.flying, vy)) {
+                    ms.jumping = true;
+                    ms.falling = false;
+                    ms.fallingFar = false;
+                    ms.idle = false;
+                }
             }
         } catch (RuntimeException e) {
             Telemetry.emit("error", "where", "ClimbPoseSystem", "msg", e.toString());

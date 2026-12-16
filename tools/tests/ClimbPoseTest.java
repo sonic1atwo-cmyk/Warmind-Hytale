@@ -24,6 +24,13 @@ public class ClimbPoseTest {
         alive.add("keep"); last.put("keep", 1); posed.add("keep");
         ClimbPose.prune(last, posed, alive::contains);
         check("live NPC kept", last.containsKey("keep") && posed.contains("keep"));
+        check("rising off the ground is a jump", ClimbPose.jumping(false, false, false, false, 4));
+        check("falling is not a jump", !ClimbPose.jumping(false, false, false, false, -3));
+        check("on the ground is not a jump", !ClimbPose.jumping(true, false, false, false, 4));
+        check("on a ladder is not a jump", !ClimbPose.jumping(false, true, false, false, 4));
+        check("wall at +X: face +X", java.util.Arrays.equals(ClimbPose.wallDirection(true, false, false, false), new int[]{1, 0}));
+        check("wall at -Z: face -Z", java.util.Arrays.equals(ClimbPose.wallDirection(false, false, false, true), new int[]{0, -1}));
+        check("no wall: no facing", ClimbPose.wallDirection(false, false, false, false) == null);
         System.exit(fails == 0 ? 0 : 1);
     }
 }

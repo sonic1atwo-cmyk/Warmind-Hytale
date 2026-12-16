@@ -19,9 +19,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Features {
     public static final String CALL_FOR_HELP = "callforhelp";
     public static final String PURSUIT = "pursuit", BOOST = "pursuitboost", LADDER_ANIM = "ladderanim",
-            HEARING = "hearing", MEMORY = "memory", SQUAD = "squad";
+            HEARING = "hearing", MEMORY = "memory", SQUAD = "squad", JUMP_ANIM = "jumpanim";
     static final Map<String, Boolean> DEFAULTS = Map.of(CALL_FOR_HELP, true, PURSUIT, true, BOOST, false, LADDER_ANIM, true,
-            HEARING, true, MEMORY, true, SQUAD, true);
+            HEARING, true, MEMORY, true, SQUAD, true, JUMP_ANIM, true);
 
     private static final Map<String, Boolean> on = new ConcurrentHashMap<>(DEFAULTS);
     private static Path file;
