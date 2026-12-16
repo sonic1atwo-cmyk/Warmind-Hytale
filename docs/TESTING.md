@@ -10,18 +10,28 @@ another, e.g. `/warmind test ladder Zombie`), puts you at the goal, and grades t
 `/warmind test clear` puts every block back and removes the mob. Running a course again (or another one) clears the
 previous one first. Use survival mode (mobs ignore creative players) and an open, flat spot.
 
+**Use a disposable test world.** Before anything changes, the course checks that the whole area is loaded and has no
+block with contents (chests, benches...); otherwise it refuses and changes nothing. The undo record (block id,
+rotation, filler of every changed block) is written to `tests/undo-<your id>.txt` in the plugin data folder *before*
+building, so a crash or restart doesn't lose it; blocks that can't be restored yet stay in it until the next
+`/warmind test clear` near the area. It can't restore block contents, which is why those areas are refused.
+
+**Pass** = the mob stands on the ground (not on a rung, not mid-air) inside the course's landing area for 1 s, alive,
+before the time limit. A mob that dies, despawns or arrives late fails; on `gap`, falling in fails at once.
+
 If the course ladders face the wrong way: `/warmind test ladderyaw 90` (or 180, 270), then rerun.
 
 ## Movement courses, in order
 
 | Course | Checks | Pass |
 |---|---|---|
-| step1 | baseline 1-block step (vanilla can do it) | on top within 30 s |
-| ladder | ladder right in front of a 5-block wall | on top within 45 s |
-| farladder | the only ladder is 8 blocks along the wall | on top within 60 s |
-| hole | out of a 5-deep pit by its ladder | at ground level within 45 s |
-| pillar | down off a 4-block pillar (damage OK) | at ground level, alive, within 30 s |
+| step1 | baseline 1-block step (vanilla can do it) | on the step within 30 s |
+| ladder | ladder right in front of a 5-block wall | on the wall top within 45 s |
+| farladder | the only ladder is 8 blocks along the wall | on the wall top within 60 s |
+| hole | out of a 5-deep pit by its ladder | on the ground on your side within 45 s |
+| downladder | down a ladder from a 7-block wall (too high to drop) | on the ground at the foot within 45 s |
+| pillar | down off a 4-block pillar (damage OK) | on the ground toward you, alive, within 30 s |
 | gap | jump a 2-block gap between 3-high platforms | on the far platform within 30 s; falling in fails |
-| step2 | jump up a 2-block ledge, no ladder | on top within 30 s |
+| step2 | jump up a 2-block ledge, no ladder | on the ledge within 30 s |
 
 Group and detection courses (call for help, squad spacing, hearing, memory) come next, once movement passes.
