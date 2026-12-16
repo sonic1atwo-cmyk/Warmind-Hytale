@@ -12,7 +12,7 @@ import dev.warmind.hytale.telemetry.Telemetry;
 /** /warmind status: version, where the decision log is, and whether our vanilla-role override is the one in use. */
 public final class WarmindCommand extends CommandBase {
     public WarmindCommand() {
-        super("warmind", "Warmind. Usage: /warmind status | /warmind mark <note> | /warmind feature [<name> on|off]");
+        super("warmind", "Warmind. Usage: /warmind status | /warmind mark <note> | /warmind feature [<name> on|off] | /warmind test [<course> [role]|clear|ladderyaw <deg>]");
         setAllowsExtraArguments(true);
     }
 
@@ -24,6 +24,32 @@ public final class WarmindCommand extends CommandBase {
             Telemetry.emit("mark", "note", note);
             DecisionLog.write("owner", "mark", note);
             ctx.sendMessage(Message.raw("Marked in the recording: " + note));
+            return;
+        }
+        if (a.length >= 2 && a[1].equalsIgnoreCase("test")) {
+            String[] t = a.length > 2 ? a[2].trim().split("\\s+") : new String[0];
+            if (t.length == 0) {
+                ctx.sendMessage(Message.raw("Test courses (run in order; stand in an open flat spot, survival mode):"));
+                dev.warmind.hytale.test.Courses.ALL.values().forEach(c ->
+                        ctx.sendMessage(Message.raw("  /warmind test " + c.name() + "  - " + c.title())));
+                ctx.sendMessage(Message.raw("  /warmind test clear  - put the area back"));
+                return;
+            }
+            if (t[0].equalsIgnoreCase("ladderyaw") && t.length == 2) {
+                try {
+                    dev.warmind.hytale.test.CourseRunner.setLadderYaw(Integer.parseInt(t[1]));
+                    ctx.sendMessage(Message.raw("Course ladders will be placed at " + t[1] + " degrees. Rerun the course."));
+                } catch (NumberFormatException e) { ctx.sendMessage(Message.raw("Use 0, 90, 180 or 270.")); }
+                return;
+            }
+            if (!ctx.isPlayer()) { ctx.sendMessage(Message.raw("Run this as a player in game.")); return; }
+            var ref = ctx.senderAsPlayerRef();
+            var pr = ref == null ? null : ref.getStore().getComponent(ref, com.hypixel.hytale.server.core.universe.PlayerRef.getComponentType());
+            if (pr == null) { ctx.sendMessage(Message.raw("Couldn't find you in the world.")); return; }
+            if (t[0].equalsIgnoreCase("clear")) dev.warmind.hytale.test.CourseRunner.clear(pr, ref);
+            else dev.warmind.hytale.test.CourseRunner.start(pr, ref, t[0].toLowerCase(), t.length > 1 ? t[1] : null,
+                    m -> ctx.sendMessage(Message.raw(m)));
+            Telemetry.emit("mark", "note", "test " + a[2].trim());
             return;
         }
         if (a.length >= 2 && a[1].equalsIgnoreCase("feature")) {
