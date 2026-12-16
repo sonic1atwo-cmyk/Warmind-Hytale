@@ -77,6 +77,13 @@ public class GroupTest {
         Cell ba = band.plan(c(2, 0), List.of(new Who(1, c(-9, 0), Kind.MELEE)), Set.of(), flat).get(1L);
         check("target moves 2 blocks away from a melee goal: goal stays within 2 of it: " + bf + " -> " + ba, cheb(ba, c(2, 0)) <= 2);
 
+        // --- run 5 step2: player on a 2-high ledge edge; melee goal must stay on the ledge, never on the ground below
+        Predicate<Cell> ledge = q -> q.x() >= 8 ? q.y() == 82 : q.y() == 80;
+        Approach la = new Approach();
+        Map<Long, Cell> lg = la.plan(new Cell(8, 82, 0), List.of(new Who(1, new Cell(4, 80, 0), Kind.MELEE)), Set.of(), ledge);
+        check("melee goal next to a player on a ledge edge is on the ledge: " + lg.get(1L), lg.get(1L).y() == 82);
+        check("a kept melee goal 2 below the target is invalid", !Approach.validFor(new Cell(7, 80, 0), new Cell(8, 82, 0), Kind.MELEE));
+
         // --- budget: hard world cap with rotation
         check("1 searcher capped by policy", TickBudget.allowance(1, 400, 0, 0) == 400);
         check("10 searchers share the world budget", TickBudget.allowance(10, 400, 3, 0) == 150);

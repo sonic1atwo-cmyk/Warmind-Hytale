@@ -29,6 +29,10 @@ public final class DamageRecorder extends DamageEventSystem {
     public void handle(int index, ArchetypeChunk<EntityStore> chunk, Store<EntityStore> store,
                        CommandBuffer<EntityStore> buffer, Damage event) {
         try {
+            if (event.getCause() == com.hypixel.hytale.server.core.modules.entity.damage.DamageCause.FALL
+                    && chunk.getComponent(index, com.hypixel.hytale.server.npc.components.NPCComponent.getComponentType()) != null
+                    && !event.isCancelled())
+                dev.warmind.hytale.anim.FallDamageSystem.vanillaFall(chunk.getReferenceTo(index));
             String victim = name(store, chunk.getReferenceTo(index));
             String attacker = null;
             if (event.getSource() instanceof Damage.EntitySource src && src.getRef() != null && src.getRef().isValid()) {

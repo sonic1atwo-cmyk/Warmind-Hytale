@@ -75,29 +75,34 @@ public final class Approach {
     }
 
     /** A kept goal must never be the target's own cell (or the one above it) and must stay in the member's band. */
-    static boolean validFor(Cell g, Cell target, Kind kind) {
+    public static boolean validFor(Cell g, Cell target, Kind kind) {
         if (g.x() == target.x() && g.z() == target.z() && Math.abs(g.y() - target.y()) <= 1) return false;
         int r = Math.max(Math.abs(g.x() - target.x()), Math.abs(g.z() - target.z()));
-        return kind == Kind.MELEE ? r >= 1 && r <= 2 : r >= HOLD_MIN - 1 && r <= HOLD_MAX + 1;
+        // Run 5 step2: a melee cell 2 below a player on a ledge sent the mob back down after it had jumped up.
+        return kind == Kind.MELEE ? r >= 1 && r <= 2 && Math.abs(g.y() - target.y()) <= 1
+                : r >= HOLD_MIN - 1 && r <= HOLD_MAX + 1;
     }
 
     /** Forget the leg (target lost or party broke up). */
     public void reset() { legAnchor = null; goals.clear(); }
 
+    /** Melee stands on the target's floor (within 1 block of height); ranged may hold up to 2 above or below. */
+    static final int[] MELEE_DY = {0, 1, -1}, RANGED_DY = {0, 1, -1, 2, -2};
+
     static List<Cell> ring(Cell t, Kind kind, Predicate<Cell> floor) {
-        if (kind == Kind.RANGED) return band(t, HOLD_MIN, HOLD_MAX, floor);
-        List<Cell> near = band(t, 1, 1, floor);
-        near.addAll(band(t, 2, 2, floor)); // used only when no distance-1 cell is free (see score)
+        if (kind == Kind.RANGED) return band(t, HOLD_MIN, HOLD_MAX, floor, RANGED_DY);
+        List<Cell> near = band(t, 1, 1, floor, MELEE_DY);
+        near.addAll(band(t, 2, 2, floor, MELEE_DY)); // used only when no distance-1 cell is free (see score)
         return near;
     }
 
-    private static List<Cell> band(Cell t, int lo, int hi, Predicate<Cell> floor) {
+    private static List<Cell> band(Cell t, int lo, int hi, Predicate<Cell> floor, int[] dys) {
         List<Cell> out = new ArrayList<>();
         for (int dx = -hi; dx <= hi; dx++)
             for (int dz = -hi; dz <= hi; dz++) {
                 int r = Math.max(Math.abs(dx), Math.abs(dz));
                 if (r < lo || r > hi) continue;
-                for (int dy : new int[]{0, 1, -1, 2, -2}) {
+                for (int dy : dys) {
                     Cell c = new Cell(t.x() + dx, t.y() + dy, t.z() + dz);
                     if (floor.test(c)) { out.add(c); break; }
                 }
