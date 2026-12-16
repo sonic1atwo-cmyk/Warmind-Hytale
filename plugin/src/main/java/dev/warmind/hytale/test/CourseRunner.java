@@ -81,6 +81,10 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         if (c == null) { pr.sendMessage(Message.raw("No course called " + name + ". Courses: " + String.join(", ", Courses.ALL.keySet()))); return; }
         World world = playerRef.getStore().getExternalData().getWorld();
         world.execute(() -> {
+            if (!playerRef.isValid() || !playerRef.equals(pr.getReference())) {
+                pr.sendMessage(Message.raw("Your world changed. Run the command again."));
+                return;
+            }
             UUID who = pr.getUuid();
             Store<EntityStore> store = playerRef.getStore();
             // Put back any previous course first; if that isn't fully possible, don't build over it.
@@ -147,6 +151,10 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
     public static void clear(PlayerRef pr, Ref<EntityStore> playerRef) {
         World world = playerRef.getStore().getExternalData().getWorld();
         world.execute(() -> {
+            if (!playerRef.isValid() || !playerRef.equals(pr.getReference())) {
+                pr.sendMessage(Message.raw("Your world changed. Run the command again."));
+                return;
+            }
             boolean had = RUNS.containsKey(pr.getUuid()) || java.nio.file.Files.exists(undoFile(pr.getUuid()));
             if (!had) { pr.sendMessage(Message.raw("No test course to clear.")); return; }
             if (restoreAll(pr, pr.getUuid(), playerRef.getStore(), world))
