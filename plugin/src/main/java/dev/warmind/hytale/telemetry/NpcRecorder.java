@@ -172,7 +172,7 @@ public final class NpcRecorder extends EntityTickingSystem<EntityStore> {
 
             // --- stuck (asking to move, going nowhere) and blocked (has a target out of reach, not even asking)
             BLOCKED.retarget(ref, tgtName);
-            for (Episodes.Event e : tr.ep.update(now, p.x, p.y, p.z, wantsMove, tr.moving, tgtName, tgtDist)) {
+            for (Episodes.Event e : tr.ep.update(now, p.x, p.y, p.z, wantsMove, tr.moving, tgtName, tgtDist, tgtDy)) {
                 BLOCKED.apply(ref, e, tgtName, now, p.x, p.y, p.z, tgtDy);
                 if (e.reason() != null) {
                     Telemetry.emit(e.kind(), "id", tr.id, "reason", e.reason(), "after", e.after(), "state", state,

@@ -11,7 +11,7 @@ import java.util.List;
  * open across a deliberate stop).
  *
  * <b>blocked</b>: the silent stall from trial 2 (the skeleton on the pillar): it has a target, the target is beyond
- * {@link #REACH}, the AI is <i>not</i> asking to move (debounced intent), and the body moves less than
+ * {@link #REACH} (or {@link #REACH_DY} above/below it), the AI is <i>not</i> asking to move (debounced intent), and the body moves less than
  * {@link #DISTANCE} for {@link #WINDOW} s while the target stays the same. Ends as "moved", "intent" (it started
  * asking to move again; a stuck episode may follow), "reach" (target came within reach), "target_changed" or
  * "target_lost".
@@ -20,6 +20,8 @@ import java.util.List;
  */
 public final class Episodes {
     public static final double WINDOW = 4.0, DISTANCE = 0.5, REACH = 4.5; // 3.0 flagged melee fighting at 3.1-3.9 in trial 2
+    /** A target this much higher (or lower) is out of reach however close (run 3: step2 mob 3.96 away, 2 below the player). */
+    public static final double REACH_DY = 1.5;
 
     public record Event(String kind, String reason, double after) { }
 
@@ -40,6 +42,12 @@ public final class Episodes {
      */
     public List<Event> update(double now, double x, double y, double z, boolean rawWantsMove, boolean movingDebounced,
                               String target, double targetDist) {
+        return update(now, x, y, z, rawWantsMove, movingDebounced, target, targetDist, 0);
+    }
+
+    /** @param targetDy target height minus mob height (0 if unknown) */
+    public List<Event> update(double now, double x, double y, double z, boolean rawWantsMove, boolean movingDebounced,
+                              String target, double targetDist, double targetDy) {
         List<Event> out = new ArrayList<>(1);
         if (!started) { started = true; resetS(now, x, y, z); resetB(now, x, y, z, target); }
 
@@ -55,7 +63,8 @@ public final class Episodes {
         }
 
         // blocked
-        boolean far = target != null && !Double.isNaN(targetDist) && targetDist > REACH;
+        boolean far = target != null && !Double.isNaN(targetDist)
+                && (targetDist > REACH || (!Double.isNaN(targetDy) && Math.abs(targetDy) >= REACH_DY));
         String why = null;
         if (target == null) why = "target_lost";
         else if (!target.equals(bTarget)) why = "target_changed";
