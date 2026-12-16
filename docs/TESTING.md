@@ -34,7 +34,7 @@ Course ladders are placed flat against their wall (each wall side gets its own y
 | farladder | the only ladder is 8 blocks along the wall | on the wall top within 60 s |
 | hole | out of a 5-deep pit by its ladder | on the ground on your side within 45 s |
 | downladder | down a ladder from a 7-block wall (too high to drop) | on the ground at the foot within 45 s |
-| pillar | down off a 4-block pillar (damage OK) | on the ground toward you, alive, within 30 s |
+| pillar | down off a 5-block pillar (takes some damage) | on the ground toward you, alive, within 30 s |
 | gap | jump a 2-block gap between 3-high platforms | on the far platform within 30 s; falling in fails |
 | step2 | jump up a 2-block ledge, no ladder | on the ledge within 30 s |
 
