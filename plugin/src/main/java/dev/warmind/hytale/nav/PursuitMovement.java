@@ -16,6 +16,11 @@ import com.hypixel.hytale.server.npc.systems.RoleSystems;
 import dev.warmind.hytale.bridge.*;
 import dev.warmind.hytale.telemetry.Telemetry;
 import java.util.*;
+import dev.warmind.hytale.group.SquadBoard;
+import dev.warmind.hytale.group.SquadInputs;
+import dev.warmind.hytale.telemetry.NpcRecorder;
+import dev.warmind.hytale.nav.VerticalRoute.*;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import org.joml.Vector3d;
 
 /** Walk-controller assist, restricted to undead in an actual chase. */
@@ -24,8 +29,18 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         double x,z,wait,age,launchX,launchZ;
         boolean sample,flight,boosted;
         LadderExit climb;
+        boolean descending;
+        PursuitRoutes routes;
+        long member;
+        double recovery;
+        Step lastStep;
+        void release() {
+            if(routes!=null) routes.cancel(member);
+            routes=null; lastStep=null;
+        }
         Ref<EntityStore> target;
     }
+    private final Map<Object,PursuitRoutes> worlds=Collections.synchronizedMap(new WeakHashMap<>());
     private final Map<Ref<EntityStore>,Track> tracks=Collections.synchronizedMap(new WeakHashMap<>());
     private static String id(ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref) {
         var uuid=chunk.getComponent(i,UUIDComponent.getComponentType());
@@ -34,12 +49,15 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     private static void finish(Track t,ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,String reason) {
         if(t==null || t.climb==null) return;
         t.climb=null;
+        t.descending=false;
         t.wait=1;
         Telemetry.emit("ladder_end","id",id(chunk,i,ref),"landed","landed".equals(reason),
                        "reason",reason,"seconds",t.age);
     }
     private void stop(ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,String reason) {
-        finish(tracks.remove(ref),chunk,i,ref,reason);
+        Track old=tracks.remove(ref);
+        if(old!=null) old.release();
+        finish(old,chunk,i,ref,reason);
     }
     @Override public Query<EntityStore> getQuery(){return NPCComponent.getComponentType();}
     @Override public Set<Dependency<EntityStore>> getDependencies(){
@@ -115,6 +133,22 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(t.climb!=null) {
                 var l=t.climb;
                 double cx=l.x()+.5,cz=l.z()+.5;
+                if(t.descending) {
+                    boolean landed=mc.onGround() && x==l.x() && z==l.z() && Math.abs(p.y-l.bottom())<.12;
+                    double vx=cx-p.x,vz=cz-p.z,r=Math.hypot(vx,vz);
+                    var live=new WorldTerrain(blocks,Actor.of(ref,store));
+                    String end=landed?"landed":t.age>3+l.top()-l.bottom()?"timeout"
+                        : r>1.6 || p.y<l.bottom()-.15?"contact"
+                        : !live.floor(new Cell(l.x(),l.bottom(),l.z()))?"exit"
+                        : !body.open(cx,p.y,cz)?"body":null;
+                    for(int h=l.bottom()+1;end==null && h<=Math.min(y,l.top()-1);h++)
+                        if(!live.ladder(new Cell(l.x(),h,l.z()))) end="rung";
+                    if(end!=null) { finish(t,chunk,i,ref,end); return; }
+                    if(steering!=null) steering.clearTranslation();
+                    double down=Math.min(3,PlayerTravel.of(world).ladderSpeed(cfg.getBaseSpeed()));
+                    mc.setVelocity(new Vector3d(4*vx,r<.32?-down:0,4*vz),null,false);
+                    return;
+                }
                 boolean exit=p.y>=l.top()-.01;
                 boolean landed=exit && mc.onGround() && x==l.x()+l.dx() && z==l.z()+l.dz();
                 String end=landed ? "landed"
@@ -139,18 +173,78 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 return;
             }
             if(mc.getCombinedExternalVelocityLength()<.1) t.boosted=false;
-            if(distance<1 || speed<0 || steering==null) return;
+            if(steering==null) return;
             var dir=steering.getTranslation();
             double len=Math.hypot(dir.x,dir.z);
-            if(len>.05 && (dir.x*dx+dir.z*dz)<len*.85) return;
+            boolean forward=distance>=1 && speed>=0 && !(len>.05 && (dir.x*dx+dir.z*dz)<len*.85);
             double base=cfg.getBaseSpeed(),run=base*cfg.getForwardRunSpeedMultiplier();
             double g=Math.abs(mc.getGravity()), modelG=cfg.getVariableJumpFallForce();
             if(!(g>0 && modelG>0)) return;
             var profile=new JumpArc.Profile(base*cfg.getForwardWalkSpeedMultiplier(),run,
                 base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,cfg.getJumpForce()*Math.sqrt(g/modelG)),g);
-            var jump=body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,PlayerTravel.of(world),2*cfg.getJumpForce()/modelG,q.y-p.y);
+            var jump=!forward ? null : body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,PlayerTravel.of(world),2*cfg.getJumpForce()/modelG,q.y-p.y,cfg.getJumpForce()*Math.sqrt(g/modelG));
             if(jump==null) {
-                if (!Features.enabled(Features.BOOST)) return;
+                var player=store.getComponent(target,PlayerRef.getComponentType());
+                if(player!=null && NpcRecorder.BLOCKED.blockedOn(ref,"player:"+player.getUsername()))
+                    t.recovery=6; // the blocked signal clears as soon as the first step succeeds
+                else t.recovery=Math.max(0,t.recovery-dt);
+                boolean blocked=t.recovery>0;
+                var input=SquadBoard.inputFor(ref,store).orElse(null);
+                Cell goal=input==null ? null : input.goal();
+                if(blocked || goal!=null) {
+                    var actor=Actor.of(ref,store);
+                    var live=new WorldTerrain(blocks,actor);
+                    Set<Cell> occupied=input==null?Set.of():input.occupied();
+                    boolean fallback=goal==null;
+                    if(fallback) goal=PursuitRoutes.fallback(new Cell((int)Math.floor(q.x),
+                        (int)Math.floor(q.y+.01),(int)Math.floor(q.z)),live,occupied);
+                    if(t.routes==null) {
+                        t.routes=worlds.computeIfAbsent(world,k->new PursuitRoutes());
+                        t.member=SquadInputs.stableId(ref,store);
+                    }
+                    var order=t.routes.decide(world.getTick(),t.member,new Cell(x,y,z),goal,blocked,
+                        actor.health(),live,occupied,fallback?24:input.allowance());
+                    if(order.state()==SquadMovement.State.WAIT) { steering.clearTranslation(); return; }
+                    if(order.state()==SquadMovement.State.ARRIVED) t.recovery=0;
+                    Step step=order.step();
+                    if(step!=null) {
+                        if(!step.equals(t.lastStep)) {
+                            t.lastStep=step;
+                            Telemetry.emit("route_step","id",id(chunk,i,ref),"move",step.move().name(),
+                                "to",step.to().toString(),"blocked",blocked,"damage",step.damage());
+                        }
+                        var to=step.to();
+                        double vx=to.x()+.5-p.x,vz=to.z()+.5-p.z;
+                        double length=Math.hypot(vx,vz);
+                        if(step.move()==Move.LADDER && goal.y()<y && to.y()<=y) {
+                            Cell bottom=PursuitRoutes.descent(step.from(),to,live,occupied);
+                            if(bottom==null || !body.open(to.x()+.5,p.y,to.z()+.5)) return;
+                            t.climb=new LadderExit(to.x(),bottom.y(),to.z(),y,0,0);
+                            t.descending=true; t.age=0;
+                            Telemetry.emit("ladder_start","id",id(chunk,i,ref),"top",y,"down",true);
+                            return;
+                        }
+                        if(step.move()==Move.DROP) {
+                            // Align before leaving the lip. Only drive horizontally and leave gravity intact.
+                            double lateral=to.x()==x ? x+.5-p.x : z+.5-p.z;
+                            if(Math.abs(lateral)>.12) {
+                                steering.setTranslation(to.x()==x?lateral*2:0,0,to.z()==z?lateral*2:0);
+                            } else {
+                                steering.clearTranslation();
+                                double v=Math.min(2.5,Math.max(.6,length/Math.sqrt(2*(y-to.y())/g)));
+                                mc.setVelocity(new Vector3d(v*vx/length,0,v*vz/length),null,false);
+                            }
+                            return;
+                        }
+                        // The existing adjacent ladder controller takes over at the base.
+                        if(length>.05) {
+                            double scale=Math.min(1,length*2)/length;
+                            steering.setTranslation(vx*scale,0,vz*scale);
+                            return;
+                        }
+                    }
+                } else t.release();
+                if (!forward || !Features.enabled(Features.BOOST)) return;
                 // Boost only a moving chase on a clear runway. Never shove a stopped NPC off a lip.
                 if(speed>=profile.walk() && speed<profile.sprint() && distance>profile.sprint() &&
                    len>.05 && body.supported(p.x+dx,p.y,p.z+dz) && body.open(p.x+dx,p.y,p.z+dz)
