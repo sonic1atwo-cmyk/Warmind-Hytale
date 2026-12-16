@@ -87,6 +87,10 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
             }
             UUID who = pr.getUuid();
             Store<EntityStore> store = playerRef.getStore();
+            // Run 2 showed courses stacking 3 blocks higher each time: the player stands on the previous course's
+            // goal platform when starting the next. Reuse the previous ground level when replacing a course.
+            Run prev = RUNS.get(who);
+            Integer groundY = prev == null ? null : prev.oy;
             // Put back any previous course first; if that isn't fully possible, don't build over it.
             if (!restoreAll(pr, who, store, world)) return;
             TransformComponent tf = store.getComponent(playerRef, TransformComponent.getComponentType());
@@ -94,7 +98,8 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
             Vector3d p = tf.getPosition();
             Run r = new Run();
             r.course = c; r.judge = new Judge(c); r.role = role == null ? DEFAULT_ROLE : role; r.worldName = world.getName();
-            r.ox = (int) Math.floor(p.x) + 2; r.oy = (int) Math.floor(p.y); r.oz = (int) Math.floor(p.z) - 4;
+            r.ox = (int) Math.floor(p.x) + 2; r.oz = (int) Math.floor(p.z) - 4;
+            r.oy = groundY != null ? groundY : (int) Math.floor(p.y);
             int solid = pick(true), ladder = pick(false);
             if (solid < 0 || ladder < 0) { pr.sendMessage(Message.raw("Test: couldn't find a stone or ladder block type.")); return; }
             ChunkStore chunks = world.getChunkStore();
