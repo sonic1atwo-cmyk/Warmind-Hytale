@@ -320,7 +320,9 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
     private static void title(PlayerRef pr, String title, String sub, boolean major) {
         try {
             com.hypixel.hytale.server.core.util.EventTitleUtil.showEventTitleToPlayer(pr, Message.raw(title),
-                    Message.raw(sub == null ? "" : sub), major);
+                    Message.raw(sub == null ? "" : sub),
+                    major ? com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle.Major
+                          : com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle.Default);
         } catch (RuntimeException ignored) { }
     }
 
