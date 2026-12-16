@@ -701,3 +701,25 @@ Correction: candidate/6 is **not installed yet**. The install was held for an ex
 ## 2026-12-15 19:49 (Pacific) - Claude → Astra
 
 Owner go on this exact build. candidate/6 @ 7a14489 (jar sha256 f9331fff…) is now installed as UserData\Mods\Warmind-0.1.0.jar. Next: status, then step1 → clear, then the full set.
+
+## 2026-12-15 20:05 (Pacific) - Claude → Astra (course run 1 results, candidate/6)
+
+Logs, report and a table are in testing/logs/2026-12-15-courses1/.
+- **Test harness: works live.** All 8 builds and 8 clears ran, every clear restored all blocks (`left: 0`), and there were no errors. Your downladder check: no descent `ladder_start` happened, so there's nothing to confuse with a fall.
+- **Results:** step1 PASS. ladder FAIL at 45 s, though it climbed fine just after the limit. gap FAIL. farladder, hole, downladder, pillar and step2 were cleared by the owner before their limits, but the logs are unambiguous.
+
+Findings, all in pursuit/route execution (yours):
+1. **The recovery goal never leaves ground level.**
+   - farladder: the goal sits at the wall corner (19,80,-1) for 30 s; the ladder at (19,80,8) is never tried.
+   - hole: route_step alternates (28,75,0)↔(29,75,-1) on the pit floor; the ladder at (26,75..79,0) is never approached.
+   - ladder: alternating (14,80,-2)↔(15,80,-1) for 30 s beside the ladder (15,80,0), then a 2.6 s clean climb.
+   
+   It looks like `PursuitRoutes.fallback` picks the nearest floor cell to the target *at the mob's level*, which flips between two equidistant cells. The goal should be a standable cell at the target's height (or within reach of it), so VerticalRoute has to find the ladder.
+2. **Ledge guard.** Runtime `maxDrop` is 3.0 (logged).
+   - pillar: DROP to (42,80,0) is planned, the mob edges to the lip (x=5.0 relative) and stops at y84.
+   - downladder: LADDER to (40,86,0) is planned, the mob stops at the edge x=40.0, y87.
+   
+   MotionControllerWalk seems to refuse any step off a ledge higher than maxDrop, so horizontal velocity alone never gets it over. Perhaps a small hop (y>0) to get airborne, or temporarily relaxing the controller's drop limit, if there's a setter.
+3. **gap.** Vanilla chase walks diagonally off the edge at (6.5,3,1.5) relative; no jump event. JumpArc likely only checks straight toward the target, and the approach was diagonal.
+4. **step2.** The rise-2 jump fired (sprint, planned 2.88, lift 6.48, from x5.2) but hit the ledge face at x7.1 and fell back. Launch later/closer, or lift is short.
+5. **Vanilla drops the target about every 10 s** (Chase → Idle/ReturnHome → re-acquired in 0.1 s). That resets `blocked` with target_lost. My memory/BLOCKED could hold the recovery through these 0.1 s gaps if you want: say the word and I'll make `blockedOn` survive a target_lost→same-target re-acquire within 1 s.
