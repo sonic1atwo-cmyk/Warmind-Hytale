@@ -29,6 +29,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         double x,z,wait,age,launchX,launchZ;
         boolean sample,flight,boosted;
         LadderExit climb;
+        JumpArc.Entry entry;
+        int mountStage,preferred=1;
+        double mountSince;
         boolean descending;
         PursuitRoutes routes;
         long member;
@@ -50,6 +53,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     private static void finish(Track t,ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,String reason) {
         if(t==null || t.climb==null) return;
         t.climb=null;
+        t.entry=null; t.mountStage=0; t.mountSince=0;
         t.descending=false;
         t.wait=1;
         Telemetry.emit("ladder_end","id",id(chunk,i,ref),"landed","landed".equals(reason),
@@ -167,7 +171,29 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 if(end!=null) { finish(t,chunk,i,ref,end); return; }
                 double vx=cx-p.x,vz=cz-p.z;
                 boolean contact=Math.hypot(vx,vz)<.32;
-                if(!contact && !exit && !mc.onGround() && t.age>.6 && (x!=l.x() || z!=l.z())) {
+                if(!contact && !exit && Math.abs(p.y-l.bottom())<.08) {
+                    if(t.mountStage==0 && t.age>.42 && Math.hypot(vx,vz)>.55) {
+                        t.entry=body.sideEntry(p.x,l.bottom(),p.z,cx,cz,t.preferred);
+                        t.mountStage=t.entry==null?3:1; t.mountSince=t.age;
+                        t.preferred=-t.preferred;
+                        Telemetry.emit("ladder_side","id",id(chunk,i,ref),"available",t.entry!=null);
+                    }
+                    if(t.entry!=null && t.mountStage<3) {
+                        var entry=t.entry;
+                        double ax=t.mountStage==1?entry.cornerX():entry.sideX();
+                        double az=t.mountStage==1?entry.cornerZ():entry.sideZ();
+                        if(t.age-t.mountSince>1.6 || !body.walkLine(p.x,l.bottom(),p.z,ax,az)) {
+                            finish(t,chunk,i,ref,"side_blocked"); return;
+                        }
+                        if(Math.hypot(ax-p.x,az-p.z)<.12) {
+                            t.mountStage++; t.mountSince=t.age;
+                        }
+                        if(steering!=null) steering.clearTranslation();
+                        mc.setVelocity(new Vector3d((ax-p.x)*5,0,(az-p.z)*5),null,false);
+                        return;
+                    }
+                }
+                if(!contact && !exit && !mc.onGround() && t.age-t.mountSince>.6 && (x!=l.x() || z!=l.z())) {
                     finish(t,chunk,i,ref,"contact"); return;
                 }
                 if(steering!=null) steering.clearTranslation();
@@ -194,8 +220,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,lift),g);
             double nominalTime=2*cfg.getJumpForce()/modelG;
             var travel=PlayerTravel.of(world);
-            boolean crossing=t.drop==null && Math.abs(q.y-p.y)<.6 && speed>=0 &&
-                body.gapAhead(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime);
+            boolean crossing=t.drop==null && speed>=0 &&
+                ((Math.abs(q.y-p.y)<.6 && body.gapAhead(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime))
+                || body.ledgeAhead(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime,q.y-p.y,lift));
             var jump=(!forward && !crossing) || t.drop!=null ? null :
                 body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,travel,nominalTime,q.y-p.y,lift);
             if(crossing && jump==null) {
@@ -221,7 +248,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     if(actor.gravity()>0 && actor.gravity()<g)
                         actor=new Actor(actor.controller(),actor.width(),actor.height(),actor.maxClimb(),actor.maxDrop(),
                             g,actor.health(),actor.maxHealth(),actor.minRollSpeed(),actor.grounded());
-                    var live=new WorldTerrain(blocks,actor);
+                    var live=new WorldTerrain(blocks,actor,blocked?JumpArc.MAX_DROP:5);
                     Set<Cell> occupied=input==null?Set.of():input.occupied();
                     boolean fallback=goal==null;
                     goal=PursuitRoutes.goal(goal,new Cell((int)Math.floor(q.x),
@@ -281,7 +308,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                         "lift",hop.vy(),"damage",step.damage());
                                     return;
                                 }
-                                double v=Math.min(2.5,Math.max(.8,length/Math.sqrt(2*(support.y()-to.y())/g)));
+                                // Stop driving outward if the hop failed its clearance check near the edge.
+                                if(length<.55) return;
+                                double v=Math.min(4.0,Math.min(run,length/Math.max(.12,dt)));
                                 mc.setVelocity(new Vector3d(v*vx/length,0,v*vz/length),null,false);
                             }
                             return;
