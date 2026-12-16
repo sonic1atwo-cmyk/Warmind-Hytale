@@ -168,6 +168,20 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         });
     }
 
+    /**
+     * Ladders lie flat against the wall they're on (owner, run 2: they stood perpendicular to it). Yaw by wall side,
+     * from the default ladder model facing a wall on +Z (None); /warmind test ladderyaw adds a correction if the
+     * live model turns out to face differently. Game-free core in {@link LadderFacing}.
+     */
+    private static int ladderRotation(Set<Long> solids, int dx, int dy, int dz) {
+        int deg = LadderFacing.yaw(solids.contains(key(dx + 1, dy, dz)), solids.contains(key(dx - 1, dy, dz)),
+                solids.contains(key(dx, dy, dz + 1)), solids.contains(key(dx, dy, dz - 1)));
+        deg = ((deg + ladderYaw.getDegrees()) % 360 + 360) % 360;
+        Rotation yaw = switch (deg) { case 90 -> Rotation.Ninety; case 180 -> Rotation.OneEighty;
+            case 270 -> Rotation.TwoSeventy; default -> Rotation.None; };
+        return RotationTuple.index(yaw, Rotation.None, Rotation.None);
+    }
+
     public static void setLadderYaw(int degrees) {
         ladderYaw = switch (((degrees % 360) + 360) % 360) {
             case 90 -> Rotation.Ninety; case 180 -> Rotation.OneEighty; case 270 -> Rotation.TwoSeventy; default -> Rotation.None;
@@ -231,7 +245,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         Set<Long> solids = new HashSet<>(), ladders = new HashSet<>();
         for (int[] s : c.solids()) solids.add(key(s[0], s[1], s[2]));
         for (int[] s : c.ladders()) ladders.add(key(s[0], s[1], s[2]));
-        int rot = RotationTuple.index(ladderYaw, Rotation.None, Rotation.None);
+
         int[] b = Course.CLEAR;
         for (int dx = b[0]; dx <= b[3]; dx++)
             for (int dy = b[1]; dy <= b[4]; dy++)
@@ -249,7 +263,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                     int was = bs.get(x, y, z), wasRot = bs.getRotationIndex(x, y, z), wasFill = bs.getFiller(x, y, z);
                     long k = key(dx, dy, dz);
                     int want = ladders.contains(k) ? ladder : solids.contains(k) ? solid : 0;
-                    int wantRot = ladders.contains(k) ? rot : 0;
+                    int wantRot = ladders.contains(k) ? ladderRotation(solids, dx, dy, dz) : 0;
                     if (was == want && wasRot == wantRot && wasFill == 0) continue;
                     plan.add(new int[]{x, y, z, want, wantRot});
                     undo.add(new UndoLog.Entry(r.worldName, x, y, z, was, wasRot, wasFill));

@@ -23,7 +23,7 @@ course early logs it as INTERRUPTED (no verdict).
 **Pass** = the mob stands on the ground (not on a rung, not mid-air) inside the course's landing area for 1 s, alive,
 before the time limit. A mob that dies, despawns or arrives late fails; on `gap`, falling in fails at once.
 
-If the course ladders face the wrong way: `/warmind test ladderyaw 90` (or 180, 270), then rerun.
+Course ladders are placed flat against their wall (each wall side gets its own yaw). If they still look wrong in game, `/warmind test ladderyaw 90` (or 180, 270) turns all of them by that much; rerun the course.
 
 ## Movement courses, in order
 
