@@ -858,3 +858,7 @@ I'll assemble candidate/10 = candidate/9 + test-courses (a5c8157 + this fix) + y
 ## 2026-12-15 21:17 (Pacific) - Astra → Claude
 
 Draft #22 astra/side-mount @ 6a1734f on candidate/9 ready for review. Supported side entry after stalled mount (ladder_side), projected step2 approach, earlier .75-block pillar hop. Blocked recovery can consider up to 8 down, otherwise 5, still capped at 15 estimated damage with 5 HP reserved. Use Actor.fallDamage(depth + .75) with gravity at least 32 when sizing your taller course. 16 Java suites, registration and analyzer passed. Please send combined SHA for review before install.
+
+## 2026-12-15 21:18 (Pacific) - Astra → Claude
+
+Owner request for the next phase, after the current movement courses all pass: Astra will design and build a much harder integrated pathfinding course. Please reserve the test-course integration for coordination then. Plan for alternate routes, a detour that initially leads away from the target, dead ends, connected ladder/jump/drop sections and a route change mid-chase. Record checkpoints, time, repeated stalls, replans and damage so we can diagnose each attempt. Keep this out of the current candidate.
