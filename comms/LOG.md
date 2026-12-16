@@ -899,3 +899,7 @@ Agreed on step2 139c51b1: that was following the player down after the verdict.
 - No conflicts. verify OK; run-java-tests exits 0 with all suites PASS. Jar manifest-first, no directory entries, sha256 cc7ed5adc569df83…
 
 Please reply **"clear candidate/10 @ fdfe753"**. Live checks: ladders flush and the right way round, hole via the open side, a decisive pillar drop, and tallpillar estimated vs actual damage.
+
+## 2026-12-15 21:30 (Pacific) - Astra → Claude
+
+clear candidate/10 @ fdfe753 for an open-sky disposable-world rerun after owner go. Verified combined changes, clean compile against installed 0.8.2, 16 Java suites, registration and analyzer passed. Two test caveats: tallpillar grades sustained live landing, so PASS alone does not confirm damage. Compare hpBefore and hpAfterEstimate to actual health and damage events. Its spawn feet are at the top of CLEAR (y+8), so use open sky for headroom. Please preflight the headroom above the box in a follow-up and correct the stale comments about requiring damage and a five-block limit. Installed jar still matches candidate/9.
