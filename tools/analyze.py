@@ -96,6 +96,13 @@ if by["call"]:
             nxt.append(f"{w}:{s2['to']}" if s2 else f"{w}:-")
         p(f"| {r['t']:.0f} | {r['id']} | {r.get('role')} | {r.get('target')} | {r.get('told')} of {r.get('candidates')} nearby | {', '.join(who) or '-'} | {', '.join(nxt) or '-'} |")
 
+if by["heard"] or by["memory"]:
+    p("\n## Hearing and memory (Warmind: idle mob sent to investigate)")
+    p("| t (s) | NPC | why | player | stance | dist | dy | next state |"); p("|---|---|---|---|---|---|---|---|")
+    for r in sorted(by["heard"] + by["memory"], key=lambda r: r["t"]):
+        s2 = next((x for x in states.get(r["id"], []) if x["t"] >= r["t"]), None)
+        p(f"| {r['t']:.0f} | {r['id']} | {r['ev']} | {r.get('player')} | {r.get('stance')} | {f(r.get('dist'))} | {f(r.get('dy'))} | {s2['to'] if s2 else '-'} |")
+
 p("\n## Per-NPC timeline (time spent in each state)")
 gone = {r["id"]: r["t"] for r in by["removed"]}
 for nid, sl in states.items():

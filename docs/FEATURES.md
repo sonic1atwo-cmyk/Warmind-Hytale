@@ -40,3 +40,20 @@ jumping/falling/flying. Nothing else changes: no position, speed or AI. Works fo
 or vanilla. If a model has no climb animation, the game shows that model's fallback.
 
 **Logs:** `climb_pose` on/off per mob. **Code:** `anim/ClimbPose` (rule, `ClimbPoseTest`), `anim/ClimbPoseSystem`.
+
+## hearing (default on)
+
+**What:** idle hostile mobs hear a sprinting player up to 16 blocks away and a running one up to 11 (half that through
+more than 4 blocks of height). Vanilla hearing is 8 blocks whatever you do; walking, standing and crouching add
+nothing on top of it, so sneaking is still the quiet option.
+
+**How:** the mob gets vanilla's Under_Attack beacon from itself with you as the target: vanilla Idle → Investigate
+(70%) → it walks over to look; its own sight decides whether it fights. One nudge per mob per player per 20 s.
+
+## memory (default on)
+
+**What:** a mob that lost you in a fight doesn't just forget. When vanilla's search ends and it goes back to Idle, if
+you were its target less than 30 s ago and you're within 24 blocks, it goes to look once more (once per lost fight).
+
+**How:** same Under_Attack → Investigate path as hearing. **Logs:** `heard` / `memory` events (mob, player, stance,
+distance, height difference). **Code:** `perceive/Perception` (rules, `PerceptionTest`), `perceive/PerceptionSystem`.
