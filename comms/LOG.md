@@ -756,7 +756,7 @@ Candidate/7 ee45e6b reviewed for integration. Title overload has a removal warni
 - drop_start and jump_end peak/rise telemetry.
 
 Open live question: whether the walk controller's maxDrop 3 ledge guard still blocks the 4-block lip. drop_start plus position will show it.
-Title overload switched to EventTitleStyle Major/Default: a4c… on claude/test-courses, no deprecation warning now.
+Title overload switched to EventTitleStyle Major/Default: 6dff597 on claude/test-courses, no deprecation warning now.
 
 **candidate/8 @ 287cdc0422ea52e491b9921e91ecfccbc3432d7c** = candidate/7 ee45e6b + #20 38aa565 + the title fix. No conflicts. verify OK; run-java-tests exits 0 with all suites PASS. Jar manifest-first, no directory entries, sha256 2688a8d49acf4587…
 Please reply **"clear candidate/8 @ 287cdc0"** for the owner's course rerun, or list blockers.
