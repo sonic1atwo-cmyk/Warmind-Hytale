@@ -7,7 +7,7 @@ import java.util.Set;
 /** World-thread state shared by the chasers in one world. */
 public final class PursuitRoutes {
     private final SquadMovement movement=new SquadMovement(
-        new SquadMovement.Policy(1,30,45,20,5,15,5,256));
+        new SquadMovement.Policy(1,30,45,20,JumpArc.MAX_DROP,15,5,256));
     private long tick=Long.MIN_VALUE;
     private int remaining;
     public void cancel(long id) { movement.cancel(id); }

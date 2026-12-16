@@ -21,7 +21,12 @@ public final class WorldTerrain implements VerticalRoute.Terrain {
     private final Actor actor;
     private final int bodyBlocks, halfWidth;
 
+    private final int dropLimit;
     public WorldTerrain(BlockSource blocks, Actor actor) {
+        this(blocks,actor,32);
+    }
+    public WorldTerrain(BlockSource blocks, Actor actor,int dropLimit) {
+        this.dropLimit=dropLimit;
         this.blocks = blocks;
         this.actor = actor;
         double h = Double.isNaN(actor.height()) ? 2.0 : actor.height();
@@ -57,7 +62,7 @@ public final class WorldTerrain implements VerticalRoute.Terrain {
                     && body(to.x(), to.y(), to.z(), bodyBlocks, true)
                     && (dy == 0 || ladderOrFloor(from) && ladderOrFloor(to));
             case DROP -> {
-                if (dy >= 0) yield false;
+                if (dy >= 0 || -dy > dropLimit) yield false;
                 // step out over the edge at the start height, then fall straight down the target column
                 if (!body(to.x(), from.y(), to.z(), bodyBlocks, false)) yield false;
                 for (int y = from.y() - 1; y >= to.y(); y--) if (!body(to.x(), y, to.z(), 1, false)) yield false;

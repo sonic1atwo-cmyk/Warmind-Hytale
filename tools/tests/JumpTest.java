@@ -66,12 +66,28 @@ public class JumpTest {
         var step=new VerticalRoute.Step(new VerticalRoute.Cell(4,4,4),new VerticalRoute.Cell(5,0,4),
             VerticalRoute.Move.DROP,0);
         var hop=lip.offLip(5.17,4,4.5,step,g);
-        check(hop!=null && hop.vy()==4 && hop.vx()>0 && hop.vz()==0);
+        check(hop!=null && Math.abs(hop.vy()-Math.sqrt(48))<1e-6 && hop.vx()>0 && hop.vz()==0);
         check(lip.offLip(4.5,4,4.5,step,g)==null);
         check(lip.offLip(5.4,4,4.5,step,g)==null);
         check(new JumpArc((x,y,z)->y==6?stone:pillar.at(x,y,z),.6,1.8).offLip(5.17,4,4.5,step,g)==null);
         check(new JumpArc((x,y,z)->x==5 && y<0?Block.UNLOADED:pillar.at(x,y,z),.6,1.8)
             .offLip(5.17,4,4.5,step,g)==null);
+        check(lip.offLip(4.93,4,4.5,step,g)!=null);
+        var tall=new VerticalRoute.Step(new VerticalRoute.Cell(4,8,4),new VerticalRoute.Cell(5,0,4),
+            VerticalRoute.Move.DROP,12);
+        var higher=new JumpArc((x,y,z)->y<0 || (x==4 && y<8)?stone:air,.6,1.8);
+        check(higher.offLip(5.1,8,4.5,tall,g)!=null);
+        check(new JumpArc(ledgeMap,.6,1.8).ledgeAhead(walk,3.5,0,4.5,1,0,7,history,2*11.8/35,2,full));
+        check(!new JumpArc((x,y,z)->x==5 && y==1?stone:ledgeMap.at(x,y,z),.6,1.8)
+            .ledgeAhead(walk,3.5,0,4.5,1,0,7,history,2*11.8/35,2,full));
+        BlockSource pit=(x,y,z)->y<0 || x<4 || z<3 || z>5?stone:x==4 && z==4?ladder:air;
+        var side=new JumpArc(pit,.6,1.8).sideEntry(5.3,0,4.5,4.5,4.5,1);
+        check(side!=null && side.sideX()==4.5 && side.sideZ()==5.5);
+        var other=new JumpArc((x,y,z)->z==5?Block.UNLOADED:pit.at(x,y,z),.6,1.8)
+            .sideEntry(5.3,0,4.5,4.5,4.5,1);
+        check(other!=null && other.sideZ()==3.5);
+        check(new JumpArc((x,y,z)->z!=4?Block.UNLOADED:pit.at(x,y,z),.6,1.8)
+            .sideEntry(5.3,0,4.5,4.5,4.5,1)==null);
         var high=ledge(2.1,3,2,false,7,2);
         check(high!=null && high.rise()==2 && high.speed()<=7 && high.lift()<=Math.sqrt(147));
         check(ledge(0,0,2,false,7,2)!=null);

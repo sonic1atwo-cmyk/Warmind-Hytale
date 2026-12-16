@@ -61,17 +61,57 @@ public final class JumpArc {
         return false;
     }
 
+    /** Look for a clear takeoff toward an elevated target before accepting
+     * a sideways detour. Only project over supported, unobstructed ground. */
+    public boolean ledgeAhead(Profile m,double x,double y,double z,double dx,double dz,
+                              double distance,PlayerTravel travel,double nominal,double rise,double lift) {
+        if(rise<1.95 || rise>2.25 || distance<1 || Math.abs(y-Math.rint(y))>.06) return false;
+        for(double d=0;d<=Math.min(3.5,distance-1);d+=.20) {
+            double ax=x+d*dx,az=z+d*dz;
+            if(!open(ax,y,az) || !supported(ax,y,az)) return false;
+            int px=cell(ax+dx*1.75),pz=cell(az+dz*1.75);
+            if(!blocks.at(px,cell(y),pz).support() || !blocks.at(px,cell(y)+1,pz).support()) continue;
+            Launch a=choose(m,ax,y,az,dx,dz,m.run,distance-d,travel,nominal,rise,lift);
+            if(a!=null && a.rise()==2) return true;
+        }
+        return false;
+    }
+
+    /** Round the near corner of a ladder when its panel blocks a head-on mount. */
+    public record Entry(double cornerX,double cornerZ,double sideX,double sideZ) {}
+    public boolean walkLine(double x,double y,double z,double ex,double ez) {
+        int samples=Math.max(1,(int)Math.ceil(Math.hypot(ex-x,ez-z)*10));
+        for(int i=0;i<=samples;i++) {
+            double ax=x+(ex-x)*i/samples,az=z+(ez-z)*i/samples;
+            if(!open(ax,y,az) || !supported(ax,y,az)) return false;
+        }
+        return true;
+    }
+    public Entry sideEntry(double x,double y,double z,double cx,double cz,int preferred) {
+        double rx=x-cx,rz=z-cz;
+        int dx=Math.abs(rx)>=Math.abs(rz)?(int)Math.signum(rx):0;
+        int dz=dx==0?(int)Math.signum(rz):0;
+        if(dx==0 && dz==0) return null;
+        for(int side:new int[]{preferred,-preferred}) {
+            double sx=cx-dz*side,sz=cz+dx*side;
+            if(walkLine(x,y,z,sx+dx,sz+dz) && walkLine(sx+dx,y,sz+dz,sx,sz)
+               && walkLine(sx,y,sz,cx,cz)) return new Entry(sx+dx,sz+dz,sx,sz);
+        }
+        return null;
+    }
+
     /** A short hop clears the last fraction of the lip. The route has already
      * checked health, occupancy and depth. Check the full body through the arc. */
-    public static final double HOP_HEIGHT=.25;
+    public static final double HOP_HEIGHT=.75;
+    public static final int MAX_DROP=8;
     public record Hop(double vx,double vy,double vz) {}
     public Hop offLip(double x,double y,double z,VerticalRoute.Step step,double gravity) {
         var a=step.from(); var b=step.to();
         int dx=b.x()-a.x(),dz=b.z()-a.z(),depth=a.y()-b.y();
         if(step.move()!=VerticalRoute.Move.DROP || Math.abs(dx)+Math.abs(dz)!=1 ||
-           !(gravity>0) || depth<2 || depth>5 || Math.abs(y-a.y())>.06) return null;
+           !(gravity>0) || depth<2 || depth>MAX_DROP || Math.abs(y-a.y())>.06) return null;
         double along=(x-a.x()-.5)*dx+(z-a.z()-.5)*dz;
-        if(along<.5 || along>.5+radius+.001) return null;
+        if(along<.32 || along>.5+radius+.001) return null;
         double lift=Math.sqrt(2*gravity*HOP_HEIGHT);
         double time=(lift+Math.sqrt(lift*lift+2*gravity*(y-b.y())))/gravity;
         double bias=Math.max(0,.48-radius);

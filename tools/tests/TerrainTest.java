@@ -81,6 +81,11 @@ public class TerrainTest {
         p.set(1,79,0,LAVA);
         check("no descent into lava", dev.warmind.hytale.nav.PursuitRoutes.descent(
                 start,first,pt,java.util.Set.of())==null);
+        Cell tall=new Cell(0,88,0), ground=new Cell(1,80,0);
+        Fake field=new Fake().ground(79);
+        check("normal pursuit refuses a tall drop",!new WorldTerrain(field,actor(100),5).clear(tall,ground,Move.DROP));
+        check("blocked descent can check an eight-block shaft",new WorldTerrain(field,actor(100),8).clear(tall,ground,Move.DROP));
+        check("nine-block drop exceeds the limit",!new WorldTerrain(field,actor(100),8).clear(new Cell(0,89,0),ground,Move.DROP));
         System.exit(fails == 0 ? 0 : 1);
     }
 }
