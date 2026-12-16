@@ -16,6 +16,8 @@ public final class VerticalRoute {
         boolean floor(Cell p);
         // True for a loaded, climbable, body-clear rung.
         boolean ladder(Cell p);
+        // The final rung may share a cell with the actor's feet.
+        default boolean ladderFoot(Cell p) { return floor(p); }
         // Include swept body clearance and controller constraints. For ladders
         // verify facing, mount/dismount and contact along the entire transition.
         boolean clear(Cell from, Cell to, Move move);
