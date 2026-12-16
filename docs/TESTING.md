@@ -1,0 +1,27 @@
+# Testing features in game
+
+`/warmind test` lists the courses. `/warmind test <course>` builds that course next to you (it clears a box about
+17 x 11 x 15 blocks just east of you, saving every block), spawns one test mob (Skeleton_Fighter; add a role name to use
+another, e.g. `/warmind test ladder Zombie`), puts you at the goal, and grades the run by itself:
+
+- chat says `PASS <course>: ...` or `FAIL <course>: ...` with the time, or where the mob got stuck;
+- the recording gets `test_start` / `test_end` (and everything the mob did in between), so we can read why.
+
+`/warmind test clear` puts every block back and removes the mob. Running a course again (or another one) clears the
+previous one first. Use survival mode (mobs ignore creative players) and an open, flat spot.
+
+If the course ladders face the wrong way: `/warmind test ladderyaw 90` (or 180, 270), then rerun.
+
+## Movement courses, in order
+
+| Course | Checks | Pass |
+|---|---|---|
+| step1 | baseline 1-block step (vanilla can do it) | on top within 30 s |
+| ladder | ladder right in front of a 5-block wall | on top within 45 s |
+| farladder | the only ladder is 8 blocks along the wall | on top within 60 s |
+| hole | out of a 5-deep pit by its ladder | at ground level within 45 s |
+| pillar | down off a 4-block pillar (damage OK) | at ground level, alive, within 30 s |
+| gap | jump a 2-block gap between 3-high platforms | on the far platform within 30 s; falling in fails |
+| step2 | jump up a 2-block ledge, no ladder | on top within 30 s |
+
+Group and detection courses (call for help, squad spacing, hearing, memory) come next, once movement passes.
