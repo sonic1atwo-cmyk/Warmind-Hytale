@@ -88,6 +88,7 @@ public class JumpTest {
         var tower=new JumpArc((x,y,z)->y<0 || (x==4 && y<12)?stone:air,.6,1.8);
         var far=new VerticalRoute.Cell(10,0,4);
         var leap=tower.dropJump(4.5,12,4.5,drop12,g,11,h->h<=12.75?22:25,far,c->true);
+        check(leap!=null && leap.target().equals(new VerticalRoute.Cell(7,0,4)) && leap.distance()==3);
         check(leap!=null && leap.vy()==Math.sqrt(48) && leap.vx()>2.5 && leap.vz()==0);
         check(tower.dropJump(4.5,12,4.5,drop12,g,11,h->22,far,c->false)==null);
         var two=lip.dropJump(4.5,4,4.5,step,g,11,h->0,far,c->c.x()<7);
@@ -114,6 +115,17 @@ public class JumpTest {
         check(PursuitRoutes.ranged("Skeleton_Archer_Patrol") && PursuitRoutes.ranged("Zombie_Mage"));
         check(!PursuitRoutes.ranged("Skeleton_Fighter"));
         var runway=new JumpArc(ledgeMap,.6,1.8);
+        // New World 45. Several short player hops preceded a stuck return to step2.
+        var replay=PlayerTravel.of(new Object());
+        Object runner=new Object();
+        for(double range:new double[]{4.25,3.62,4.58,2.37,1.66,2.26,.75,3.48}) {
+            replay.observe(runner,true,true,false,false,2,0,0,0,.1);
+            for(int i=1;i<=5;i++) replay.observe(runner,true,false,true,false,2,range*i/6,1.9,0,.1);
+            replay.observe(runner,true,true,false,false,2,range,0,0,.1);
+        }
+        check(Math.abs(replay.limit(2,7)-2.925)<.001);
+        double dist=Math.hypot(3.17,-.27);
+        check(runway.backUp(walk,7.5,0,4.5,3.17/dist,-.27/dist,dist,replay,2*11.8/35,2,full)!=null);
         var backup=runway.backUp(walk,7.5,0,4.5,1,0,3,history,2*11.8/35,2,full);
         check(backup!=null && backup.x()<6 && backup.aligned(1,0,2));
         check(!backup.aligned(0,1,2) && !backup.aligned(1,0,0));

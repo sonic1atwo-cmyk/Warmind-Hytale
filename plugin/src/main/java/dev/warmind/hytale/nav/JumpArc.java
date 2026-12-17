@@ -124,7 +124,7 @@ public final class JumpArc {
     /** A short hop clears the last fraction of the lip. The route has already
      * checked health, occupancy and depth. Check the full body through the arc. */
     public static final double HOP_HEIGHT=.75;
-    public record Hop(double vx,double vy,double vz) {}
+    public record Hop(double vx,double vy,double vz,VerticalRoute.Cell target,double distance) {}
     public Hop offLip(double x,double y,double z,VerticalRoute.Step step,double gravity) {
         return offLip(x,y,z,step,gravity,0,h->0);
     }
@@ -195,7 +195,7 @@ public final class JumpArc {
             double t=time*i/samples;
             if(!open(x+vx*t,y+lift*t-.5*gravity*t*t,z+vz*t)) return null;
         }
-        return new Hop(vx,lift,vz);
+        return new Hop(vx,lift,vz,b,Math.hypot(ex-x,ez-z));
     }
 
     /** Require a real gap or obstacle at the front edge. Never launch on flat ground.
@@ -240,7 +240,9 @@ public final class JumpArc {
             double time=arc.flight(rise);
             if(!(time>0 && time<=3)) continue;
             // Prefer a full-speed landing. Shorten the stride for a narrow platform.
-            for(double distance=Math.min(remaining,Math.min(cap*time,reach*time/arc.flight(0)));distance>=minLanding;distance-=.125) {
+            // Short flat hops measure typical travel, not the limit of a full two-block ascent.
+            double range=rise==2 ? cap*Math.min(time,nominalTime*time/arc.flight(0)) : Math.min(cap*time,reach*time/arc.flight(0));
+            for(double distance=Math.min(remaining,range);distance>=minLanding;distance-=.125) {
                 double endX=x+dx*distance,endZ=z+dz*distance;
                 if(!supported(endX,y+rise,endZ) || !open(endX,y+rise,endZ)) continue;
                 int samples=(int)Math.ceil(Math.max(distance,arc.lift*time)*8);
