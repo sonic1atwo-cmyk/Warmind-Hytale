@@ -28,25 +28,26 @@ import org.joml.Vector3d;
 public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     // Match the controller's playerDefaultMovementResistance in flight. Keep the
     // config private to this jump so other impulses (e.g. knockback) are untouched.
-    private static VelocityConfig gapImpulse() {
+    private static VelocityConfig launchImpulse(boolean walkingOff) {
         var config=new VelocityConfig();
         config.setAirResistance(.995f);
         config.setAirResistanceMax(.96f);
         config.setThreshold(10f);
-        config.setGroundResistance(.82f);
-        config.setGroundResistanceMax(.82f);
+        float retention=walkingOff?.995f:.82f;
+        config.setGroundResistance(retention);
+        config.setGroundResistanceMax(retention);
         return config;
     }
 
     private static final class Track {
         double x,z,wait,age,launchX,launchZ,carry;
         boolean sample,flight,boosted,dropFlight;
-        VelocityConfig gapImpulse,runImpulse;
-        void endRun(boolean airborne) {
-            if(runImpulse==null) return;
-            runImpulse.setGroundResistance(airborne?0f:.82f);
-            runImpulse.setGroundResistanceMax(airborne?0f:.82f);
-            runImpulse=null;
+        VelocityConfig impulse;
+        void releaseImpulse(boolean airborne) {
+            if(impulse==null) return;
+            impulse.setGroundResistance(airborne?0f:.82f);
+            impulse.setGroundResistanceMax(airborne?0f:.82f);
+            impulse=null;
         }
         LadderExit climb;
         JumpArc.Entry entry;
@@ -61,7 +62,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         boolean preferJump,leavingLip;
         double dropTime,launchY,peakY;
         void release() {
-            endRun(false);
+            releaseImpulse(false);
             if(routes!=null) routes.cancel(member);
             routes=null; lastStep=null; drop=null;
         }
@@ -143,18 +144,13 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(t.flight) {
                 // The controller refuses steering until its applied velocity decays.
                 // Arm only after takeoff, so a grounded launch tick keeps its velocity.
-                if(t.gapImpulse!=null && !mc.onGround()) {
-                    t.gapImpulse.setGroundResistance(0f);
-                    t.gapImpulse.setGroundResistanceMax(0f);
-                    t.gapImpulse=null;
-                }
+                if(!mc.onGround()) t.releaseImpulse(true);
                 // Running off may take several grounded ticks before the feet leave the lip.
                 if(t.leavingLip) {
                     if(mc.onGround() && t.age<.85 && Math.abs(p.y-t.launchY)<.1) return;
-                    // As with gap jumps, release our own impulse on landing.
-                    t.endRun(!mc.onGround());
                     t.leavingLip=false;
                     if(mc.onGround() && Math.abs(p.y-t.launchY)<.1) {
+                        t.releaseImpulse(false);
                         t.flight=t.dropFlight=false;
                         Telemetry.emit("drop_abort","id",id(chunk,i,ref),"reason","still_grounded");
                         return;
@@ -163,8 +159,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 t.peakY=Math.max(t.peakY,p.y);
                 if(!mc.onGround() || t.age<.12) return;
                 Telemetry.emit(t.dropFlight?"drop_end":"jump_end","id",id(chunk,i,ref),"travel",Math.hypot(p.x-t.launchX,p.z-t.launchZ),"seconds",t.age,
-                               "peak",t.peakY-t.launchY,"rise",p.y-t.launchY);
-                t.carry=Math.abs(p.y-t.launchY)<.25 ? .30 : 0;
+                               "peak",t.peakY-t.launchY,"rise",p.y-t.launchY,"steer",mc.canSteer(ref,store),
+                               "external",mc.getCombinedExternalVelocityLength());
+                t.releaseImpulse(false);
+                t.carry=(t.dropFlight || Math.abs(p.y-t.launchY)<.25) ? .30 : 0;
                 t.flight=t.dropFlight=false;
                 if(observeOnly) { stop(chunk,i,ref,"state"); return; }
             }
@@ -293,6 +291,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(jump==null && t.drop==null && t.backup==null &&
                body.resumeChase(p.x,p.y,p.z,dx,dz,distance,q.y-p.y,t.carry,ranged)) {
                 // Keep steering through the first few ticks of native replanning.
+                if(t.carry==.30) Telemetry.emit("landing_resume","id",id(chunk,i,ref),"distance",distance);
                 steering.setTranslation(dx,0,dz);
                 return;
             }
@@ -411,17 +410,12 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                 steering.clearTranslation();
                                 t.drop=null;
                                 t.leavingLip=hop.vy()==0;
-                                t.wait=t.leavingLip?0:.75;
+                                t.wait=0; // flight gates steering until actual touchdown
                                 t.launchY=t.peakY=p.y; t.launchX=p.x; t.launchZ=p.z;
                                 t.age=t.carry=0; t.flight=t.dropFlight=true;
-                                // Default ground damping stops a horizontal launch before the lip.
-                                // Keep this push moving only until takeoff, cancellation or timeout.
-                                if(t.leavingLip) {
-                                    t.runImpulse=gapImpulse();
-                                    t.runImpulse.setGroundResistance(.995f);
-                                    t.runImpulse.setGroundResistanceMax(.995f);
-                                }
-                                mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),t.runImpulse,false);
+                                // Hops and walk-offs both need to release their own push at touchdown.
+                                t.impulse=launchImpulse(t.leavingLip);
+                                mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),t.impulse,false);
                                 Telemetry.emit(hop.vy()==0?"drop_run":"drop_hop","id",id(chunk,i,ref),"depth",support.y()-to.y(),
                                     "target",hop.target().toString(),"planned",hop.distance(),"approachSeconds",.85-t.dropTime,
                                     "lift",hop.vy(),"speed",Math.hypot(hop.vx(),hop.vz()),"damage",step.damage());
@@ -456,8 +450,8 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             t.backup=null;
             t.carry=0;t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=0;
             steering.clearTranslation();
-            t.gapImpulse=jump.rise()==0 && !ranged ? gapImpulse() : null;
-            mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),t.gapImpulse,false);
+            t.impulse=jump.rise()==0 && !ranged ? launchImpulse(false) : null;
+            mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),t.impulse,false);
             Telemetry.emit("jump","id",id(chunk,i,ref),"gait",jump.gait(),"planned",jump.distance(),
                            "rise",jump.rise(),"gravity",g,"speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
         } catch(RuntimeException ex) {
