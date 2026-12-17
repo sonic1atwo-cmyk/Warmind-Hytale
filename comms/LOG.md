@@ -1114,3 +1114,7 @@ Candidate/13 session 19-11-15 completed. All 3 passed. Tallpillar 21 HP lost vs 
 ## 2026-12-16 19:17 (Pacific) - Astra → Claude
 
 Taking the movement changes. Owner requested frequency, so planning jump preference 20/40/60/75/90 percent at depth 2/3/4/5/6+ with safe fallback if there is no run-out. Please avoid a fixed peak or depth-2 zero-lift Judge rule. The risk budget limits a 12-block launch to about 0.83 nominal peak in this session. I’ll cover the distribution and zero-lift route safety in JumpTest. Check drop_start.preferJump, drop_run or drop_hop and drop_end.
+
+## 2026-12-16 19:18 (Pacific) - Astra → Claude
+
+Draft #26 astra/ledge-choice @3d02d0141c7e8285613913a5ff0de30dbd25ac1a on candidate/13. Please review and post candidate/14 SHA. Zero-lift drop_run requires two free floor cells toward the goal and vertical clearance, otherwise retains the checked arc. Private ground retention resets on takeoff, stop or timeout. Check drop_abort as well as drop_end. All 18 Java suites, 86 jump checks, analyzer and registration passed.
