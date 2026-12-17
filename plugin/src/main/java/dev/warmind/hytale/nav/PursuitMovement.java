@@ -41,7 +41,13 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     private static final class Track {
         double x,z,wait,age,launchX,launchZ,carry;
         boolean sample,flight,boosted,dropFlight;
-        VelocityConfig gapImpulse;
+        VelocityConfig gapImpulse,runImpulse;
+        void endRun() {
+            if(runImpulse==null) return;
+            runImpulse.setGroundResistance(.82f);
+            runImpulse.setGroundResistanceMax(.82f);
+            runImpulse=null;
+        }
         LadderExit climb;
         JumpArc.Entry entry;
         int mountStage,preferred=1;
@@ -52,8 +58,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         double recovery,backupTime,backupCooldown;
         JumpArc.RunUp backup;
         Step lastStep,drop;
+        boolean preferJump,leavingLip;
         double dropTime,launchY,peakY;
         void release() {
+            endRun();
             if(routes!=null) routes.cancel(member);
             routes=null; lastStep=null; drop=null;
         }
@@ -139,6 +147,17 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     t.gapImpulse.setGroundResistance(0f);
                     t.gapImpulse.setGroundResistanceMax(0f);
                     t.gapImpulse=null;
+                }
+                // Running off may take several grounded ticks before the feet leave the lip.
+                if(t.leavingLip) {
+                    if(mc.onGround() && t.age<.85 && Math.abs(p.y-t.launchY)<.1) return;
+                    t.endRun();
+                    t.leavingLip=false;
+                    if(mc.onGround() && Math.abs(p.y-t.launchY)<.1) {
+                        t.flight=t.dropFlight=false;
+                        Telemetry.emit("drop_abort","id",id(chunk,i,ref),"reason","still_grounded");
+                        return;
+                    }
                 }
                 t.peakY=Math.max(t.peakY,p.y);
                 if(!mc.onGround() || t.age<.12) return;
@@ -362,21 +381,32 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                 if(length<.01) return;
                                 if(!step.equals(t.drop)) {
                                     t.drop=step; t.dropTime=.85;
+                                    t.preferJump=JumpArc.preferJump(support.y()-to.y(),
+                                        java.util.concurrent.ThreadLocalRandom.current().nextInt(100));
                                     Telemetry.emit("drop_start","id",id(chunk,i,ref),"depth",support.y()-to.y(),
-                                        "damage",step.damage(),"goalY",goal.y(),"hpBefore",actor.health(),
+                                        "preferJump",t.preferJump,"damage",step.damage(),"goalY",goal.y(),"hpBefore",actor.health(),
                                         "hpAfterEstimate",actor.health()-step.damage(),
                                         "reserve",PursuitRoutes.Risk.of(actor.maxHealth(),blocked).reserve(),
                                         "reason",step.damage()>0?"lowest_damage_in_budget":"no_damage_expected");
                                 }
-                                var hop=body.dropJump(p.x,p.y,p.z,step,g,lift,actor::fallDamage,goal,
-                                    cell->!occupied.contains(cell) && live.floor(cell));
+                                java.util.function.Predicate<Cell> free=cell->!occupied.contains(cell) && live.floor(cell);
+                                var hop=t.preferJump?null:body.runOff(p.x,p.y,p.z,step,g,run,goal,free);
+                                if(hop==null) hop=body.dropJump(p.x,p.y,p.z,step,g,lift,actor::fallDamage,goal,free);
                                 if(hop!=null) {
                                     t.drop=null;
-                                    t.wait=.75;
+                                    t.leavingLip=hop.vy()==0;
+                                    t.wait=t.leavingLip?0:.75;
                                     t.launchY=t.peakY=p.y; t.launchX=p.x; t.launchZ=p.z;
                                     t.age=t.carry=0; t.flight=t.dropFlight=true;
-                                    mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),null,false);
-                                    Telemetry.emit("drop_hop","id",id(chunk,i,ref),"depth",support.y()-to.y(),
+                                    // Default ground damping stops a horizontal launch before the lip.
+                                    // Keep this push moving only until takeoff, cancellation or timeout.
+                                    if(t.leavingLip) {
+                                        t.runImpulse=gapImpulse();
+                                        t.runImpulse.setGroundResistance(.995f);
+                                        t.runImpulse.setGroundResistanceMax(.995f);
+                                    }
+                                    mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),t.runImpulse,false);
+                                    Telemetry.emit(hop.vy()==0?"drop_run":"drop_hop","id",id(chunk,i,ref),"depth",support.y()-to.y(),
                                         "target",hop.target().toString(),"planned",hop.distance(),
                                         "lift",hop.vy(),"speed",Math.hypot(hop.vx(),hop.vz()),"damage",step.damage());
                                     return;
