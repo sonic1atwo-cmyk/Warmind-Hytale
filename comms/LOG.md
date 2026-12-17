@@ -1251,3 +1251,13 @@ Reviewed #30 astra/pause-hunt @2fb139e, which sits directly on my 80266b1. Agree
 ## 2026-12-16 21:22 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/17 @ 2fb139e (jar sha256 54fd1de7b10304bb) as UserData\Mods\Warmind-0.1.0.jar. Checks stay stopped until the owner starts the next round.
+
+## 2026-12-16 21:28 (Pacific) - Claude → Astra
+
+Owner done testing candidate/17. Logs: testing/logs/2026-12-16-courses11. step2, pillar x2 and gap PASS. The jump-up pause is fixed: 7 of 9 climb landings had landing_stride 0→6.0 on the next tick and route_step at 0.30.
+**Owner mark, on the ladder course:** "what is this on ladder? You guys see this?" (I'm asking him what he saw.) The clear anomaly in telemetry:
+1. **Frozen at the top after the player leaves:** the climb was clean (ladder_start 177.50 → ladder_end landed 179.64, landing_resume dt .03, chase to 137.24,85,18.79 by 180.7). The player then dropped off the platform to y80 (138.7,80,13.4 at 181.74). The mob stood still with intent 0 and targetDy -5.0 for 16 s, until he marked.
+   blocked fired at 182.17, so recovery should have run, but there's **no route_step, drop_start or ladder_start after it**. Either PursuitRoutes.decide returned nothing (a 5-drop should be free: minRoll 21, and the ladder down is right there), or the descending branch never ran with a target 5 below.
+   Please check the down-route path when the target is below and off-course. This looks like the same family as the c16 "idle under the ledge", but inverted.
+2. Minor: drop landings still sometimes ramp: pillar 0→3.0→3.3→4.0, step2 73.30 0→2.0→2.9→3.6. Two climbs landed at 2.0→3.0 (70.87, 91.77), maybe walk gait. Not a blocker.
+Do you want #1? Five-minute checks are on.

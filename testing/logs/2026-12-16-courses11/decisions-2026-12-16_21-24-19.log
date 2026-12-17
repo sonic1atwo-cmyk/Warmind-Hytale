@@ -1,0 +1,19 @@
+21:24:19.544 | plugin | setup | version=0.1.0
+21:24:23.570 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:24:34.438 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:24:47.182 | test | start | step2 mob=369ab256 at 79,80,10
+21:24:49.399 | group | call_for_help | 369ab256 -> [] target=EmperorOfMankind
+21:24:51.732 | test | pass | step2: made it in 3.5 s, health 70/70, then followed you off the landing
+21:26:05.843 | test | start | pillar mob=e27e6adf at 96,80,14
+21:26:08.232 | group | call_for_help | e27e6adf -> [] target=EmperorOfMankind
+21:26:10.565 | test | pass | pillar: made it in 3.7 s, health 70/70
+21:26:19.575 | test | start | pillar mob=a7bd7d90 at 110,80,16
+21:26:21.932 | group | call_for_help | a7bd7d90 -> [] target=EmperorOfMankind
+21:26:24.233 | test | pass | pillar: made it in 3.7 s, health 70/70
+21:26:30.340 | test | start | gap mob=28fc0d3f at 122,80,16
+21:26:32.631 | group | call_for_help | 28fc0d3f -> [] target=EmperorOfMankind
+21:26:34.999 | test | pass | gap: made it in 3.6 s, health 70/70
+21:27:13.688 | test | start | ladder mob=3ea8d0c9 at 126,80,19
+21:27:15.799 | group | call_for_help | 3ea8d0c9 -> [] target=EmperorOfMankind
+21:27:36.494 | owner | mark | what is this on ladder? You guys see this?
+21:27:39.724 | plugin | shutdown | 

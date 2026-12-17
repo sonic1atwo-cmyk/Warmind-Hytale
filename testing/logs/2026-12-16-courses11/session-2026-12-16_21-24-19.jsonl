@@ -1,0 +1,877 @@
+{"t":0.00,"ev":"session","warmind":"0.1.0"}
+{"t":4.04,"ev":"override","role":"Skeleton_Archer_Patrol","origin":"OURS","uri":"jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json"}
+{"t":6.64,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"other"}
+{"t":7.66,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":8.69,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":9.69,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":10.69,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":11.69,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":12.69,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":13.69,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":14.69,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":15.69,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":16.69,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":17.70,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":18.70,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":19.73,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":20.73,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":21.73,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":22.76,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":23.76,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":24.79,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":25.79,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":26.79,"ev":"player","world":"default","name":"EmperorOfMankind","x":77.41,"y":80.00,"z":14.17,"stance":"still"}
+{"t":27.57,"ev":"mark","note":"test step2"}
+{"t":27.65,"ev":"test_start","course":"step2","mob":"369ab256","role":"Skeleton_Fighter","ox":79,"oy":80,"oz":10,"blocks":1206}
+{"t":27.66,"ev":"seen","id":"369ab256","role":"Skeleton_Fighter","world":"default","x":82.50,"y":80.00,"z":14.50}
+{"t":27.66,"ev":"state","id":"369ab256","from":null,"to":"Idle.Default","x":82.50,"y":80.00,"z":14.50,"nearestPlayer":"EmperorOfMankind","nearestDist":5.10}
+{"t":27.66,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Idle.Default","x":82.50,"y":80.00,"z":14.50,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":5.10,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":27.80,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.50,"y":82.00,"z":14.50,"stance":"still"}
+{"t":28.67,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Idle.Default","x":82.50,"y":80.00,"z":14.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":7.28,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":28.80,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.50,"y":82.00,"z":14.50,"stance":"still"}
+{"t":29.07,"ev":"state","id":"369ab256","from":"Idle.Default","to":"Alerted.Default","x":82.50,"y":80.00,"z":14.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.28}
+{"t":29.07,"ev":"target","id":"369ab256","gained":"player:EmperorOfMankind","dist":7.28,"targetDy":2.00,"targetStance":"still","state":"Alerted.Default"}
+{"t":29.70,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Alerted.Default","x":82.50,"y":80.00,"z":14.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.28,"targetDy":2.00,"nearestDist":7.28,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":29.80,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.50,"y":82.00,"z":14.50,"stance":"still"}
+{"t":29.87,"ev":"state","id":"369ab256","from":"Alerted.Default","to":"Combat.Message","x":82.50,"y":80.00,"z":14.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.28}
+{"t":29.87,"ev":"call","id":"369ab256","role":"Skeleton_Fighter","target":"player:EmperorOfMankind","state":"Combat.Message","x":82.50,"y":80.00,"z":14.50,"candidates":0,"told":0,"receivers":""}
+{"t":29.97,"ev":"state","id":"369ab256","from":"Combat.Message","to":"Combat.Chase","x":82.50,"y":80.00,"z":14.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.28}
+{"t":30.11,"ev":"blocked","id":"369ab256","state":"Combat.Chase","following":false,"grounded":true,"controller":"Walk","x":82.61,"y":80.00,"z":14.48,"target":"player:EmperorOfMankind","targetDist":7.20,"targetDy":2.00,"intent":0.00,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":30.30,"ev":"unblocked","id":"369ab256","reason":"moved","after":1.23,"state":"Combat.Chase","x":83.11,"y":80.00,"z":14.49}
+{"t":30.60,"ev":"jump","id":"369ab256","gait":"sprint","planned":2.88,"rise":2.00,"gravity":32.00,"speed":6.52,"lift":11.59,"runUp":6.00}
+{"t":30.70,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":85.23,"y":81.05,"z":14.74,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":5.50,"targetDy":0.95,"nearestDist":5.41,"leashDist":2.93,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":30.84,"ev":"player","world":"default","name":"EmperorOfMankind","x":90.78,"y":82.00,"z":16.29,"stance":"run"}
+{"t":31.14,"ev":"jump_end","id":"369ab256","travel":3.23,"seconds":0.53,"peak":2.30,"rise":2.00,"steer":false,"external":5.47}
+{"t":31.17,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":4.21,"ground":true,"steer":true}
+{"t":31.17,"ev":"landing_resume","id":"369ab256","distance":4.21,"dt":0.03}
+{"t":31.20,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":5.88,"distance":4.12,"ground":true,"steer":true}
+{"t":31.24,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":6.00,"distance":4.02,"ground":true,"steer":true}
+{"t":31.27,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":6.00,"distance":3.92,"ground":true,"steer":true}
+{"t":31.30,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":6.00,"distance":3.83,"ground":true,"steer":true}
+{"t":31.34,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":6.00,"distance":3.74,"ground":true,"steer":true}
+{"t":31.37,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":6.00,"distance":3.65,"ground":true,"steer":true}
+{"t":31.40,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":6.00,"distance":3.55,"ground":true,"steer":true}
+{"t":31.44,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":6.00,"distance":3.46,"ground":true,"steer":true}
+{"t":31.44,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=16]","blocked":false,"damage":0.00}
+{"t":31.50,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":89.49,"y":82.00,"z":16.17}
+{"t":31.60,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=17]","blocked":false,"damage":0.00}
+{"t":31.74,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":90.58,"y":82.00,"z":16.93,"intent":0.94,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.89,"targetDy":-0.93,"nearestDist":2.72,"leashDist":8.67,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":31.77,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=91, y=82, z=17]","blocked":false,"damage":0.00}
+{"t":31.87,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.55,"y":80.00,"z":19.42,"stance":"run"}
+{"t":31.90,"ev":"route_step","id":"369ab256","move":"DROP","to":"Cell[x=91, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":31.97,"ev":"drop_start","id":"369ab256","depth":2,"preferJump":false,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":32.17,"ev":"state","id":"369ab256","from":"Combat.Chase","to":"Combat.Default","x":91.97,"y":81.83,"z":18.50,"nearestPlayer":"EmperorOfMankind","nearestDist":2.39}
+{"t":32.20,"ev":"test_end","course":"step2","mob":"369ab256","result":"PASS","why":"made it in 3.5 s, health 70/70, then followed you off the landing","elapsed":4.55,"x":13.04,"y":1.45,"z":8.69,"health":70.00,"grounded":false}
+{"t":32.37,"ev":"fall","id":"369ab256","drop":2.00,"speed":11.31,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":32.68,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":16.00}
+{"t":32.74,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":91.44,"y":80.00,"z":19.62,"intent":0.99,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.50,"targetDy":0.21,"nearestDist":2.49,"leashDist":10.31,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":32.87,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.89,"y":80.00,"z":19.38,"stance":"run"}
+{"t":33.74,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":89.75,"y":80.00,"z":18.30,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.10,"targetDy":2.00,"nearestDist":3.02,"leashDist":8.18,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":33.90,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.35,"y":82.00,"z":15.37,"stance":"run"}
+{"t":34.07,"ev":"state","id":"369ab256","from":"Combat.Default","to":"Combat.Chase","x":89.75,"y":80.00,"z":18.30,"nearestPlayer":"EmperorOfMankind","nearestDist":3.96}
+{"t":34.07,"ev":"ledge_runup","id":"369ab256","distance":3.52}
+{"t":34.17,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":89.70,"y":80.00,"z":18.30}
+{"t":34.77,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":89.64,"y":80.00,"z":20.21,"intent":1.27,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.05,"targetDy":2.00,"nearestDist":7.05,"leashDist":9.14,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":34.94,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.92,"y":82.00,"z":13.48,"stance":"run"}
+{"t":35.14,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":89.96,"y":80.00,"z":20.66}
+{"t":35.27,"ev":"jump","id":"369ab256","gait":"sprint","planned":2.88,"rise":2.00,"gravity":32.00,"speed":6.52,"lift":11.59,"runUp":6.00}
+{"t":35.77,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":89.46,"y":82.06,"z":17.33,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":5.47,"targetDy":-0.06,"nearestDist":5.36,"leashDist":7.79,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":35.80,"ev":"jump_end","id":"369ab256","travel":3.23,"seconds":0.53,"peak":2.30,"rise":2.00,"steer":false,"external":5.47}
+{"t":35.84,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":-0.00,"distance":5.52,"ground":true,"steer":true}
+{"t":35.84,"ev":"landing_resume","id":"369ab256","distance":5.52,"dt":0.03}
+{"t":35.87,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":6.00,"distance":5.44,"ground":true,"steer":true}
+{"t":35.90,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":6.00,"distance":5.36,"ground":true,"steer":true}
+{"t":35.94,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":6.00,"distance":5.28,"ground":true,"steer":true}
+{"t":35.94,"ev":"player","world":"default","name":"EmperorOfMankind","x":87.83,"y":82.00,"z":11.49,"stance":"run"}
+{"t":35.97,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":6.00,"distance":5.20,"ground":true,"steer":true}
+{"t":36.00,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":6.00,"distance":5.11,"ground":true,"steer":true}
+{"t":36.04,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":6.00,"distance":5.01,"ground":true,"steer":true}
+{"t":36.07,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":6.00,"distance":4.91,"ground":true,"steer":true}
+{"t":36.10,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":6.00,"distance":4.80,"ground":true,"steer":true}
+{"t":36.10,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=82, z=15]","blocked":false,"damage":0.00}
+{"t":36.14,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=82, z=14]","blocked":false,"damage":0.00}
+{"t":36.27,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=82, z=13]","blocked":false,"damage":0.00}
+{"t":36.44,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=82, z=12]","blocked":false,"damage":0.00}
+{"t":36.60,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=82, z=11]","blocked":false,"damage":0.00}
+{"t":36.77,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":88.50,"y":82.00,"z":11.87,"intent":2.18,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.65,"targetDy":-2.00,"nearestDist":3.58,"leashDist":6.85,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":36.77,"ev":"route_step","id":"369ab256","move":"DROP","to":"Cell[x=88, y=80, z=10]","blocked":false,"damage":0.00}
+{"t":36.77,"ev":"drop_start","id":"369ab256","depth":2,"preferJump":false,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":36.90,"ev":"drop_run","id":"369ab256","depth":2,"target":"Cell[x=88, y=80, z=10]","planned":0.67,"runUp":5.95,"approachSeconds":0.13,"lift":0.00,"speed":0.85,"damage":0.00}
+{"t":36.94,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.20,"y":80.00,"z":8.35,"stance":"run"}
+{"t":37.74,"ev":"fall","id":"369ab256","drop":2.00,"speed":11.31,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":37.77,"ev":"drop_end","id":"369ab256","travel":0.56,"seconds":0.87,"peak":0.00,"rise":-2.00,"steer":false,"external":12.80}
+{"t":37.80,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":88.50,"y":80.00,"z":10.51,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.75,"targetDy":0.00,"nearestDist":3.69,"leashDist":7.21,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":37.80,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":3.75,"ground":true,"steer":true}
+{"t":37.80,"ev":"landing_resume","id":"369ab256","distance":3.75,"dt":0.03}
+{"t":37.84,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":4.11,"distance":3.68,"ground":true,"steer":true}
+{"t":37.87,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":4.70,"distance":3.59,"ground":true,"steer":true}
+{"t":37.90,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":5.21,"distance":3.49,"ground":true,"steer":true}
+{"t":37.94,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":5.60,"distance":3.36,"ground":true,"steer":true}
+{"t":37.97,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":5.87,"distance":3.19,"ground":true,"steer":true}
+{"t":37.97,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.10,"y":80.00,"z":8.74,"stance":"sprint"}
+{"t":38.00,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":5.99,"distance":3.02,"ground":true,"steer":true}
+{"t":38.04,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":5.99,"distance":2.83,"ground":true,"steer":true}
+{"t":38.07,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":5.98,"distance":2.65,"ground":true,"steer":true}
+{"t":38.07,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=80, z=9]","blocked":false,"damage":0.00}
+{"t":38.10,"ev":"state","id":"369ab256","from":"Combat.Chase","to":"Combat.Default","x":89.84,"y":80.00,"z":9.56,"nearestPlayer":"EmperorOfMankind","nearestDist":2.45}
+{"t":38.80,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":91.35,"y":80.00,"z":10.56,"intent":0.65,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.93,"targetDy":2.00,"nearestDist":2.83,"leashDist":9.69,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":38.97,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.90,"y":82.00,"z":12.90,"stance":"run"}
+{"t":39.17,"ev":"state","id":"369ab256","from":"Combat.Default","to":"Combat.Chase","x":91.52,"y":80.00,"z":10.70,"nearestPlayer":"EmperorOfMankind","nearestDist":3.88}
+{"t":39.37,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":91.52,"y":80.00,"z":10.70}
+{"t":39.84,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":91.63,"y":80.00,"z":10.69,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":8.39,"targetDy":2.70,"nearestDist":8.07,"leashDist":9.89,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":40.00,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.39,"y":83.81,"z":19.58,"stance":"sprint"}
+{"t":40.24,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":93.02,"y":80.00,"z":10.55}
+{"t":40.40,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=11]","blocked":false,"damage":0.00}
+{"t":40.64,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=12]","blocked":false,"damage":0.00}
+{"t":40.80,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=13]","blocked":false,"damage":0.00}
+{"t":40.84,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":93.47,"y":80.00,"z":12.22,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":9.52,"targetDy":0.00,"nearestDist":9.44,"leashDist":11.21,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":40.97,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=14]","blocked":false,"damage":0.00}
+{"t":41.04,"ev":"player","world":"default","name":"EmperorOfMankind","x":90.80,"y":80.00,"z":21.88,"stance":"run"}
+{"t":41.14,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=15]","blocked":false,"damage":0.00}
+{"t":41.30,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=16]","blocked":false,"damage":0.00}
+{"t":41.47,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=17]","blocked":false,"damage":0.00}
+{"t":41.64,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":41.80,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=92, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":41.87,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":93.30,"y":80.00,"z":18.20,"intent":0.50,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.96,"targetDy":0.00,"nearestDist":6.93,"leashDist":11.41,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":42.00,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=91, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":42.04,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.22,"y":80.00,"z":23.03,"stance":"run"}
+{"t":42.17,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":42.34,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=89, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":42.44,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":90.31,"y":80.00,"z":18.50}
+{"t":42.50,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":42.67,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=80, z=19]","blocked":false,"damage":0.00}
+{"t":42.80,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=87, y=80, z=19]","blocked":false,"damage":0.00}
+{"t":42.90,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":88.62,"y":80.00,"z":19.08,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.10,"targetDy":0.00,"nearestDist":2.95,"leashDist":7.64,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":43.04,"ev":"player","world":"default","name":"EmperorOfMankind","x":85.23,"y":80.00,"z":17.46,"stance":"sprint"}
+{"t":43.17,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=19]","blocked":false,"damage":0.00}
+{"t":43.40,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=85, y=80, z=19]","blocked":false,"damage":0.00}
+{"t":43.44,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":43.54,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=17]","blocked":false,"damage":0.00}
+{"t":43.70,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=16]","blocked":false,"damage":0.00}
+{"t":43.94,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":86.51,"y":80.00,"z":17.67,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.14,"targetDy":2.54,"nearestDist":5.87,"leashDist":5.11,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":44.07,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.14,"y":83.58,"z":11.76,"stance":"sprint"}
+{"t":44.54,"ev":"player_jump","gait":2,"distance":4.03,"height":1.92,"seconds":0.63}
+{"t":44.77,"ev":"blocked","id":"369ab256","state":"Combat.Chase","following":false,"grounded":true,"controller":"Walk","x":86.51,"y":80.00,"z":17.67,"target":"player:EmperorOfMankind","targetDist":8.54,"targetDy":2.00,"intent":0.00,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":44.97,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":86.51,"y":80.00,"z":17.67,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":9.09,"targetDy":2.00,"nearestDist":9.03,"leashDist":5.11,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":45.04,"ev":"ledge_runup","id":"369ab256","distance":8.93}
+{"t":45.10,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.29,"y":82.00,"z":10.82,"stance":"still"}
+{"t":45.34,"ev":"unblocked","id":"369ab256","reason":"moved","after":1.60,"state":"Combat.Chase","x":86.16,"y":80.00,"z":17.32}
+{"t":46.00,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":84.77,"y":80.00,"z":15.66}
+{"t":46.00,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":84.77,"y":80.00,"z":15.66,"intent":2.62,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":9.19,"targetDy":2.00,"nearestDist":9.19,"leashDist":2.55,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":46.04,"ev":"jump","id":"369ab256","gait":"sprint","planned":2.88,"rise":2.00,"gravity":32.00,"speed":6.52,"lift":11.59,"runUp":5.74}
+{"t":46.14,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.32,"y":82.00,"z":10.82,"stance":"still"}
+{"t":46.57,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":87.66,"y":82.00,"z":13.84}
+{"t":46.57,"ev":"jump_end","id":"369ab256","travel":3.23,"seconds":0.53,"peak":2.30,"rise":2.00,"steer":false,"external":5.47}
+{"t":46.60,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":5.58,"ground":true,"steer":true}
+{"t":46.60,"ev":"landing_resume","id":"369ab256","distance":5.58,"dt":0.03}
+{"t":46.64,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":6.00,"distance":5.41,"ground":true,"steer":true}
+{"t":46.67,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":6.00,"distance":5.26,"ground":true,"steer":true}
+{"t":46.70,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":6.00,"distance":5.12,"ground":true,"steer":true}
+{"t":46.74,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":6.00,"distance":4.99,"ground":true,"steer":true}
+{"t":46.77,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":6.00,"distance":4.88,"ground":true,"steer":true}
+{"t":46.80,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":6.00,"distance":4.77,"ground":true,"steer":true}
+{"t":46.84,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":6.00,"distance":4.67,"ground":true,"steer":true}
+{"t":46.87,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":6.00,"distance":4.57,"ground":true,"steer":true}
+{"t":46.87,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=13]","blocked":true,"damage":0.00}
+{"t":47.04,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":89.98,"y":82.00,"z":13.32,"intent":0.95,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.46,"targetDy":-0.09,"nearestDist":4.36,"leashDist":7.83,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":47.07,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=91, y=82, z=13]","blocked":true,"damage":0.00}
+{"t":47.14,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":90.56,"y":82.00,"z":13.42}
+{"t":47.14,"ev":"player","world":"default","name":"EmperorOfMankind","x":93.93,"y":81.51,"z":10.67,"stance":"run"}
+{"t":47.24,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=92, y=82, z=13]","blocked":true,"damage":0.00}
+{"t":47.40,"ev":"route_step","id":"369ab256","move":"DROP","to":"Cell[x=93, y=80, z=13]","blocked":true,"damage":0.00}
+{"t":47.40,"ev":"drop_start","id":"369ab256","depth":2,"preferJump":false,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":47.54,"ev":"drop_run","id":"369ab256","depth":2,"target":"Cell[x=93, y=80, z=13]","planned":0.64,"runUp":3.52,"approachSeconds":0.13,"lift":0.00,"speed":0.85,"damage":0.00}
+{"t":48.07,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":93.37,"y":81.79,"z":13.50}
+{"t":48.07,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":93.37,"y":81.79,"z":13.50,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":5.19,"targetDy":-1.79,"nearestDist":5.10,"leashDist":11.06,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":48.17,"ev":"player","world":"default","name":"EmperorOfMankind","x":95.68,"y":80.00,"z":8.85,"stance":"run"}
+{"t":48.30,"ev":"fall","id":"369ab256","drop":2.00,"speed":11.31,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":48.34,"ev":"drop_end","id":"369ab256","travel":0.53,"seconds":0.80,"peak":0.00,"rise":-2.00,"steer":false,"external":12.80}
+{"t":48.37,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":5.77,"ground":true,"steer":true}
+{"t":48.37,"ev":"landing_resume","id":"369ab256","distance":5.77,"dt":0.03}
+{"t":48.40,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":1.20,"distance":5.84,"ground":true,"steer":true}
+{"t":48.44,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":6.00,"distance":5.75,"ground":true,"steer":true}
+{"t":48.47,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":6.00,"distance":5.65,"ground":true,"steer":true}
+{"t":48.50,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":6.00,"distance":5.56,"ground":true,"steer":true}
+{"t":48.54,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":6.00,"distance":5.47,"ground":true,"steer":true}
+{"t":48.57,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":6.00,"distance":5.37,"ground":true,"steer":true}
+{"t":48.60,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":6.00,"distance":5.26,"ground":true,"steer":true}
+{"t":48.64,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":6.00,"distance":5.13,"ground":true,"steer":true}
+{"t":48.64,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=94, y=80, z=12]","blocked":true,"damage":0.00}
+{"t":48.67,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=94, y=80, z=11]","blocked":true,"damage":0.00}
+{"t":48.74,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=94, y=80, z=10]","blocked":true,"damage":0.00}
+{"t":48.90,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":94.43,"y":80.00,"z":10.86}
+{"t":48.90,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=94, y=80, z=9]","blocked":true,"damage":0.00}
+{"t":49.07,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":94.48,"y":80.00,"z":9.86,"intent":2.67,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.20,"targetDy":0.00,"nearestDist":3.20,"leashDist":12.85,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":49.07,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=94, y=80, z=8]","blocked":true,"damage":0.00}
+{"t":49.17,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=9]","blocked":true,"damage":0.00}
+{"t":49.17,"ev":"player","world":"default","name":"EmperorOfMankind","x":93.00,"y":80.00,"z":6.98,"stance":"sprint"}
+{"t":49.37,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=8]","blocked":true,"damage":0.00}
+{"t":49.47,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=7]","blocked":true,"damage":0.00}
+{"t":49.50,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=92, y=80, z=8]","blocked":true,"damage":0.00}
+{"t":49.64,"ev":"state","id":"369ab256","from":"Combat.Chase","to":"Combat.Default","x":92.86,"y":80.00,"z":8.55,"nearestPlayer":"EmperorOfMankind","nearestDist":2.38}
+{"t":50.10,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":91.98,"y":80.00,"z":9.03,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.87,"targetDy":2.05,"nearestDist":3.79,"leashDist":10.94,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":50.20,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.93,"y":82.00,"z":10.95,"stance":"sprint"}
+{"t":50.67,"ev":"state","id":"369ab256","from":"Combat.Default","to":"Combat.Chase","x":89.92,"y":80.00,"z":10.70,"nearestPlayer":"EmperorOfMankind","nearestDist":3.87}
+{"t":51.07,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":89.92,"y":80.00,"z":10.70}
+{"t":51.10,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":89.92,"y":80.00,"z":10.70,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.61,"targetDy":2.00,"nearestDist":6.40,"leashDist":8.34,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":51.20,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.06,"y":82.00,"z":17.26,"stance":"run"}
+{"t":51.47,"ev":"ledge_runup","id":"369ab256","distance":7.35}
+{"t":51.74,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":89.54,"y":80.00,"z":10.17}
+{"t":51.80,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=80, z=10]","blocked":false,"damage":0.00}
+{"t":51.90,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=87, y=80, z=10]","blocked":false,"damage":0.00}
+{"t":52.07,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=10]","blocked":false,"damage":0.00}
+{"t":52.14,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":87.50,"y":80.00,"z":10.48,"intent":1.05,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":9.58,"targetDy":0.00,"nearestDist":9.51,"leashDist":6.42,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":52.24,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=11]","blocked":false,"damage":0.00}
+{"t":52.24,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.88,"y":80.00,"z":20.20,"stance":"run"}
+{"t":52.50,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=12]","blocked":false,"damage":0.00}
+{"t":52.67,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=13]","blocked":false,"damage":0.00}
+{"t":52.87,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=13]","blocked":false,"damage":0.00}
+{"t":52.97,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":86.51,"y":80.00,"z":12.76}
+{"t":53.10,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=14]","blocked":false,"damage":0.00}
+{"t":53.14,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":86.51,"y":80.00,"z":13.09,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":10.57,"targetDy":0.16,"nearestDist":10.46,"leashDist":4.25,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":53.17,"ev":"player_jump","gait":1,"distance":2.45,"height":2.04,"seconds":0.67}
+{"t":53.27,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.95,"y":80.00,"z":23.33,"stance":"run"}
+{"t":53.37,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=15]","blocked":false,"damage":0.00}
+{"t":53.57,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=16]","blocked":false,"damage":0.00}
+{"t":53.74,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=17]","blocked":false,"damage":0.00}
+{"t":53.90,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=86, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":54.07,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=87, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":54.14,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":86.70,"y":80.00,"z":18.31,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.06,"targetDy":1.82,"nearestDist":5.97,"leashDist":5.67,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":54.20,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":54.28,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.66,"y":82.00,"z":18.21,"stance":"sprint"}
+{"t":55.14,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":87.29,"y":80.00,"z":18.41,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.07,"targetDy":2.00,"nearestDist":6.05,"leashDist":6.18,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":55.17,"ev":"blocked","id":"369ab256","state":"Combat.Chase","following":false,"grounded":true,"controller":"Walk","x":87.29,"y":80.00,"z":18.41,"target":"player:EmperorOfMankind","targetDist":6.10,"targetDy":2.00,"intent":0.00,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":55.30,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.20,"y":82.00,"z":13.84,"stance":"run"}
+{"t":55.34,"ev":"ledge_runup","id":"369ab256","distance":6.10}
+{"t":55.50,"ev":"unblocked","id":"369ab256","reason":"moved","after":1.33,"state":"Combat.Chase","x":87.41,"y":80.00,"z":18.53}
+{"t":56.10,"ev":"jump","id":"369ab256","gait":"sprint","planned":2.88,"rise":2.00,"gravity":32.00,"speed":6.52,"lift":11.59,"runUp":6.00}
+{"t":56.17,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":89.35,"y":80.74,"z":19.71,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.50,"targetDy":1.26,"nearestDist":7.50,"leashDist":8.64,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":56.34,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.16,"y":82.00,"z":12.54,"stance":"still"}
+{"t":56.64,"ev":"jump_end","id":"369ab256","travel":3.23,"seconds":0.53,"peak":2.30,"rise":2.00,"steer":false,"external":5.47}
+{"t":56.67,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":4.77,"ground":true,"steer":true}
+{"t":56.67,"ev":"landing_resume","id":"369ab256","distance":4.77,"dt":0.03}
+{"t":56.70,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":6.00,"distance":4.64,"ground":true,"steer":true}
+{"t":56.74,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":6.00,"distance":4.52,"ground":true,"steer":true}
+{"t":56.77,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":6.00,"distance":4.41,"ground":true,"steer":true}
+{"t":56.80,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":6.00,"distance":4.31,"ground":true,"steer":true}
+{"t":56.84,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":6.00,"distance":4.22,"ground":true,"steer":true}
+{"t":56.87,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":6.00,"distance":4.13,"ground":true,"steer":true}
+{"t":56.90,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":6.00,"distance":4.04,"ground":true,"steer":true}
+{"t":56.94,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":6.00,"distance":3.95,"ground":true,"steer":true}
+{"t":56.94,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=14]","blocked":true,"damage":0.00}
+{"t":57.04,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=13]","blocked":true,"damage":0.00}
+{"t":57.17,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":90.48,"y":82.00,"z":14.04,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.35,"targetDy":0.00,"nearestDist":3.24,"leashDist":8.24,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":57.20,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=12]","blocked":true,"damage":0.00}
+{"t":57.34,"ev":"player","world":"default","name":"EmperorOfMankind","x":90.88,"y":81.60,"z":10.16,"stance":"run"}
+{"t":57.40,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=11]","blocked":false,"damage":0.00}
+{"t":57.54,"ev":"route_step","id":"369ab256","move":"DROP","to":"Cell[x=90, y=80, z=10]","blocked":false,"damage":0.00}
+{"t":57.54,"ev":"drop_start","id":"369ab256","depth":2,"preferJump":false,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":57.67,"ev":"drop_run","id":"369ab256","depth":2,"target":"Cell[x=90, y=80, z=10]","planned":0.65,"runUp":5.95,"approachSeconds":0.13,"lift":0.00,"speed":0.85,"damage":0.00}
+{"t":57.87,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":90.50,"y":82.00,"z":10.89}
+{"t":58.17,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":90.50,"y":82.00,"z":10.66,"intent":1.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.67,"targetDy":-2.00,"nearestDist":3.58,"leashDist":9.10,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":58.37,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.83,"y":80.00,"z":6.96,"stance":"run"}
+{"t":58.50,"ev":"fall","id":"369ab256","drop":2.00,"speed":11.31,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":58.54,"ev":"drop_end","id":"369ab256","travel":0.56,"seconds":0.87,"peak":0.00,"rise":-2.00,"steer":false,"external":12.80}
+{"t":58.57,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":-0.00,"distance":4.29,"ground":true,"steer":true}
+{"t":58.57,"ev":"landing_resume","id":"369ab256","distance":4.29,"dt":0.03}
+{"t":58.60,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":6.00,"distance":4.21,"ground":true,"steer":true}
+{"t":58.64,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":6.00,"distance":4.13,"ground":true,"steer":true}
+{"t":58.67,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":6.00,"distance":4.04,"ground":true,"steer":true}
+{"t":58.70,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":6.00,"distance":3.95,"ground":true,"steer":true}
+{"t":58.74,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":6.00,"distance":3.84,"ground":true,"steer":true}
+{"t":58.77,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":6.00,"distance":3.73,"ground":true,"steer":true}
+{"t":58.80,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":6.00,"distance":3.61,"ground":true,"steer":true}
+{"t":58.84,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":6.00,"distance":3.47,"ground":true,"steer":true}
+{"t":58.84,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=80, z=7]","blocked":false,"damage":0.00}
+{"t":59.00,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=80, z=6]","blocked":false,"damage":0.00}
+{"t":59.04,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=89, y=80, z=7]","blocked":false,"damage":0.00}
+{"t":59.20,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":89.93,"y":80.00,"z":6.93,"intent":0.93,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.70,"targetDy":0.00,"nearestDist":2.62,"leashDist":10.60,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":59.20,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=80, z=6]","blocked":false,"damage":0.00}
+{"t":59.27,"ev":"state","id":"369ab256","from":"Combat.Chase","to":"Combat.Default","x":89.56,"y":80.00,"z":6.77,"nearestPlayer":"EmperorOfMankind","nearestDist":2.41}
+{"t":59.40,"ev":"player","world":"default","name":"EmperorOfMankind","x":87.19,"y":80.00,"z":8.20,"stance":"sprint"}
+{"t":60.20,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":88.43,"y":80.00,"z":9.68,"intent":0.84,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.04,"targetDy":2.00,"nearestDist":2.89,"leashDist":7.64,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":60.44,"ev":"player","world":"default","name":"EmperorOfMankind","x":87.52,"y":82.00,"z":13.36,"stance":"sprint"}
+{"t":60.60,"ev":"state","id":"369ab256","from":"Combat.Default","to":"Combat.Chase","x":88.15,"y":80.00,"z":10.70,"nearestPlayer":"EmperorOfMankind","nearestDist":3.97}
+{"t":60.90,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":88.15,"y":80.00,"z":10.70}
+{"t":61.24,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":88.08,"y":80.00,"z":10.69,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.72,"targetDy":2.00,"nearestDist":6.64,"leashDist":6.76,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":61.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.27,"y":82.00,"z":17.59,"stance":"still"}
+{"t":61.67,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":86.91,"y":80.00,"z":10.55}
+{"t":62.27,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":86.50,"y":80.00,"z":12.07,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.62,"targetDy":2.00,"nearestDist":6.60,"leashDist":4.68,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":62.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":90.32,"y":82.00,"z":17.39,"stance":"run"}
+{"t":62.80,"ev":"ledge_runup","id":"369ab256","distance":5.86}
+{"t":63.27,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":85.69,"y":80.00,"z":15.33,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.86,"targetDy":2.00,"nearestDist":6.86,"leashDist":3.29,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":63.30,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":85.57,"y":80.00,"z":15.45}
+{"t":63.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.20,"y":82.00,"z":15.20,"stance":"run"}
+{"t":64.10,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":85.91,"y":80.00,"z":16.88}
+{"t":64.28,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":86.24,"y":80.00,"z":17.81,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.08,"targetDy":2.00,"nearestDist":7.08,"leashDist":5.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":64.50,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.34,"y":82.00,"z":13.32,"stance":"still"}
+{"t":65.30,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":90.79,"y":80.00,"z":18.50,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":5.58,"targetDy":2.00,"nearestDist":5.58,"leashDist":9.20,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":65.37,"ev":"ledge_runup","id":"369ab256","distance":5.18}
+{"t":65.54,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.34,"y":82.00,"z":13.32,"stance":"still"}
+{"t":66.24,"ev":"jump","id":"369ab256","gait":"sprint","planned":2.88,"rise":2.00,"gravity":32.00,"speed":6.52,"lift":11.59,"runUp":6.00}
+{"t":66.34,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":91.15,"y":81.05,"z":19.77,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.53,"targetDy":0.95,"nearestDist":6.53,"leashDist":10.19,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":66.57,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.34,"y":82.00,"z":13.32,"stance":"still"}
+{"t":66.77,"ev":"jump_end","id":"369ab256","travel":3.23,"seconds":0.53,"peak":2.30,"rise":2.00,"steer":false,"external":5.47}
+{"t":66.80,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":3.98,"ground":true,"steer":true}
+{"t":66.80,"ev":"landing_resume","id":"369ab256","distance":3.98,"dt":0.03}
+{"t":66.84,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":6.00,"distance":3.84,"ground":true,"steer":true}
+{"t":66.87,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":6.00,"distance":3.71,"ground":true,"steer":true}
+{"t":66.90,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":6.00,"distance":3.60,"ground":true,"steer":true}
+{"t":66.94,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":6.00,"distance":3.49,"ground":true,"steer":true}
+{"t":66.97,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":6.00,"distance":3.40,"ground":true,"steer":true}
+{"t":67.00,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":6.00,"distance":3.30,"ground":true,"steer":true}
+{"t":67.04,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":6.00,"distance":3.22,"ground":true,"steer":true}
+{"t":67.07,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":6.00,"distance":3.13,"ground":true,"steer":true}
+{"t":67.07,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=91, y=82, z=14]","blocked":false,"damage":0.00}
+{"t":67.20,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=91, y=82, z=13]","blocked":false,"damage":0.00}
+{"t":67.34,"ev":"state","id":"369ab256","from":"Combat.Chase","to":"Combat.Default","x":91.47,"y":82.00,"z":14.01,"nearestPlayer":"EmperorOfMankind","nearestDist":2.37}
+{"t":67.34,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":91.47,"y":82.00,"z":14.01,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.49,"targetDy":0.00,"nearestDist":2.37,"leashDist":9.21,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":67.57,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.31,"y":82.00,"z":10.77,"stance":"run"}
+{"t":68.37,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":90.69,"y":82.00,"z":10.70,"intent":0.64,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.92,"targetDy":-2.00,"nearestDist":2.84,"leashDist":9.24,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":68.57,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.06,"y":80.00,"z":8.45,"stance":"run"}
+{"t":68.64,"ev":"fall","id":"369ab256","drop":2.00,"speed":11.31,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":69.00,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":16.00}
+{"t":69.37,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":89.29,"y":80.00,"z":9.13,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":1.99,"targetDy":0.00,"nearestDist":1.99,"leashDist":8.66,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":69.57,"ev":"player","world":"default","name":"EmperorOfMankind","x":87.69,"y":81.67,"z":10.65,"stance":"sprint"}
+{"t":70.14,"ev":"pause","id":"369ab256","state":"Combat.Default","following":false,"x":89.11,"y":80.00,"z":9.25}
+{"t":70.17,"ev":"state","id":"369ab256","from":"Combat.Default","to":"Combat.Chase","x":89.11,"y":80.00,"z":9.25,"nearestPlayer":"EmperorOfMankind","nearestDist":3.97}
+{"t":70.34,"ev":"jump","id":"369ab256","gait":"run","planned":2.01,"rise":2.00,"gravity":32.00,"speed":4.55,"lift":11.59,"runUp":1.67}
+{"t":70.37,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":89.05,"y":80.39,"z":9.56,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.84,"targetDy":1.61,"nearestDist":4.64,"leashDist":8.22,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":70.57,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.12,"y":82.00,"z":15.38,"stance":"sprint"}
+{"t":70.87,"ev":"jump_end","id":"369ab256","travel":2.25,"seconds":0.53,"peak":2.30,"rise":2.00,"steer":false,"external":5.47}
+{"t":70.90,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":5.39,"ground":true,"steer":true}
+{"t":70.90,"ev":"landing_resume","id":"369ab256","distance":5.39,"dt":0.03}
+{"t":70.94,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":2.00,"distance":5.40,"ground":true,"steer":true}
+{"t":70.97,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":2.33,"distance":5.40,"ground":true,"steer":true}
+{"t":71.00,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":2.67,"distance":5.39,"ground":true,"steer":true}
+{"t":71.04,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":3.00,"distance":5.37,"ground":true,"steer":true}
+{"t":71.07,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":3.33,"distance":5.35,"ground":true,"steer":true}
+{"t":71.10,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":3.67,"distance":5.31,"ground":true,"steer":true}
+{"t":71.14,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":4.00,"distance":5.26,"ground":true,"steer":true}
+{"t":71.17,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":4.33,"distance":5.20,"ground":true,"steer":true}
+{"t":71.17,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=82, z=13]","blocked":false,"damage":0.00}
+{"t":71.27,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":88.78,"y":82.00,"z":12.96}
+{"t":71.30,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=82, z=14]","blocked":false,"damage":0.00}
+{"t":71.40,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":88.59,"y":82.00,"z":13.72,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.47,"targetDy":0.00,"nearestDist":4.42,"leashDist":6.46,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":71.47,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=82, z=15]","blocked":false,"damage":0.00}
+{"t":71.50,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=89, y=82, z=14]","blocked":false,"damage":0.00}
+{"t":71.60,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.39,"y":82.00,"z":17.80,"stance":"run"}
+{"t":71.67,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=15]","blocked":false,"damage":0.00}
+{"t":71.84,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=16]","blocked":false,"damage":0.00}
+{"t":72.10,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=91, y=82, z=16]","blocked":false,"damage":0.00}
+{"t":72.14,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=92, y=82, z=16]","blocked":false,"damage":0.00}
+{"t":72.30,"ev":"route_step","id":"369ab256","move":"DROP","to":"Cell[x=93, y=80, z=16]","blocked":false,"damage":0.00}
+{"t":72.30,"ev":"drop_start","id":"369ab256","depth":2,"preferJump":false,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":72.40,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":92.74,"y":82.00,"z":16.56,"intent":0.85,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.15,"targetDy":-2.00,"nearestDist":3.01,"leashDist":10.63,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":72.44,"ev":"drop_run","id":"369ab256","depth":2,"target":"Cell[x=93, y=80, z=16]","planned":0.66,"runUp":2.43,"approachSeconds":0.13,"lift":0.00,"speed":0.85,"damage":0.00}
+{"t":72.64,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.60,"y":80.00,"z":18.79,"stance":"run"}
+{"t":73.27,"ev":"fall","id":"369ab256","drop":2.00,"speed":11.31,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":73.30,"ev":"drop_end","id":"369ab256","travel":0.56,"seconds":0.87,"peak":0.00,"rise":-2.00,"steer":false,"external":12.80}
+{"t":73.34,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":4.70,"ground":true,"steer":true}
+{"t":73.34,"ev":"landing_resume","id":"369ab256","distance":4.70,"dt":0.03}
+{"t":73.37,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":2.02,"distance":4.72,"ground":true,"steer":true}
+{"t":73.40,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":2.86,"distance":4.70,"ground":true,"steer":true}
+{"t":73.44,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":94.05,"y":80.00,"z":16.74,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.66,"targetDy":0.00,"nearestDist":4.58,"leashDist":11.77,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":73.44,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":3.63,"distance":4.66,"ground":true,"steer":true}
+{"t":73.47,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":4.34,"distance":4.61,"ground":true,"steer":true}
+{"t":73.50,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":4.95,"distance":4.53,"ground":true,"steer":true}
+{"t":73.54,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":5.45,"distance":4.44,"ground":true,"steer":true}
+{"t":73.57,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":5.79,"distance":4.32,"ground":true,"steer":true}
+{"t":73.60,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":5.98,"distance":4.17,"ground":true,"steer":true}
+{"t":73.60,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=17]","blocked":false,"damage":0.00}
+{"t":73.64,"ev":"player","world":"default","name":"EmperorOfMankind","x":93.80,"y":80.00,"z":21.78,"stance":"sprint"}
+{"t":73.70,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":73.77,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=93, y=80, z=19]","blocked":false,"damage":0.00}
+{"t":73.94,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=92, y=80, z=19]","blocked":false,"damage":0.00}
+{"t":73.97,"ev":"state","id":"369ab256","from":"Combat.Chase","to":"Combat.Default","x":93.24,"y":80.00,"z":19.38,"nearestPlayer":"EmperorOfMankind","nearestDist":2.42}
+{"t":74.44,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":92.28,"y":80.00,"z":19.60,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.72,"targetDy":2.02,"nearestDist":3.52,"leashDist":11.03,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":74.64,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.22,"y":81.77,"z":18.33,"stance":"sprint"}
+{"t":74.87,"ev":"player_jump","gait":2,"distance":4.17,"height":2.08,"seconds":0.70}
+{"t":75.37,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":15.00}
+{"t":75.44,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":88.62,"y":80.00,"z":18.62,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.83,"targetDy":2.01,"nearestDist":2.83,"leashDist":7.38,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":75.64,"ev":"player","world":"default","name":"EmperorOfMankind","x":87.27,"y":82.00,"z":16.79,"stance":"sprint"}
+{"t":75.94,"ev":"state","id":"369ab256","from":"Combat.Default","to":"Combat.Chase","x":88.62,"y":80.00,"z":18.62,"nearestPlayer":"EmperorOfMankind","nearestDist":3.93}
+{"t":75.94,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":88.62,"y":80.00,"z":18.62}
+{"t":75.94,"ev":"ledge_runup","id":"369ab256","distance":3.54}
+{"t":76.47,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":88.35,"y":80.00,"z":18.73,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.43,"targetDy":3.77,"nearestDist":7.36,"leashDist":7.22,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":76.67,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.04,"y":82.72,"z":12.32,"stance":"run"}
+{"t":76.77,"ev":"player_jump","gait":2,"distance":2.72,"height":1.84,"seconds":0.60}
+{"t":77.00,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":86.85,"y":80.00,"z":18.54}
+{"t":77.50,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":86.50,"y":80.00,"z":17.73,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":8.05,"targetDy":2.00,"nearestDist":8.05,"leashDist":5.14,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":77.67,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.62,"y":82.00,"z":11.85,"stance":"still"}
+{"t":78.17,"ev":"ledge_runup","id":"369ab256","distance":5.77}
+{"t":78.50,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":86.08,"y":80.00,"z":14.06,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.29,"targetDy":2.00,"nearestDist":6.29,"leashDist":3.61,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":78.67,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":85.57,"y":80.00,"z":13.55}
+{"t":78.67,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.62,"y":82.00,"z":11.85,"stance":"still"}
+{"t":79.14,"ev":"jump","id":"369ab256","gait":"sprint","planned":2.75,"rise":2.00,"gravity":32.00,"speed":6.23,"lift":11.59,"runUp":6.00}
+{"t":79.54,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":87.24,"y":82.29,"z":12.20,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.50,"targetDy":-0.29,"nearestDist":4.46,"leashDist":5.74,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":79.67,"ev":"jump_end","id":"369ab256","travel":3.09,"seconds":0.53,"peak":2.30,"rise":2.00,"steer":false,"external":5.47}
+{"t":79.70,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":4.15,"ground":true,"steer":true}
+{"t":79.70,"ev":"landing_resume","id":"369ab256","distance":4.15,"dt":0.03}
+{"t":79.70,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.11,"y":82.00,"z":11.95,"stance":"run"}
+{"t":79.74,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":6.00,"distance":4.06,"ground":true,"steer":true}
+{"t":79.77,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":6.00,"distance":3.97,"ground":true,"steer":true}
+{"t":79.80,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":5.80,"distance":3.88,"ground":true,"steer":true}
+{"t":79.84,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":5.99,"distance":3.80,"ground":true,"steer":true}
+{"t":79.87,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":6.00,"distance":3.71,"ground":true,"steer":true}
+{"t":79.90,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":6.00,"distance":3.63,"ground":true,"steer":true}
+{"t":79.94,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":6.00,"distance":3.54,"ground":true,"steer":true}
+{"t":79.97,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":6.00,"distance":3.46,"ground":true,"steer":true}
+{"t":79.97,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=12]","blocked":false,"damage":0.00}
+{"t":80.07,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=91, y=82, z=12]","blocked":false,"damage":0.00}
+{"t":80.24,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":91.09,"y":82.00,"z":12.44}
+{"t":80.27,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=92, y=82, z=12]","blocked":false,"damage":0.00}
+{"t":80.40,"ev":"route_step","id":"369ab256","move":"DROP","to":"Cell[x=93, y=80, z=12]","blocked":false,"damage":0.00}
+{"t":80.40,"ev":"drop_start","id":"369ab256","depth":2,"preferJump":false,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":80.54,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":92.88,"y":82.00,"z":12.49,"intent":0.63,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.74,"targetDy":-2.00,"nearestDist":2.70,"leashDist":10.76,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":80.57,"ev":"drop_run","id":"369ab256","depth":2,"target":"Cell[x=93, y=80, z=12]","planned":0.52,"runUp":5.97,"approachSeconds":0.17,"lift":0.00,"speed":0.85,"damage":0.00}
+{"t":80.74,"ev":"player","world":"default","name":"EmperorOfMankind","x":95.05,"y":80.00,"z":13.29,"stance":"run"}
+{"t":81.20,"ev":"fall","id":"369ab256","drop":2.00,"speed":11.31,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":81.24,"ev":"drop_end","id":"369ab256","travel":0.43,"seconds":0.67,"peak":0.00,"rise":-2.00,"steer":false,"external":12.80}
+{"t":81.27,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":3.12,"ground":true,"steer":true}
+{"t":81.27,"ev":"landing_resume","id":"369ab256","distance":3.12,"dt":0.03}
+{"t":81.30,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":3.50,"distance":3.08,"ground":true,"steer":true}
+{"t":81.34,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":4.20,"distance":3.02,"ground":true,"steer":true}
+{"t":81.37,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":4.84,"distance":2.96,"ground":true,"steer":true}
+{"t":81.40,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":5.37,"distance":2.88,"ground":true,"steer":true}
+{"t":81.44,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":5.75,"distance":2.79,"ground":true,"steer":true}
+{"t":81.47,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":5.96,"distance":2.69,"ground":true,"steer":true}
+{"t":81.50,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":5.99,"distance":2.58,"ground":true,"steer":true}
+{"t":81.54,"ev":"state","id":"369ab256","from":"Combat.Chase","to":"Combat.Default","x":94.40,"y":80.00,"z":13.65,"nearestPlayer":"EmperorOfMankind","nearestDist":2.38}
+{"t":81.57,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":94.40,"y":80.00,"z":13.65,"intent":0.99,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.49,"targetDy":0.00,"nearestDist":2.44,"leashDist":11.93,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":81.74,"ev":"player","world":"default","name":"EmperorOfMankind","x":93.69,"y":81.25,"z":16.35,"stance":"sprint"}
+{"t":82.57,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":94.01,"y":80.00,"z":14.69,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.98,"targetDy":2.00,"nearestDist":3.89,"leashDist":11.51,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":82.60,"ev":"state","id":"369ab256","from":"Combat.Default","to":"Combat.Chase","x":94.00,"y":80.00,"z":14.71,"nearestPlayer":"EmperorOfMankind","nearestDist":3.96}
+{"t":82.74,"ev":"player","world":"default","name":"EmperorOfMankind","x":90.57,"y":82.00,"z":16.62,"stance":"run"}
+{"t":83.10,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":94.00,"y":80.00,"z":14.71}
+{"t":83.60,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":93.85,"y":80.00,"z":15.86,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":5.81,"targetDy":2.00,"nearestDist":5.80,"leashDist":11.43,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":83.67,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":93.80,"y":80.00,"z":16.21}
+{"t":83.77,"ev":"ledge_runup","id":"369ab256","distance":5.33}
+{"t":83.77,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.41,"y":82.00,"z":16.35,"stance":"still"}
+{"t":84.60,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":95.84,"y":80.00,"z":16.96,"intent":3.10,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.72,"targetDy":2.00,"nearestDist":7.72,"leashDist":13.56,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":84.67,"ev":"jump","id":"369ab256","gait":"sprint","planned":2.88,"rise":2.00,"gravity":32.00,"speed":6.52,"lift":11.59,"runUp":6.00}
+{"t":84.80,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.41,"y":82.00,"z":16.35,"stance":"still"}
+{"t":85.20,"ev":"jump_end","id":"369ab256","travel":3.23,"seconds":0.53,"peak":2.30,"rise":2.00,"steer":false,"external":5.47}
+{"t":85.24,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":-0.00,"distance":3.87,"ground":true,"steer":true}
+{"t":85.24,"ev":"landing_resume","id":"369ab256","distance":3.87,"dt":0.03}
+{"t":85.27,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":6.00,"distance":3.70,"ground":true,"steer":true}
+{"t":85.30,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":6.00,"distance":3.55,"ground":true,"steer":true}
+{"t":85.34,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":6.00,"distance":3.41,"ground":true,"steer":true}
+{"t":85.37,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":6.00,"distance":3.29,"ground":true,"steer":true}
+{"t":85.40,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":6.00,"distance":3.17,"ground":true,"steer":true}
+{"t":85.44,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":6.00,"distance":3.07,"ground":true,"steer":true}
+{"t":85.47,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":6.00,"distance":2.97,"ground":true,"steer":true}
+{"t":85.50,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":6.00,"distance":2.88,"ground":true,"steer":true}
+{"t":85.50,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=89, y=82, z=16]","blocked":false,"damage":0.00}
+{"t":85.60,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":90.03,"y":82.00,"z":16.50,"intent":3.33,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.62,"targetDy":0.00,"nearestDist":2.51,"leashDist":8.05,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":85.64,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=89, y=82, z=15]","blocked":false,"damage":0.00}
+{"t":85.77,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=88, y=82, z=15]","blocked":false,"damage":0.00}
+{"t":85.84,"ev":"player","world":"default","name":"EmperorOfMankind","x":86.71,"y":82.00,"z":15.62,"stance":"run"}
+{"t":85.87,"ev":"state","id":"369ab256","from":"Combat.Chase","to":"Combat.Default","x":89.06,"y":82.00,"z":15.70,"nearestPlayer":"EmperorOfMankind","nearestDist":2.35}
+{"t":86.60,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":86.75,"y":82.00,"z":15.16,"intent":0.65,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.93,"targetDy":-2.00,"nearestDist":2.86,"leashDist":4.74,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":86.84,"ev":"player","world":"default","name":"EmperorOfMankind","x":85.35,"y":80.00,"z":13.04,"stance":"sprint"}
+{"t":86.90,"ev":"fall","id":"369ab256","drop":2.00,"speed":11.31,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":87.24,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":17.00}
+{"t":87.60,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":85.89,"y":80.00,"z":13.56,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.19,"targetDy":2.00,"nearestDist":3.13,"leashDist":3.52,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":87.84,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.65,"y":82.00,"z":12.29,"stance":"run"}
+{"t":88.00,"ev":"state","id":"369ab256","from":"Combat.Default","to":"Combat.Chase","x":85.94,"y":80.00,"z":13.40,"nearestPlayer":"EmperorOfMankind","nearestDist":3.92}
+{"t":88.50,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":85.94,"y":80.00,"z":13.40}
+{"t":88.64,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":85.95,"y":80.00,"z":13.33,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":5.55,"targetDy":2.00,"nearestDist":5.47,"leashDist":3.64,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":88.87,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.80,"y":82.00,"z":13.50,"stance":"run"}
+{"t":89.07,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":86.23,"y":80.00,"z":11.92}
+{"t":89.64,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":86.50,"y":80.00,"z":10.50,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.85,"targetDy":2.00,"nearestDist":6.85,"leashDist":5.66,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":89.90,"ev":"player","world":"default","name":"EmperorOfMankind","x":92.05,"y":82.00,"z":13.97,"stance":"still"}
+{"t":90.30,"ev":"ledge_runup","id":"369ab256","distance":4.31}
+{"t":90.64,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":89.94,"y":80.00,"z":10.08,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":5.14,"targetDy":2.00,"nearestDist":5.10,"leashDist":8.65,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":90.77,"ev":"pause","id":"369ab256","state":"Combat.Chase","following":false,"x":90.33,"y":80.00,"z":9.68}
+{"t":90.90,"ev":"player","world":"default","name":"EmperorOfMankind","x":90.90,"y":82.00,"z":15.01,"stance":"run"}
+{"t":91.24,"ev":"jump","id":"369ab256","gait":"run","planned":2.13,"rise":2.00,"gravity":32.00,"speed":4.84,"lift":11.59,"runUp":1.51}
+{"t":91.67,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":90.62,"y":82.25,"z":11.24,"intent":1.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.72,"targetDy":-0.25,"nearestDist":4.72,"leashDist":9.03,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":91.77,"ev":"jump_end","id":"369ab256","travel":2.39,"seconds":0.53,"peak":2.30,"rise":2.00,"steer":false,"external":5.47}
+{"t":91.80,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":4.30,"ground":true,"steer":true}
+{"t":91.80,"ev":"landing_resume","id":"369ab256","distance":4.30,"dt":0.03}
+{"t":91.84,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":1.90,"distance":4.23,"ground":true,"steer":true}
+{"t":91.87,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":2.32,"distance":4.16,"ground":true,"steer":true}
+{"t":91.90,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":2.67,"distance":4.07,"ground":true,"steer":true}
+{"t":91.94,"ev":"landing_stride","id":"369ab256","dt":0.17,"speed":3.00,"distance":3.97,"ground":true,"steer":true}
+{"t":91.94,"ev":"player","world":"default","name":"EmperorOfMankind","x":89.48,"y":82.00,"z":15.82,"stance":"still"}
+{"t":91.97,"ev":"landing_stride","id":"369ab256","dt":0.20,"speed":3.33,"distance":3.86,"ground":true,"steer":true}
+{"t":92.00,"ev":"landing_stride","id":"369ab256","dt":0.23,"speed":3.67,"distance":3.74,"ground":true,"steer":true}
+{"t":92.04,"ev":"landing_stride","id":"369ab256","dt":0.27,"speed":4.00,"distance":3.61,"ground":true,"steer":true}
+{"t":92.07,"ev":"landing_stride","id":"369ab256","dt":0.30,"speed":4.33,"distance":3.49,"ground":true,"steer":true}
+{"t":92.07,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=13]","blocked":false,"damage":0.00}
+{"t":92.17,"ev":"move","id":"369ab256","state":"Combat.Chase","following":false,"x":90.41,"y":82.00,"z":12.97}
+{"t":92.20,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=14]","blocked":false,"damage":0.00}
+{"t":92.47,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=15]","blocked":false,"damage":0.00}
+{"t":92.54,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=16]","blocked":false,"damage":0.00}
+{"t":92.70,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":90.45,"y":82.00,"z":16.06,"intent":0.97,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.87,"targetDy":-0.03,"nearestDist":2.65,"leashDist":8.34,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":92.77,"ev":"route_step","id":"369ab256","move":"WALK","to":"Cell[x=90, y=82, z=17]","blocked":false,"damage":0.00}
+{"t":92.87,"ev":"route_step","id":"369ab256","move":"DROP","to":"Cell[x=90, y=80, z=18]","blocked":false,"damage":0.00}
+{"t":92.87,"ev":"drop_start","id":"369ab256","depth":2,"preferJump":false,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":92.97,"ev":"player","world":"default","name":"EmperorOfMankind","x":88.86,"y":80.48,"z":20.07,"stance":"run"}
+{"t":93.04,"ev":"drop_run","id":"369ab256","depth":2,"target":"Cell[x=90, y=80, z=18]","planned":0.57,"runUp":4.63,"approachSeconds":0.17,"lift":0.00,"speed":0.85,"damage":0.00}
+{"t":93.74,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Chase","x":90.47,"y":80.04,"z":18.49,"intent":1.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.26,"targetDy":-0.04,"nearestDist":3.27,"leashDist":8.91,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":93.74,"ev":"fall","id":"369ab256","drop":2.00,"speed":11.31,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":93.77,"ev":"drop_end","id":"369ab256","travel":0.47,"seconds":0.73,"peak":0.00,"rise":-2.00,"steer":false,"external":12.80}
+{"t":93.80,"ev":"landing_stride","id":"369ab256","dt":0.03,"speed":0.00,"distance":3.24,"ground":true,"steer":true}
+{"t":93.80,"ev":"landing_resume","id":"369ab256","distance":3.24,"dt":0.03}
+{"t":93.84,"ev":"landing_stride","id":"369ab256","dt":0.07,"speed":5.99,"distance":3.03,"ground":true,"steer":true}
+{"t":93.87,"ev":"landing_stride","id":"369ab256","dt":0.10,"speed":5.99,"distance":2.83,"ground":true,"steer":true}
+{"t":93.90,"ev":"landing_stride","id":"369ab256","dt":0.13,"speed":5.98,"distance":2.64,"ground":true,"steer":true}
+{"t":93.94,"ev":"state","id":"369ab256","from":"Combat.Chase","to":"Combat.Default","x":90.65,"y":80.00,"z":19.27,"nearestPlayer":"EmperorOfMankind","nearestDist":2.44}
+{"t":93.97,"ev":"player","world":"default","name":"EmperorOfMankind","x":91.87,"y":80.00,"z":21.42,"stance":"sprint"}
+{"t":94.44,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":14.00}
+{"t":94.77,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":92.73,"y":80.00,"z":19.39,"intent":0.35,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.02,"targetDy":0.00,"nearestDist":1.96,"leashDist":11.34,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":95.00,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.58,"y":80.00,"z":18.31,"stance":"still"}
+{"t":95.50,"ev":"pause","id":"369ab256","state":"Combat.Default","following":false,"x":92.88,"y":80.00,"z":19.31}
+{"t":95.80,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":92.88,"y":80.00,"z":19.31,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":1.98,"targetDy":0.00,"nearestDist":1.98,"leashDist":11.44,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":96.00,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":96.57,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":17.00}
+{"t":96.80,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":92.88,"y":80.00,"z":19.31,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":1.98,"targetDy":0.00,"nearestDist":1.98,"leashDist":11.44,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":97.04,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":97.84,"ev":"npc","id":"369ab256","role":"Skeleton_Fighter","state":"Combat.Default","x":92.88,"y":80.00,"z":19.31,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":1.98,"targetDy":0.00,"nearestDist":1.98,"leashDist":11.44,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":98.04,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":98.16,"ev":"mark","note":"test clear"}
+{"t":98.19,"ev":"test_clear","restored":1206,"left":0}
+{"t":99.07,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":100.07,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":101.10,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":102.14,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":103.17,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":104.17,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":105.17,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":106.20,"ev":"player","world":"default","name":"EmperorOfMankind","x":94.59,"y":80.00,"z":18.29,"stance":"still"}
+{"t":106.29,"ev":"mark","note":"test pillar"}
+{"t":106.31,"ev":"test_start","course":"pillar","mob":"e27e6adf","role":"Skeleton_Fighter","ox":96,"oy":80,"oz":14,"blocks":1127}
+{"t":106.32,"ev":"removed","id":"369ab256","role":"Skeleton_Fighter","x":92.88,"y":80.00,"z":19.31,"state":"Combat.Default"}
+{"t":106.32,"ev":"seen","id":"e27e6adf","role":"Skeleton_Fighter","world":"default","x":100.50,"y":85.00,"z":18.50}
+{"t":106.32,"ev":"state","id":"e27e6adf","from":null,"to":"Idle.Default","x":100.50,"y":85.00,"z":18.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.75}
+{"t":106.32,"ev":"npc","id":"e27e6adf","role":"Skeleton_Fighter","state":"Idle.Default","x":100.50,"y":85.00,"z":18.50,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":7.75,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":107.20,"ev":"player","world":"default","name":"EmperorOfMankind","x":106.50,"y":80.00,"z":18.50,"stance":"still"}
+{"t":107.34,"ev":"npc","id":"e27e6adf","role":"Skeleton_Fighter","state":"Idle.Default","x":100.50,"y":85.00,"z":18.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":7.81,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":107.77,"ev":"state","id":"e27e6adf","from":"Idle.Default","to":"Alerted.Default","x":100.50,"y":85.00,"z":18.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.81}
+{"t":107.77,"ev":"target","id":"e27e6adf","gained":"player:EmperorOfMankind","dist":7.81,"targetDy":-5.00,"targetStance":"still","state":"Alerted.Default"}
+{"t":108.20,"ev":"player","world":"default","name":"EmperorOfMankind","x":106.50,"y":80.00,"z":18.50,"stance":"still"}
+{"t":108.34,"ev":"npc","id":"e27e6adf","role":"Skeleton_Fighter","state":"Alerted.Default","x":100.50,"y":85.00,"z":18.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.81,"targetDy":-5.00,"nearestDist":7.81,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":108.70,"ev":"state","id":"e27e6adf","from":"Alerted.Default","to":"Combat.Message","x":100.50,"y":85.00,"z":18.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.81}
+{"t":108.70,"ev":"call","id":"e27e6adf","role":"Skeleton_Fighter","target":"player:EmperorOfMankind","state":"Combat.Message","x":100.50,"y":85.00,"z":18.50,"candidates":0,"told":0,"receivers":""}
+{"t":108.80,"ev":"state","id":"e27e6adf","from":"Combat.Message","to":"Combat.Chase","x":100.50,"y":85.00,"z":18.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.81}
+{"t":108.80,"ev":"blocked","id":"e27e6adf","state":"Combat.Chase","following":false,"grounded":true,"controller":"Walk","x":100.50,"y":85.00,"z":18.50,"target":"player:EmperorOfMankind","targetDist":7.81,"targetDy":-5.00,"intent":0.00,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":108.80,"ev":"route_step","id":"e27e6adf","move":"DROP","to":"Cell[x=101, y=80, z=18]","blocked":true,"damage":0.00}
+{"t":108.80,"ev":"drop_start","id":"e27e6adf","depth":5,"preferJump":true,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":109.07,"ev":"drop_hop","id":"e27e6adf","depth":5,"target":"Cell[x=103, y=80, z=18]","planned":2.60,"runUp":2.67,"approachSeconds":0.27,"lift":9.28,"speed":2.83,"damage":0.00}
+{"t":109.10,"ev":"unblocked","id":"e27e6adf","reason":"moved","after":1.33,"state":"Combat.Chase","x":100.99,"y":85.31,"z":18.49}
+{"t":109.20,"ev":"player","world":"default","name":"EmperorOfMankind","x":106.50,"y":80.00,"z":18.50,"stance":"still"}
+{"t":109.34,"ev":"npc","id":"e27e6adf","role":"Skeleton_Fighter","state":"Combat.Chase","x":101.62,"y":86.48,"z":18.49,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":8.11,"targetDy":-6.48,"nearestDist":8.11,"leashDist":1.86,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":110.00,"ev":"fall","id":"e27e6adf","drop":6.50,"speed":20.40,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":110.04,"ev":"drop_end","id":"e27e6adf","travel":2.30,"seconds":0.97,"peak":1.50,"rise":-5.00,"steer":false,"external":21.57}
+{"t":110.07,"ev":"landing_stride","id":"e27e6adf","dt":0.03,"speed":0.00,"distance":3.30,"ground":true,"steer":true}
+{"t":110.07,"ev":"landing_resume","id":"e27e6adf","distance":3.30,"dt":0.03}
+{"t":110.10,"ev":"landing_stride","id":"e27e6adf","dt":0.07,"speed":3.00,"distance":3.20,"ground":true,"steer":true}
+{"t":110.14,"ev":"landing_stride","id":"e27e6adf","dt":0.10,"speed":3.33,"distance":3.09,"ground":true,"steer":true}
+{"t":110.17,"ev":"landing_stride","id":"e27e6adf","dt":0.13,"speed":3.67,"distance":2.97,"ground":true,"steer":true}
+{"t":110.20,"ev":"landing_stride","id":"e27e6adf","dt":0.17,"speed":4.00,"distance":2.83,"ground":true,"steer":true}
+{"t":110.20,"ev":"player","world":"default","name":"EmperorOfMankind","x":106.50,"y":80.00,"z":18.50,"stance":"still"}
+{"t":110.24,"ev":"landing_stride","id":"e27e6adf","dt":0.20,"speed":4.33,"distance":2.69,"ground":true,"steer":true}
+{"t":110.27,"ev":"landing_stride","id":"e27e6adf","dt":0.23,"speed":4.67,"distance":2.54,"ground":true,"steer":true}
+{"t":110.30,"ev":"state","id":"e27e6adf","from":"Combat.Chase","to":"Combat.Default","x":104.13,"y":80.00,"z":18.50,"nearestPlayer":"EmperorOfMankind","nearestDist":2.38}
+{"t":110.34,"ev":"npc","id":"e27e6adf","role":"Skeleton_Fighter","state":"Combat.Default","x":104.13,"y":80.00,"z":18.50,"intent":0.95,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.43,"targetDy":0.00,"nearestDist":2.40,"leashDist":6.18,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":110.84,"ev":"move","id":"e27e6adf","state":"Combat.Default","following":false,"x":105.46,"y":80.00,"z":18.62}
+{"t":111.04,"ev":"test_end","course":"pillar","mob":"e27e6adf","result":"PASS","why":"made it in 3.7 s, health 70/70","elapsed":4.72,"x":10.47,"y":0.00,"z":4.92,"health":70.00,"grounded":true}
+{"t":111.17,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":17.00}
+{"t":111.20,"ev":"player","world":"default","name":"EmperorOfMankind","x":108.47,"y":80.02,"z":20.13,"stance":"run"}
+{"t":111.37,"ev":"npc","id":"e27e6adf","role":"Skeleton_Fighter","state":"Combat.Default","x":106.86,"y":80.00,"z":19.13,"intent":0.38,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.03,"targetDy":0.00,"nearestDist":2.01,"leashDist":8.12,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":112.04,"ev":"pause","id":"e27e6adf","state":"Combat.Default","following":false,"x":106.91,"y":80.00,"z":19.16}
+{"t":112.24,"ev":"player","world":"default","name":"EmperorOfMankind","x":108.49,"y":80.00,"z":20.39,"stance":"still"}
+{"t":112.40,"ev":"npc","id":"e27e6adf","role":"Skeleton_Fighter","state":"Combat.Default","x":106.91,"y":80.00,"z":19.16,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.00,"targetDy":0.00,"nearestDist":2.00,"leashDist":8.16,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":113.24,"ev":"player","world":"default","name":"EmperorOfMankind","x":108.49,"y":80.00,"z":20.39,"stance":"still"}
+{"t":113.40,"ev":"npc","id":"e27e6adf","role":"Skeleton_Fighter","state":"Combat.Default","x":106.91,"y":80.00,"z":19.16,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.00,"targetDy":0.00,"nearestDist":2.00,"leashDist":8.16,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":113.60,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":16.00}
+{"t":114.28,"ev":"player","world":"default","name":"EmperorOfMankind","x":108.49,"y":80.00,"z":20.39,"stance":"still"}
+{"t":114.44,"ev":"npc","id":"e27e6adf","role":"Skeleton_Fighter","state":"Combat.Default","x":106.91,"y":80.00,"z":19.16,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.00,"targetDy":0.00,"nearestDist":2.00,"leashDist":8.16,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":114.50,"ev":"mark","note":"test clear"}
+{"t":114.52,"ev":"test_clear","restored":1127,"left":0}
+{"t":115.30,"ev":"player","world":"default","name":"EmperorOfMankind","x":108.49,"y":80.00,"z":20.39,"stance":"still"}
+{"t":116.34,"ev":"player","world":"default","name":"EmperorOfMankind","x":108.49,"y":80.00,"z":20.39,"stance":"still"}
+{"t":117.34,"ev":"player","world":"default","name":"EmperorOfMankind","x":108.49,"y":80.00,"z":20.39,"stance":"still"}
+{"t":118.34,"ev":"player","world":"default","name":"EmperorOfMankind","x":108.49,"y":80.00,"z":20.39,"stance":"still"}
+{"t":119.34,"ev":"player","world":"default","name":"EmperorOfMankind","x":108.49,"y":80.00,"z":20.39,"stance":"still"}
+{"t":120.01,"ev":"mark","note":"test pillar"}
+{"t":120.05,"ev":"test_start","course":"pillar","mob":"a7bd7d90","role":"Skeleton_Fighter","ox":110,"oy":80,"oz":16,"blocks":1127}
+{"t":120.05,"ev":"removed","id":"e27e6adf","role":"Skeleton_Fighter","x":106.91,"y":80.00,"z":19.16,"state":"Combat.Default"}
+{"t":120.05,"ev":"seen","id":"a7bd7d90","role":"Skeleton_Fighter","world":"default","x":114.50,"y":85.00,"z":20.50}
+{"t":120.05,"ev":"state","id":"a7bd7d90","from":null,"to":"Idle.Default","x":114.50,"y":85.00,"z":20.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.82}
+{"t":120.05,"ev":"npc","id":"a7bd7d90","role":"Skeleton_Fighter","state":"Idle.Default","x":114.50,"y":85.00,"z":20.50,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":7.82,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":120.34,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":121.07,"ev":"npc","id":"a7bd7d90","role":"Skeleton_Fighter","state":"Idle.Default","x":114.50,"y":85.00,"z":20.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":7.81,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":121.34,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":121.50,"ev":"state","id":"a7bd7d90","from":"Idle.Default","to":"Alerted.Default","x":114.50,"y":85.00,"z":20.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.81}
+{"t":121.50,"ev":"target","id":"a7bd7d90","gained":"player:EmperorOfMankind","dist":7.81,"targetDy":-5.00,"targetStance":"still","state":"Alerted.Default"}
+{"t":122.07,"ev":"npc","id":"a7bd7d90","role":"Skeleton_Fighter","state":"Alerted.Default","x":114.50,"y":85.00,"z":20.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.81,"targetDy":-5.00,"nearestDist":7.81,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":122.34,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":122.40,"ev":"state","id":"a7bd7d90","from":"Alerted.Default","to":"Combat.Message","x":114.50,"y":85.00,"z":20.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.81}
+{"t":122.40,"ev":"call","id":"a7bd7d90","role":"Skeleton_Fighter","target":"player:EmperorOfMankind","state":"Combat.Message","x":114.50,"y":85.00,"z":20.50,"candidates":0,"told":0,"receivers":""}
+{"t":122.50,"ev":"state","id":"a7bd7d90","from":"Combat.Message","to":"Combat.Chase","x":114.50,"y":85.00,"z":20.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.81}
+{"t":122.50,"ev":"route_step","id":"a7bd7d90","move":"DROP","to":"Cell[x=115, y=80, z=20]","blocked":false,"damage":0.00}
+{"t":122.50,"ev":"drop_start","id":"a7bd7d90","depth":5,"preferJump":true,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":122.54,"ev":"blocked","id":"a7bd7d90","state":"Combat.Chase","following":false,"grounded":true,"controller":"Walk","x":114.51,"y":85.00,"z":20.49,"target":"player:EmperorOfMankind","targetDist":7.80,"targetDy":-5.00,"intent":0.00,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":122.77,"ev":"drop_hop","id":"a7bd7d90","depth":5,"target":"Cell[x=117, y=80, z=20]","planned":2.60,"runUp":2.67,"approachSeconds":0.27,"lift":9.28,"speed":2.83,"damage":0.00}
+{"t":122.80,"ev":"unblocked","id":"a7bd7d90","reason":"moved","after":1.30,"state":"Combat.Chase","x":114.99,"y":85.31,"z":20.49}
+{"t":123.10,"ev":"npc","id":"a7bd7d90","role":"Skeleton_Fighter","state":"Combat.Chase","x":115.79,"y":86.49,"z":20.49,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":8.02,"targetDy":-6.49,"nearestDist":8.02,"leashDist":1.97,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":123.37,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":123.70,"ev":"fall","id":"a7bd7d90","drop":6.50,"speed":20.40,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":123.74,"ev":"drop_end","id":"a7bd7d90","travel":2.30,"seconds":0.97,"peak":1.50,"rise":-5.00,"steer":false,"external":21.57}
+{"t":123.77,"ev":"landing_stride","id":"a7bd7d90","dt":0.03,"speed":0.00,"distance":3.30,"ground":true,"steer":true}
+{"t":123.77,"ev":"landing_resume","id":"a7bd7d90","distance":3.30,"dt":0.03}
+{"t":123.80,"ev":"landing_stride","id":"a7bd7d90","dt":0.07,"speed":3.00,"distance":3.20,"ground":true,"steer":true}
+{"t":123.84,"ev":"landing_stride","id":"a7bd7d90","dt":0.10,"speed":3.33,"distance":3.09,"ground":true,"steer":true}
+{"t":123.87,"ev":"landing_stride","id":"a7bd7d90","dt":0.13,"speed":3.67,"distance":2.97,"ground":true,"steer":true}
+{"t":123.90,"ev":"landing_stride","id":"a7bd7d90","dt":0.17,"speed":4.00,"distance":2.83,"ground":true,"steer":true}
+{"t":123.94,"ev":"landing_stride","id":"a7bd7d90","dt":0.20,"speed":4.33,"distance":2.69,"ground":true,"steer":true}
+{"t":123.97,"ev":"landing_stride","id":"a7bd7d90","dt":0.23,"speed":4.67,"distance":2.53,"ground":true,"steer":true}
+{"t":124.00,"ev":"state","id":"a7bd7d90","from":"Combat.Chase","to":"Combat.Default","x":118.13,"y":80.00,"z":20.50,"nearestPlayer":"EmperorOfMankind","nearestDist":2.37}
+{"t":124.14,"ev":"npc","id":"a7bd7d90","role":"Skeleton_Fighter","state":"Combat.Default","x":118.20,"y":80.00,"z":20.50,"intent":0.84,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.30,"targetDy":0.00,"nearestDist":2.30,"leashDist":6.22,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":124.37,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":124.50,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":15.00}
+{"t":124.70,"ev":"test_end","course":"pillar","mob":"a7bd7d90","result":"PASS","why":"made it in 3.7 s, health 70/70","elapsed":4.66,"x":8.53,"y":0.00,"z":4.50,"health":70.00,"grounded":true}
+{"t":125.17,"ev":"npc","id":"a7bd7d90","role":"Skeleton_Fighter","state":"Combat.Default","x":118.53,"y":80.00,"z":20.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":1.97,"targetDy":0.00,"nearestDist":1.97,"leashDist":6.42,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":125.37,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":126.17,"ev":"npc","id":"a7bd7d90","role":"Skeleton_Fighter","state":"Combat.Default","x":118.53,"y":80.00,"z":20.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":1.97,"targetDy":0.00,"nearestDist":1.97,"leashDist":6.42,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":126.40,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":126.77,"ev":"damage","phase":"inspect","cancelled":false,"victim":"player:EmperorOfMankind","attacker":"npc:Skeleton_Fighter","amount":17.00}
+{"t":127.20,"ev":"npc","id":"a7bd7d90","role":"Skeleton_Fighter","state":"Combat.Default","x":118.53,"y":80.00,"z":20.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":1.97,"targetDy":0.00,"nearestDist":1.97,"leashDist":6.42,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":127.24,"ev":"mark","note":"test clear"}
+{"t":127.28,"ev":"test_clear","restored":1127,"left":0}
+{"t":127.44,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":128.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":129.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":130.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":120.50,"y":80.00,"z":20.50,"stance":"still"}
+{"t":130.78,"ev":"mark","note":"test gap"}
+{"t":130.81,"ev":"test_start","course":"gap","mob":"28fc0d3f","role":"Skeleton_Fighter","ox":122,"oy":80,"oz":16,"blocks":1302}
+{"t":130.81,"ev":"removed","id":"a7bd7d90","role":"Skeleton_Fighter","x":118.53,"y":80.00,"z":20.50,"state":"Combat.Default"}
+{"t":130.81,"ev":"seen","id":"28fc0d3f","role":"Skeleton_Fighter","world":"default","x":125.50,"y":83.00,"z":20.50}
+{"t":130.81,"ev":"state","id":"28fc0d3f","from":null,"to":"Idle.Default","x":125.50,"y":83.00,"z":20.50,"nearestPlayer":"EmperorOfMankind","nearestDist":5.83}
+{"t":130.81,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Idle.Default","x":125.50,"y":83.00,"z":20.50,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":5.83,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":131.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":133.50,"y":83.00,"z":20.50,"stance":"still"}
+{"t":131.84,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Idle.Default","x":125.50,"y":83.00,"z":20.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":8.00,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":132.27,"ev":"state","id":"28fc0d3f","from":"Idle.Default","to":"Alerted.Default","x":125.50,"y":83.00,"z":20.50,"nearestPlayer":"EmperorOfMankind","nearestDist":8.00}
+{"t":132.27,"ev":"target","id":"28fc0d3f","gained":"player:EmperorOfMankind","dist":8.00,"targetDy":0.00,"targetStance":"still","state":"Alerted.Default"}
+{"t":132.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":133.50,"y":83.00,"z":20.50,"stance":"still"}
+{"t":132.84,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Alerted.Default","x":125.50,"y":83.00,"z":20.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":8.00,"targetDy":0.00,"nearestDist":8.00,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":133.10,"ev":"state","id":"28fc0d3f","from":"Alerted.Default","to":"Combat.Message","x":125.50,"y":83.00,"z":20.50,"nearestPlayer":"EmperorOfMankind","nearestDist":8.00}
+{"t":133.10,"ev":"call","id":"28fc0d3f","role":"Skeleton_Fighter","target":"player:EmperorOfMankind","state":"Combat.Message","x":125.50,"y":83.00,"z":20.50,"candidates":0,"told":0,"receivers":""}
+{"t":133.20,"ev":"state","id":"28fc0d3f","from":"Combat.Message","to":"Combat.Chase","x":125.50,"y":83.00,"z":20.50,"nearestPlayer":"EmperorOfMankind","nearestDist":8.00}
+{"t":133.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":133.50,"y":83.00,"z":20.50,"stance":"still"}
+{"t":133.70,"ev":"jump","id":"28fc0d3f","gait":"sprint","planned":4.03,"rise":0.00,"gravity":32.00,"speed":5.73,"lift":11.26,"runUp":5.00}
+{"t":133.84,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":127.58,"y":84.29,"z":20.49,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.24,"targetDy":-1.29,"nearestDist":6.18,"leashDist":2.45,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":134.44,"ev":"fall","id":"28fc0d3f","drop":2.17,"speed":11.79,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":134.47,"ev":"jump_end","id":"28fc0d3f","travel":3.94,"seconds":0.77,"peak":2.17,"rise":0.00,"steer":false,"external":13.24}
+{"t":134.50,"ev":"landing_stride","id":"28fc0d3f","dt":0.03,"speed":0.00,"distance":4.41,"ground":true,"steer":true}
+{"t":134.50,"ev":"landing_resume","id":"28fc0d3f","distance":4.41,"dt":0.03}
+{"t":134.50,"ev":"player","world":"default","name":"EmperorOfMankind","x":134.87,"y":83.00,"z":22.12,"stance":"run"}
+{"t":134.54,"ev":"landing_stride","id":"28fc0d3f","dt":0.07,"speed":5.33,"distance":4.30,"ground":true,"steer":true}
+{"t":134.57,"ev":"landing_stride","id":"28fc0d3f","dt":0.10,"speed":5.67,"distance":4.19,"ground":true,"steer":true}
+{"t":134.60,"ev":"landing_stride","id":"28fc0d3f","dt":0.13,"speed":6.00,"distance":4.08,"ground":true,"steer":true}
+{"t":134.64,"ev":"landing_stride","id":"28fc0d3f","dt":0.17,"speed":6.00,"distance":3.98,"ground":true,"steer":true}
+{"t":134.67,"ev":"landing_stride","id":"28fc0d3f","dt":0.20,"speed":6.00,"distance":3.88,"ground":true,"steer":true}
+{"t":134.70,"ev":"landing_stride","id":"28fc0d3f","dt":0.23,"speed":6.00,"distance":3.78,"ground":true,"steer":true}
+{"t":134.74,"ev":"landing_stride","id":"28fc0d3f","dt":0.27,"speed":6.00,"distance":3.69,"ground":true,"steer":true}
+{"t":134.77,"ev":"landing_stride","id":"28fc0d3f","dt":0.30,"speed":6.00,"distance":3.59,"ground":true,"steer":true}
+{"t":134.77,"ev":"route_step","id":"28fc0d3f","move":"WALK","to":"Cell[x=133, y=83, z=21]","blocked":false,"damage":0.00}
+{"t":134.87,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":132.78,"y":83.00,"z":21.31,"intent":3.42,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.35,"targetDy":0.00,"nearestDist":3.23,"leashDist":7.32,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":134.94,"ev":"route_step","id":"28fc0d3f","move":"WALK","to":"Cell[x=134, y=83, z=21]","blocked":false,"damage":0.00}
+{"t":135.04,"ev":"move","id":"28fc0d3f","state":"Combat.Chase","following":false,"x":133.76,"y":83.00,"z":21.45}
+{"t":135.17,"ev":"route_step","id":"28fc0d3f","move":"WALK","to":"Cell[x=134, y=83, z=22]","blocked":false,"damage":0.00}
+{"t":135.20,"ev":"route_step","id":"28fc0d3f","move":"WALK","to":"Cell[x=135, y=83, z=21]","blocked":false,"damage":0.00}
+{"t":135.37,"ev":"route_step","id":"28fc0d3f","move":"WALK","to":"Cell[x=135, y=83, z=22]","blocked":false,"damage":0.00}
+{"t":135.47,"ev":"test_end","course":"gap","mob":"28fc0d3f","result":"PASS","why":"made it in 3.6 s, health 70/70","elapsed":4.66,"x":13.34,"y":3.00,"z":6.09,"health":70.00,"grounded":true}
+{"t":135.50,"ev":"route_step","id":"28fc0d3f","move":"DROP","to":"Cell[x=135, y=80, z=23]","blocked":false,"damage":0.00}
+{"t":135.54,"ev":"player","world":"default","name":"EmperorOfMankind","x":136.56,"y":80.00,"z":24.99,"stance":"run"}
+{"t":135.57,"ev":"drop_start","id":"28fc0d3f","depth":3,"preferJump":false,"damage":0.00,"goalY":80,"hpBefore":70.00,"hpAfterEstimate":70.00,"reserve":17.50,"reason":"no_damage_expected"}
+{"t":135.67,"ev":"drop_run","id":"28fc0d3f","depth":3,"target":"Cell[x=135, y=80, z=23]","planned":0.52,"runUp":5.67,"approachSeconds":0.10,"lift":0.00,"speed":0.69,"damage":0.00}
+{"t":135.90,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":135.47,"y":83.00,"z":23.23,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.20,"targetDy":-3.00,"nearestDist":4.16,"leashDist":10.34,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":136.20,"ev":"pause","id":"28fc0d3f","state":"Combat.Chase","following":false,"x":135.47,"y":82.47,"z":23.40}
+{"t":136.44,"ev":"fall","id":"28fc0d3f","drop":3.00,"speed":13.86,"damage":0.00,"minRoll":21.00,"by":"none"}
+{"t":136.47,"ev":"drop_end","id":"28fc0d3f","travel":0.41,"seconds":0.80,"peak":0.00,"rise":-3.00,"steer":false,"external":14.93}
+{"t":136.50,"ev":"landing_stride","id":"28fc0d3f","dt":0.03,"speed":0.00,"distance":3.68,"ground":true,"steer":true}
+{"t":136.50,"ev":"landing_resume","id":"28fc0d3f","distance":3.68,"dt":0.03}
+{"t":136.54,"ev":"landing_stride","id":"28fc0d3f","dt":0.07,"speed":5.99,"distance":3.46,"ground":true,"steer":true}
+{"t":136.54,"ev":"player","world":"default","name":"EmperorOfMankind","x":133.56,"y":80.00,"z":26.61,"stance":"run"}
+{"t":136.57,"ev":"landing_stride","id":"28fc0d3f","dt":0.10,"speed":5.99,"distance":3.24,"ground":true,"steer":true}
+{"t":136.60,"ev":"landing_stride","id":"28fc0d3f","dt":0.13,"speed":5.99,"distance":3.06,"ground":true,"steer":true}
+{"t":136.64,"ev":"landing_stride","id":"28fc0d3f","dt":0.17,"speed":5.99,"distance":2.89,"ground":true,"steer":true}
+{"t":136.67,"ev":"landing_stride","id":"28fc0d3f","dt":0.20,"speed":5.99,"distance":2.74,"ground":true,"steer":true}
+{"t":136.70,"ev":"landing_stride","id":"28fc0d3f","dt":0.23,"speed":5.99,"distance":2.61,"ground":true,"steer":true}
+{"t":136.74,"ev":"state","id":"28fc0d3f","from":"Combat.Chase","to":"Combat.Default","x":134.62,"y":80.00,"z":24.59,"nearestPlayer":"EmperorOfMankind","nearestDist":2.41}
+{"t":136.90,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Default","x":134.52,"y":80.00,"z":24.65,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.61,"targetDy":0.00,"nearestDist":2.58,"leashDist":10.37,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":137.30,"ev":"move","id":"28fc0d3f","state":"Combat.Default","following":false,"x":133.17,"y":80.00,"z":24.53}
+{"t":137.57,"ev":"player","world":"default","name":"EmperorOfMankind","x":129.95,"y":81.50,"z":23.33,"stance":"sprint"}
+{"t":137.77,"ev":"player_jump","gait":2,"distance":3.24,"height":2.08,"seconds":0.73}
+{"t":137.90,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Default","x":131.00,"y":80.00,"z":23.68,"intent":0.32,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":2.37,"targetDy":1.25,"nearestDist":2.19,"leashDist":7.03,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":138.57,"ev":"player","world":"default","name":"EmperorOfMankind","x":130.17,"y":83.00,"z":21.12,"stance":"run"}
+{"t":138.77,"ev":"pause","id":"28fc0d3f","state":"Combat.Default","following":false,"x":130.59,"y":80.00,"z":23.30}
+{"t":138.90,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Default","x":130.59,"y":80.00,"z":23.30,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.73,"targetDy":3.00,"nearestDist":3.73,"leashDist":6.54,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":139.60,"ev":"player","world":"default","name":"EmperorOfMankind","x":130.60,"y":83.00,"z":21.06,"stance":"run"}
+{"t":139.74,"ev":"state","id":"28fc0d3f","from":"Combat.Default","to":"Combat.Chase","x":130.10,"y":80.00,"z":23.39,"nearestPlayer":"EmperorOfMankind","nearestDist":3.97}
+{"t":139.90,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":130.10,"y":80.00,"z":23.39,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.38,"targetDy":3.00,"nearestDist":4.31,"leashDist":6.20,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":140.60,"ev":"player","world":"default","name":"EmperorOfMankind","x":130.46,"y":83.00,"z":20.77,"stance":"sprint"}
+{"t":140.80,"ev":"move","id":"28fc0d3f","state":"Combat.Chase","following":false,"x":129.52,"y":80.00,"z":23.50}
+{"t":140.94,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":129.20,"y":80.00,"z":23.35,"intent":0.97,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":5.71,"targetDy":4.94,"nearestDist":5.55,"leashDist":5.55,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":141.37,"ev":"player_jump","gait":2,"distance":4.54,"height":2.04,"seconds":0.67}
+{"t":141.60,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.80,"y":83.00,"z":21.38,"stance":"run"}
+{"t":141.94,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":128.30,"y":80.00,"z":21.69,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.12,"targetDy":3.00,"nearestDist":4.22,"leashDist":4.27,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":142.64,"ev":"player","world":"default","name":"EmperorOfMankind","x":126.61,"y":83.00,"z":22.11,"stance":"run"}
+{"t":142.97,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":127.95,"y":80.00,"z":23.50,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.36,"targetDy":3.00,"nearestDist":3.36,"leashDist":4.90,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":143.64,"ev":"player","world":"default","name":"EmperorOfMankind","x":127.62,"y":83.00,"z":22.03,"stance":"still"}
+{"t":144.00,"ev":"pause","id":"28fc0d3f","state":"Combat.Chase","following":false,"x":125.50,"y":80.00,"z":23.50}
+{"t":144.00,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.68,"targetDy":3.37,"nearestDist":4.31,"leashDist":4.24,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":144.67,"ev":"player_jump","gait":2,"distance":4.56,"height":2.04,"seconds":0.67}
+{"t":144.67,"ev":"player","world":"default","name":"EmperorOfMankind","x":132.92,"y":83.00,"z":22.24,"stance":"sprint"}
+{"t":145.00,"ev":"blocked","id":"28fc0d3f","state":"Combat.Chase","following":false,"grounded":true,"controller":"Walk","x":125.50,"y":80.00,"z":23.50,"target":"player:EmperorOfMankind","targetDist":9.96,"targetDy":4.82,"intent":0.00,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":145.04,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":9.91,"targetDy":4.74,"nearestDist":9.96,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":145.30,"ev":"player_jump","gait":2,"distance":1.63,"height":1.88,"seconds":0.60}
+{"t":145.70,"ev":"player","world":"default","name":"EmperorOfMankind","x":130.79,"y":83.00,"z":20.91,"stance":"sprint"}
+{"t":146.07,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":5.87,"targetDy":4.82,"nearestDist":5.88,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":146.51,"ev":"player_jump","gait":2,"distance":4.66,"height":2.01,"seconds":0.63}
+{"t":146.70,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.95,"y":83.00,"z":23.12,"stance":"still"}
+{"t":147.07,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":147.74,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":148.10,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":148.74,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":149.10,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":149.77,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":150.14,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":150.77,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":151.17,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":151.77,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":152.17,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":152.77,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":153.17,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":153.77,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":154.20,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":154.80,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":155.20,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":155.80,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":156.20,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":156.80,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":157.20,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":157.80,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":158.24,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":160.37,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":160.37,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":161.40,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":161.41,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":162.40,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":162.41,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":163.44,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":163.44,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":164.44,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":164.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":165.44,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":165.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":166.47,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":166.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":167.47,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":167.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":168.47,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":168.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":169.47,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":169.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":170.47,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":170.47,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":171.50,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":171.51,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":172.54,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":172.54,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":173.54,"ev":"npc","id":"28fc0d3f","role":"Skeleton_Fighter","state":"Combat.Chase","x":125.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.08,"targetDy":3.00,"nearestDist":3.08,"leashDist":4.24,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":173.57,"ev":"player","world":"default","name":"EmperorOfMankind","x":124.88,"y":83.00,"z":23.15,"stance":"still"}
+{"t":174.12,"ev":"mark","note":"test ladder"}
+{"t":174.15,"ev":"test_clear","restored":1302,"left":0}
+{"t":174.16,"ev":"test_start","course":"ladder","mob":"3ea8d0c9","role":"Skeleton_Fighter","ox":126,"oy":80,"oz":19,"blocks":1262}
+{"t":174.16,"ev":"seen","id":"3ea8d0c9","role":"Skeleton_Fighter","world":"default","x":130.50,"y":80.00,"z":23.50}
+{"t":174.16,"ev":"state","id":"3ea8d0c9","from":null,"to":"Idle.Default","x":130.50,"y":80.00,"z":23.50,"nearestPlayer":"EmperorOfMankind","nearestDist":6.38}
+{"t":174.16,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Idle.Default","x":130.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":6.38,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":174.57,"ev":"player","world":"default","name":"EmperorOfMankind","x":135.50,"y":85.00,"z":23.50,"stance":"still"}
+{"t":175.17,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Idle.Default","x":130.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":null,"targetDist":null,"targetDy":null,"nearestDist":7.07,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":175.61,"ev":"state","id":"3ea8d0c9","from":"Idle.Default","to":"Alerted.Default","x":130.50,"y":80.00,"z":23.50,"nearestPlayer":"EmperorOfMankind","nearestDist":7.07}
+{"t":175.61,"ev":"target","id":"3ea8d0c9","gained":"player:EmperorOfMankind","dist":7.07,"targetDy":5.00,"targetStance":"still","state":"Alerted.Default"}
+{"t":175.61,"ev":"player","world":"default","name":"EmperorOfMankind","x":135.50,"y":85.00,"z":23.50,"stance":"still"}
+{"t":175.90,"ev":"removed","id":"28fc0d3f","role":"Skeleton_Fighter","x":125.50,"y":80.00,"z":23.50,"state":"Combat.Chase"}
+{"t":176.17,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Alerted.Default","x":130.50,"y":80.00,"z":23.50,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.59,"targetDy":5.00,"nearestDist":6.63,"leashDist":0.00,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":176.27,"ev":"state","id":"3ea8d0c9","from":"Alerted.Default","to":"Combat.Message","x":130.50,"y":80.00,"z":23.50,"nearestPlayer":"EmperorOfMankind","nearestDist":6.54}
+{"t":176.27,"ev":"call","id":"3ea8d0c9","role":"Skeleton_Fighter","target":"player:EmperorOfMankind","state":"Combat.Message","x":130.50,"y":80.00,"z":23.50,"candidates":0,"told":0,"receivers":""}
+{"t":176.37,"ev":"state","id":"3ea8d0c9","from":"Combat.Message","to":"Combat.Chase","x":130.50,"y":80.00,"z":23.50,"nearestPlayer":"EmperorOfMankind","nearestDist":6.51}
+{"t":176.64,"ev":"blocked","id":"3ea8d0c9","state":"Combat.Chase","following":false,"grounded":true,"controller":"Walk","x":130.50,"y":80.00,"z":23.50,"target":"player:EmperorOfMankind","targetDist":6.97,"targetDy":5.00,"intent":0.00,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":176.64,"ev":"player","world":"default","name":"EmperorOfMankind","x":135.05,"y":85.00,"z":21.83,"stance":"run"}
+{"t":177.17,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":130.88,"y":80.00,"z":23.37,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.11,"targetDy":5.00,"nearestDist":7.12,"leashDist":0.40,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":177.20,"ev":"unblocked","id":"3ea8d0c9","reason":"moved","after":1.60,"state":"Combat.Chase","x":130.97,"y":80.00,"z":23.34}
+{"t":177.41,"ev":"route_step","id":"3ea8d0c9","move":"WALK","to":"Cell[x=132, y=80, z=23]","blocked":true,"damage":0.00}
+{"t":177.44,"ev":"move","id":"3ea8d0c9","state":"Combat.Chase","following":false,"x":131.92,"y":80.00,"z":23.17}
+{"t":177.47,"ev":"route_step","id":"3ea8d0c9","move":"LADDER","to":"Cell[x=133, y=81, z=23]","blocked":true,"damage":0.00}
+{"t":177.50,"ev":"ladder_start","id":"3ea8d0c9","top":85}
+{"t":177.67,"ev":"player","world":"default","name":"EmperorOfMankind","x":134.51,"y":85.00,"z":20.75,"stance":"still"}
+{"t":177.84,"ev":"climb_pose","id":"3ea8d0c9","on":true,"y":80.12}
+{"t":178.07,"ev":"pause","id":"3ea8d0c9","state":"Combat.Chase","following":false,"x":133.39,"y":80.82,"z":23.48}
+{"t":178.20,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":133.44,"y":81.28,"z":23.49,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.75,"targetDy":3.72,"nearestDist":4.75,"leashDist":3.21,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":178.67,"ev":"player","world":"default","name":"EmperorOfMankind","x":134.30,"y":85.00,"z":20.66,"stance":"run"}
+{"t":179.24,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":133.50,"y":84.90,"z":23.50,"intent":0.00,"grounded":false,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":4.16,"targetDy":0.10,"nearestDist":4.06,"leashDist":5.75,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":179.24,"ev":"climb_pose","id":"3ea8d0c9","on":false,"y":85.02}
+{"t":179.64,"ev":"ladder_end","id":"3ea8d0c9","landed":true,"reason":"landed","seconds":2.13}
+{"t":179.67,"ev":"landing_stride","id":"3ea8d0c9","dt":0.03,"speed":0.38,"distance":4.48,"ground":true,"steer":true}
+{"t":179.67,"ev":"landing_resume","id":"3ea8d0c9","distance":4.48,"dt":0.03}
+{"t":179.67,"ev":"player","world":"default","name":"EmperorOfMankind","x":136.77,"y":85.00,"z":19.75,"stance":"run"}
+{"t":179.70,"ev":"landing_stride","id":"3ea8d0c9","dt":0.07,"speed":4.14,"distance":4.40,"ground":true,"steer":true}
+{"t":179.74,"ev":"landing_stride","id":"3ea8d0c9","dt":0.10,"speed":4.88,"distance":4.31,"ground":true,"steer":true}
+{"t":179.77,"ev":"landing_stride","id":"3ea8d0c9","dt":0.13,"speed":5.46,"distance":4.21,"ground":true,"steer":true}
+{"t":179.80,"ev":"landing_stride","id":"3ea8d0c9","dt":0.17,"speed":5.85,"distance":4.11,"ground":true,"steer":true}
+{"t":179.84,"ev":"landing_stride","id":"3ea8d0c9","dt":0.20,"speed":6.00,"distance":4.01,"ground":true,"steer":true}
+{"t":179.87,"ev":"landing_stride","id":"3ea8d0c9","dt":0.23,"speed":6.00,"distance":3.91,"ground":true,"steer":true}
+{"t":179.90,"ev":"landing_stride","id":"3ea8d0c9","dt":0.27,"speed":6.00,"distance":3.81,"ground":true,"steer":true}
+{"t":179.94,"ev":"move","id":"3ea8d0c9","state":"Combat.Chase","following":false,"x":135.38,"y":85.00,"z":22.41}
+{"t":179.94,"ev":"landing_stride","id":"3ea8d0c9","dt":0.30,"speed":6.00,"distance":3.71,"ground":true,"steer":true}
+{"t":179.94,"ev":"route_step","id":"3ea8d0c9","move":"WALK","to":"Cell[x=136, y=85, z=22]","blocked":true,"damage":0.00}
+{"t":180.07,"ev":"route_step","id":"3ea8d0c9","move":"WALK","to":"Cell[x=136, y=85, z=20]","blocked":true,"damage":0.00}
+{"t":180.24,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":136.65,"y":85.00,"z":21.27,"intent":1.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":3.51,"targetDy":1.48,"nearestDist":3.32,"leashDist":8.24,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":180.31,"ev":"route_step","id":"3ea8d0c9","move":"WALK","to":"Cell[x=136, y=85, z=19]","blocked":true,"damage":0.00}
+{"t":180.70,"ev":"state","id":"3ea8d0c9","from":"Combat.Chase","to":"Combat.Default","x":137.24,"y":85.00,"z":18.79,"nearestPlayer":"EmperorOfMankind","nearestDist":2.46}
+{"t":180.71,"ev":"player","world":"default","name":"EmperorOfMankind","x":138.05,"y":85.89,"z":16.65,"stance":"run"}
+{"t":180.97,"ev":"state","id":"3ea8d0c9","from":"Combat.Default","to":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"nearestPlayer":"EmperorOfMankind","nearestDist":3.71}
+{"t":181.20,"ev":"pause","id":"3ea8d0c9","state":"Combat.Chase","following":false,"x":137.24,"y":85.00,"z":18.79}
+{"t":181.24,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":6.41,"targetDy":-5.00,"nearestDist":6.37,"leashDist":9.62,"stuck":false,"blocked":false,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":181.74,"ev":"player","world":"default","name":"EmperorOfMankind","x":138.70,"y":80.00,"z":13.43,"stance":"run"}
+{"t":182.17,"ev":"blocked","id":"3ea8d0c9","state":"Combat.Chase","following":false,"grounded":true,"controller":"Walk","x":137.24,"y":85.00,"z":18.79,"target":"player:EmperorOfMankind","targetDist":8.62,"targetDy":-5.00,"intent":0.00,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":182.27,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":8.90,"targetDy":-5.00,"nearestDist":8.80,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":182.74,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.88,"y":80.00,"z":10.59,"stance":"run"}
+{"t":183.30,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":10.50,"targetDy":-5.00,"nearestDist":10.50,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":183.77,"ev":"player","world":"default","name":"EmperorOfMankind","x":141.03,"y":80.00,"z":10.45,"stance":"run"}
+{"t":184.30,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":8.86,"targetDy":-5.00,"nearestDist":8.96,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":184.81,"ev":"player","world":"default","name":"EmperorOfMankind","x":141.86,"y":80.00,"z":14.79,"stance":"still"}
+{"t":185.34,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.88,"targetDy":-5.00,"nearestDist":7.88,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":185.81,"ev":"player","world":"default","name":"EmperorOfMankind","x":141.86,"y":80.00,"z":14.81,"stance":"still"}
+{"t":186.34,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.62,"targetDy":-5.00,"nearestDist":7.71,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":186.81,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":187.37,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":187.81,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":188.41,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":188.81,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":189.41,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":189.81,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":190.44,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":190.81,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":191.47,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":191.84,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":192.47,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":192.84,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":193.47,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":193.84,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":194.51,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":194.87,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":195.51,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":195.87,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":196.51,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":196.91,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":196.97,"ev":"mark","note":"what is this on ladder? You guys see this?"}
+{"t":197.54,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":197.91,"ev":"player","world":"default","name":"EmperorOfMankind","x":140.83,"y":80.00,"z":15.08,"stance":"still"}
+{"t":198.54,"ev":"npc","id":"3ea8d0c9","role":"Skeleton_Fighter","state":"Combat.Chase","x":137.24,"y":85.00,"z":18.79,"intent":0.00,"grounded":true,"controller":"Walk","following":false,"pathId":null,"wp":null,"wpInferred":false,"wpX":null,"wpY":null,"wpZ":null,"target":"player:EmperorOfMankind","targetDist":7.19,"targetDy":-5.00,"nearestDist":7.19,"leashDist":9.62,"stuck":false,"blocked":true,"health":70.00,"maxHealth":70.00,"maxDrop":3.00,"maxClimb":1.30}
+{"t":200.20,"ev":"session_end"}
