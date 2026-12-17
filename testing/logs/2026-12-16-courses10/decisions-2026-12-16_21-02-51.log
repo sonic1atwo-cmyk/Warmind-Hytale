@@ -1,0 +1,20 @@
+21:02:51.339 | plugin | setup | version=0.1.0
+21:02:57.186 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:03:16.035 | test | start | pillar mob=bf6bd124 at 2,80,-4
+21:03:18.284 | group | call_for_help | bf6bd124 -> [] target=EmperorOfMankind
+21:03:20.350 | test | pass | pillar: made it in 3.3 s, health 70/70
+21:03:29.896 | test | start | pillar mob=310f9f6c at 8,80,1
+21:03:32.216 | group | call_for_help | 310f9f6c -> [] target=EmperorOfMankind
+21:03:34.283 | test | pass | pillar: made it in 3.4 s, health 70/70
+21:03:56.292 | test | start | tallpillar mob=df2a9776 at 27,80,2
+21:03:58.584 | group | call_for_help | df2a9776 -> [] target=EmperorOfMankind
+21:04:04.150 | test | pass | tallpillar: made it in 6.9 s, health 49/70
+21:04:21.592 | test | start | step2 mob=273620ed at 48,80,5
+21:04:22.617 | perceive | heard | 273620ed -> EmperorOfMankind (run, 7.7 blocks)
+21:04:24.017 | group | call_for_help | 273620ed -> [] target=EmperorOfMankind
+21:04:26.250 | test | pass | step2: made it in 3.7 s, health 70/70
+21:05:28.399 | owner | mark | ok next fix the pause for the mobs jumping up , and while youre at it , try to find any more of these
+21:05:34.259 | test | start | gap mob=18d1e6c2 at 62,80,6
+21:05:36.384 | group | call_for_help | 18d1e6c2 -> [] target=EmperorOfMankind
+21:05:38.984 | test | fail | gap: fell into the gap after 4.7 s
+21:05:46.247 | plugin | shutdown | 
