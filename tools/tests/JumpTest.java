@@ -87,6 +87,12 @@ public class JumpTest {
             VerticalRoute.Move.DROP,22);
         var tower=new JumpArc((x,y,z)->y<0 || (x==4 && y<12)?stone:air,.6,1.8);
         var far=new VerticalRoute.Cell(10,0,4);
+        check(JumpArc.buildMomentum(0,0,5.5,0,.033));
+        check(JumpArc.buildMomentum(.15,1.7,5.5,.16,.033));
+        check(!JumpArc.buildMomentum(.35,1,5.5,.1,.033));
+        check(!JumpArc.buildMomentum(0,0,5.5,.29,.033));
+        check(!JumpArc.buildMomentum(.30,5,5.5,.05,.05));
+        check(!JumpArc.buildMomentum(0,5.5,5.5,0,.033));
         int[] odds={20,40,60,75,90,90};
         for(int depth=2;depth<=7;depth++) {
             int jumps=0;
@@ -157,6 +163,23 @@ public class JumpTest {
         check(Math.abs(replay.limit(2,7)-2.925)<.001);
         double dist=Math.hypot(3.17,-.27);
         check(runway.backUp(walk,7.5,0,4.5,3.17/dist,-.27/dist,dist,replay,2*11.8/35,2,full)!=null);
+        // Candidate 16 stalled at the east corner after stepping off to chase a moving player.
+        var corner=new JumpArc((x,y,z)->y<0 || (x>=56 && x<62 && z>=6 && z<13 && y<2)?stone:air,.6,1.8);
+        double cornerDist=Math.hypot(-2.87,4.64);
+        var turn=corner.backUp(walk,62.30,0,6.66,-2.87/cornerDist,4.64/cornerDist,cornerDist,
+            history,2*11.8/35,2,full);
+        check(turn!=null && turn.aligned(-2.87/cornerDist,4.64/cornerDist,2));
+        check(corner.walkLine(62.30,0,6.66,turn.x(),turn.z()));
+        double toPlayer=Math.hypot(59.43-turn.x(),11.30-turn.z());
+        check(turn.aligned((59.43-turn.x())/toPlayer,(11.30-turn.z())/toPlayer,2));
+        check(corner.ledgeAhead(walk,turn.x(),0,turn.z(),(59.43-turn.x())/toPlayer,
+            (11.30-turn.z())/toPlayer,toPlayer,history,2*11.8/35,2,full));
+        var noFloor=new JumpArc((x,y,z)->x>=63?Block.UNLOADED:
+            y<0 || (x>=56 && x<62 && z>=6 && z<13 && y<2)?stone:air,.6,1.8);
+        check(noFloor.backUp(walk,62.30,0,6.66,-2.87/cornerDist,4.64/cornerDist,cornerDist,
+            history,2*11.8/35,2,full)==null);
+        check(corner.resumeChase(58.5,2,8.5,1,0,3,0,.30,false));
+        check(!corner.resumeChase(61.5,2,8.5,1,0,3,0,.30,false));
         var backup=runway.backUp(walk,7.5,0,4.5,1,0,3,history,2*11.8/35,2,full);
         check(backup!=null && backup.x()<6 && backup.aligned(1,0,2));
         check(!backup.aligned(0,1,2) && !backup.aligned(1,0,0));

@@ -40,7 +40,16 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     }
 
     private static final class Track {
-        double x,z,wait,age,launchX,launchZ,carry;
+        double x,z,wait,age,launchX,launchZ,carry,ladderCooldown;
+        boolean resumePending;
+        void landed() {
+            carry=.30;
+            resumePending=true;
+        }
+        VelocityConfig ladderImpulse() {
+            if(impulse==null) impulse=launchImpulse(false);
+            return impulse;
+        }
         boolean sample,flight,boosted,dropFlight;
         VelocityConfig impulse;
         void releaseImpulse(boolean airborne) {
@@ -79,7 +88,13 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         t.climb=null;
         t.entry=null; t.mountStage=0; t.mountSince=0;
         t.descending=false;
-        t.wait=1;
+        boolean landed="landed".equals(reason);
+        t.releaseImpulse(landed);
+        // A successful exit only needs a remount cooldown. Keep the full retry
+        // delay for aborted climbs so a blocked ladder cannot loop every tick.
+        t.ladderCooldown=1;
+        t.wait=landed?0:1;
+        if(landed) t.landed();
         Telemetry.emit("ladder_end","id",id(chunk,i,ref),"landed","landed".equals(reason),
                        "reason",reason,"seconds",t.age);
     }
@@ -134,8 +149,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double distance=Math.hypot(q.x-p.x,q.z-p.z);
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
-            t.sample=true; t.x=p.x; t.z=p.z; t.wait-=dt; t.age+=dt;
+            t.sample=true; t.x=p.x; t.z=p.z; t.wait-=dt; t.ladderCooldown-=dt; t.age+=dt;
             if(t.drop!=null && (!mc.onGround() || (t.dropTime-=dt)<=0)) t.drop=null;
+            t.backupCooldown-=dt;
             if(t.carry>0) {
                 t.carry-=dt;
                 Telemetry.emit("landing_stride","id",id(chunk,i,ref),"dt",.30-t.carry,"speed",speed,
@@ -162,7 +178,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                "peak",t.peakY-t.launchY,"rise",p.y-t.launchY,"steer",mc.canSteer(ref,store),
                                "external",mc.getCombinedExternalVelocityLength());
                 t.releaseImpulse(false);
-                t.carry=(t.dropFlight || Math.abs(p.y-t.launchY)<.25) ? .30 : 0;
+                t.landed();
                 t.flight=t.dropFlight=false;
                 if(observeOnly) { stop(chunk,i,ref,"state"); return; }
             }
@@ -183,13 +199,13 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     || steering.getTranslation().lengthSquared()<.0025)) {
                 t.release(); t.recovery=0; t.backup=null; return;
             }
-            if(t.climb==null && q.y>p.y+1) {
+            if(t.climb==null && t.ladderCooldown<=0 && q.y>p.y+1) {
                 for(int d=0;d<5;d++) {
                     int a=x+(d==0?1:d==1?-1:0),b=z+(d==2?1:d==3?-1:0);
                     if(Math.hypot(a+.5-p.x,b+.5-p.z)>1.25 || !LadderExit.rung(blocks.at(a,y,b))) continue;
                     var exit=LadderExit.find(blocks,body,a,y,b,q.x,q.z,32);
                     if(exit==null || Math.abs(exit.top()-q.y)>=q.y-p.y) continue;
-                    t.climb=exit; t.age=0;
+                    t.climb=exit; t.age=t.carry=0;
                     Telemetry.emit("ladder_start","id",id(chunk,i,ref),"top",exit.top());
                     break;
                 }
@@ -210,7 +226,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     if(end!=null) { finish(t,chunk,i,ref,end); return; }
                     if(steering!=null) steering.clearTranslation();
                     double down=Math.min(3,PlayerTravel.of(world).ladderSpeed(cfg.getBaseSpeed()));
-                    mc.setVelocity(new Vector3d(4*vx,r<.32?-down:0,4*vz),null,false);
+                    mc.setVelocity(new Vector3d(4*vx,r<.32?-down:0,4*vz),t.ladderImpulse(),false);
                     return;
                 }
                 boolean exit=p.y>=l.top()-.01;
@@ -243,7 +259,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             t.mountStage++; t.mountSince=t.age;
                         }
                         if(steering!=null) steering.clearTranslation();
-                        mc.setVelocity(new Vector3d((ax-p.x)*5,0,(az-p.z)*5),null,false);
+                        mc.setVelocity(new Vector3d((ax-p.x)*5,0,(az-p.z)*5),t.ladderImpulse(),false);
                         return;
                     }
                 }
@@ -255,7 +271,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 double up=PlayerTravel.of(world).ladderSpeed(Math.min(cfg.getBaseSpeed(),cfg.getClimbSpeed()*100));
                 if(!(up>0 && up<15)) { finish(t,chunk,i,ref,"speed"); return; }
                 mc.setVelocity(new Vector3d((vx+(exit?l.dx():0))*4,exit?0:contact?up:0,
-                                            (vz+(exit?l.dz():0))*4),null,false);
+                                            (vz+(exit?l.dz():0))*4),t.ladderImpulse(),false);
                 return;
             }
             if(mc.getCombinedExternalVelocityLength()<.1) t.boosted=false;
@@ -279,7 +295,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 || body.ledgeAhead(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime,q.y-p.y,lift));
             var jump=(!forward && !crossing) || t.drop!=null ? null :
                 body.choose(profile,p.x,p.y,p.z,dx,dz,speed,distance,travel,nominalTime,q.y-p.y,lift);
-            if(crossing && jump==null) {
+            if(crossing && jump==null && t.backup==null) {
                 // Do not steer beyond the last supported stride without a valid launch.
                 double stride=Math.max(.25,Math.max(0,speed)*dt+.1);
                 if(body.supported(p.x+dx*stride,p.y,p.z+dz*stride) &&
@@ -291,7 +307,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(jump==null && t.drop==null && t.backup==null &&
                body.resumeChase(p.x,p.y,p.z,dx,dz,distance,q.y-p.y,t.carry,ranged)) {
                 // Keep steering through the first few ticks of native replanning.
-                if(t.carry==.30) Telemetry.emit("landing_resume","id",id(chunk,i,ref),"distance",distance);
+                if(t.resumePending) {
+                    t.resumePending=false;
+                    Telemetry.emit("landing_resume","id",id(chunk,i,ref),"distance",distance,"dt",.30-t.carry);
+                }
                 steering.setTranslation(dx,0,dz);
                 return;
             }
@@ -302,11 +321,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     t.recovery=6; // the blocked signal clears as soon as the first step succeeds
                 else t.recovery=Math.max(0,t.recovery-dt);
                 boolean blocked=t.recovery>0;
-                t.backupCooldown-=dt;
                 if(!ranged && player!=null && (blocked || (q.y-p.y>=1.95 && q.y-p.y<=2.25))
                    && t.backup==null && t.backupCooldown<=0 && t.drop==null && Math.abs(speed)<.35) {
                     t.backup=body.backUp(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime,q.y-p.y,lift);
-                    t.backupCooldown=t.backup==null ? .5 : 3;
+                    t.backupCooldown=t.backup==null ? .25 : 3;
                     t.backupTime=1.5;
                     if(t.backup!=null) Telemetry.emit("ledge_runup","id",id(chunk,i,ref),"distance",distance);
                 }
@@ -323,6 +341,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         steering.setTranslation(dx,0,dz);
                         return;
                     }
+                    // A moving target invalidates the old heading. Replan promptly
+                    // without dropping the cooldown for a genuinely failed retreat.
+                    if(!b.aligned(dx,dz,q.y-p.y)) t.backupCooldown=Math.min(t.backupCooldown,.15);
                     t.backup=null;
                 }
                 var input=SquadBoard.inputFor(ref,store).orElse(null);
@@ -365,6 +386,8 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                     "reason",bottom==null?"shaft_or_landing":"entry");
                                 return;
                             }
+                            if(t.ladderCooldown>0) return;
+                            t.carry=0;
                             t.climb=new LadderExit(to.x(),bottom.y(),to.z(),y,0,0);
                             t.descending=true; t.age=0;
                             Telemetry.emit("ladder_start","id",id(chunk,i,ref),"top",y,"down",true);
@@ -398,6 +421,13 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             java.util.function.Predicate<Cell> free=cell->!occupied.contains(cell) && live.floor(cell);
                             var hop=t.preferJump ? body.dropJump(p.x,p.y,p.z,step,g,lift,actor::fallDamage,goal,free)
                                 : body.runOff(p.x,p.y,p.z,step,g,run,goal,free);
+                            // A stationary launch preserves zero native speed at touchdown.
+                            // Use the available lip for a moving takeoff, checking the arc again next tick.
+                            if(hop!=null && hop.vy()>0 && hop.distance()>1.5 &&
+                               JumpArc.buildMomentum(along,speed,run,.85-t.dropTime,dt)) {
+                                steering.setTranslation(vx/length,0,vz/length);
+                                return;
+                            }
                             // On a one-cell landing, walk to the edge at normal speed
                             // before applying the shorter horizontal stride.
                             if(hop!=null && hop.vy()==0 && hop.target().equals(to) && along<.42) {
@@ -417,7 +447,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                 t.impulse=launchImpulse(t.leavingLip);
                                 mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),t.impulse,false);
                                 Telemetry.emit(hop.vy()==0?"drop_run":"drop_hop","id",id(chunk,i,ref),"depth",support.y()-to.y(),
-                                    "target",hop.target().toString(),"planned",hop.distance(),"approachSeconds",.85-t.dropTime,
+                                    "target",hop.target().toString(),"planned",hop.distance(),"runUp",speed,"approachSeconds",.85-t.dropTime,
                                     "lift",hop.vy(),"speed",Math.hypot(hop.vx(),hop.vz()),"damage",step.damage());
                                 return;
                             }
@@ -448,9 +478,12 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             }
             t.boosted=false;
             t.backup=null;
+            t.backupCooldown=0;
             t.carry=0;t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=0;
             steering.clearTranslation();
-            t.impulse=jump.rise()==0 && !ranged ? launchImpulse(false) : null;
+            // Upward launches leave the same residual push as gap jumps.
+            // Release only this launch on contact, even when the target is higher.
+            t.impulse=launchImpulse(false);
             mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),t.impulse,false);
             Telemetry.emit("jump","id",id(chunk,i,ref),"gait",jump.gait(),"planned",jump.distance(),
                            "rise",jump.rise(),"gravity",g,"speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
