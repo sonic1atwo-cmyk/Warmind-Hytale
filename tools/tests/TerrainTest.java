@@ -99,6 +99,41 @@ public class TerrainTest {
             routes.decide(2,1,tall,ground,true,40,70,skeleton,java.util.Set.of(),32).step()==null);
         check("no voluntary damaging drop on ordinary approach",
             routes.decide(3,2,tall,ground,false,70,70,skeleton,java.util.Set.of(),32).step()==null);
+        // Candidate 17 ladder: the body spans the outer corner but the centre is over air.
+        BlockSource platform=(x,y,z)->y<80 || (x>=134 && x<=136 && z>=19 && z<=27 && y<85)?STONE:AIR;
+        var cornerTerrain=new WorldTerrain(platform,new Actor("Walk",.6,1.9,1,3,32,70,70,21,true));
+        var overhang=new Cell(137,85,18);
+        var actualFloor=new Cell(136,85,19);
+        var chaseGoal=new Cell(140,80,15);
+        var cornerRoutes=new dev.warmind.hytale.nav.PursuitRoutes();
+        check("ladder corner centre is not a valid route start", !cornerTerrain.floor(overhang)
+            && cornerTerrain.floor(actualFloor));
+        var feet=new dev.warmind.hytale.nav.JumpArc(platform,.6,1.9);
+        var recovered=feet.footing(137.24,85,18.79,cornerTerrain,java.util.Set.of());
+        check("do not reach over air",feet.footing(137.31,85,18.79,cornerTerrain,java.util.Set.of())==null);
+        check("do not cross occupied corner",feet.footing(137.24,85,18.79,cornerTerrain,java.util.Set.of(actualFloor))==null);
+        check("do not correct ordinary supported movement",feet.footing(136.95,85,19.04,cornerTerrain,java.util.Set.of())==null);
+        check("recover opposite corner",new Cell(134,85,27).equals(feet.footing(133.8,85,28.15,cornerTerrain,java.util.Set.of())));
+        check("recover straight edge",actualFloor.equals(feet.footing(136.5,85,18.79,cornerTerrain,java.util.Set.of())));
+        check("do not correct mid-fall",feet.footing(137.24,84.7,18.79,cornerTerrain,java.util.Set.of())==null);
+        check("recover supported corner beneath grounded feet",actualFloor.equals(recovered));
+        for(int fps:new int[]{20,30,60}) {
+            double dt=1.0/fps,len=Math.hypot(.74,.71);
+            double factor=dev.warmind.hytale.nav.JumpArc.footingScale(len,dt);
+            double travel=0;
+            for(int tick=0;tick<fps;tick++) {
+                travel+=dt*factor;
+                factor*=Math.pow(.82,60*dt);
+            }
+            check("corrected centre returns to the corner at "+fps+" Hz",
+                travel<=1 && (int)Math.floor(137.24-.74*travel)==136 && (int)Math.floor(18.79+.71*travel)==19);
+        }
+        BlockSource headBlocked=(x,y,z)->x==136 && z==19 && y==86?STONE:platform.at(x,y,z);
+        check("reject blocked headroom",new dev.warmind.hytale.nav.JumpArc(headBlocked,.6,1.9)
+            .footing(137.24,85,18.79,cornerTerrain,java.util.Set.of())==null);
+        var nextMove=cornerRoutes.decide(1,101,recovered,chaseGoal,true,70,70,cornerTerrain,java.util.Set.of(),32);
+        check("route from recovered corner can descend five blocks", nextMove.step()!=null &&
+            nextMove.step().move()==Move.DROP && nextMove.step().damage()==0);
         System.exit(fails == 0 ? 0 : 1);
     }
 }

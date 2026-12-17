@@ -33,6 +33,38 @@ public final class JumpArc {
                 }
         return true;
     }
+    /** Bound the horizontal correction by run speed and the distance to the
+     * support centre under the controller's .82 ground retention per 1/60 s. */
+    public static double footingScale(double distance,double dt) {
+        if(!(distance>0 && dt>0 && dt<.25)) return 0;
+        return Math.min(5.5/distance,(1-Math.pow(.82,60*dt))/dt);
+    }
+
+    /** Find the nearest safe floor actually overlapping the feet when the
+     * centre cell is unsupported. The straight correction only increases that
+     * overlap. Never treat an adjacent floor across a gap as our own. */
+    public VerticalRoute.Cell footing(double x,double y,double z,VerticalRoute.Terrain terrain,
+                                       java.util.Set<VerticalRoute.Cell> occupied) {
+        int level=cell(y+.01);
+        if(Math.abs(y-level)>.06 || !(radius>0 && radius<=.5)) return null;
+        var here=new VerticalRoute.Cell(cell(x),level,cell(z));
+        if(terrain.floor(here) || terrain.ladder(here)) return null;
+        VerticalRoute.Cell best=null;
+        double nearest=Double.POSITIVE_INFINITY;
+        for(int i=cell(x-radius+.001);i<=cell(x+radius-.001);i++)
+            for(int j=cell(z-radius+.001);j<=cell(z+radius-.001);j++) {
+                var c=new VerticalRoute.Cell(i,level,j);
+                if(c.equals(here) || occupied.contains(c) || !terrain.floor(c)) continue;
+                double dx=i+.5-x,dz=j+.5-z,d=Math.hypot(dx,dz);
+                if(d>=nearest) continue;
+                boolean clear=true;
+                for(int n=0;n<=12;n++)
+                    if(!open(x+dx*n/12,y,z+dz*n/12)) { clear=false; break; }
+                if(clear) { best=c; nearest=d; }
+            }
+        return best;
+    }
+
     public boolean supported(double x,double y,double z) {
         for(int i=cell(x-radius);i<=cell(x+radius);i++)
             for(int j=cell(z-radius);j<=cell(z+radius);j++) {
