@@ -26,6 +26,25 @@ public class CourseTest {
         return v;
     }
 
+    /** Land on the gap's far platform, stay {@code stay} s, then run off past x13 and fall. */
+    static Course.Verdict followOff(double stay) {
+        Judge j = new Judge(Courses.ALL.get("gap"));
+        Course.Verdict v = Course.Verdict.PENDING;
+        double t = 3;
+        for (; t < 3 + stay - 1e-9 && v.result() == Course.Result.PENDING; t += 0.05) v = j.judge(s(t, true, 10.5, 3, 4.5, 40));
+        for (double y = 3; y >= 0 && v.result() == Course.Result.PENDING; y -= 0.25, t += 0.05) v = j.judge(s(t, y == 3, 14.6, y, 6.6, 40));
+        for (int k = 0; k < 20 && v.result() == Course.Result.PENDING; k++, t += 0.05) v = j.judge(s(t, true, 15.5, 0, 6.6, 40));
+        return v;
+    }
+    static Course.Verdict followOffStep2() {
+        Judge j = new Judge(Courses.ALL.get("step2"));
+        Course.Verdict v = Course.Verdict.PENDING;
+        double t = 3;
+        for (; t < 3.7 && v.result() == Course.Result.PENDING; t += 0.05) v = j.judge(s(t, true, 10.5, 2, 4.5, 40));
+        for (int k = 0; k < 20 && v.result() == Course.Result.PENDING; k++, t += 0.05) v = j.judge(s(t, true, 14.5, 0, 4.5, 40));
+        return v;
+    }
+
     public static void main(String[] a) {
         int[] b = Course.CLEAR;
         for (Course c : Courses.ALL.values()) {
@@ -74,6 +93,14 @@ public class CourseTest {
         check("hole: standing inside the pit footprint at ground height does not pass", hold(Courses.ALL.get("hole"), 3, 6, true, 6.5, 0, 4.5, 40).result() != Course.Result.PASS);
         check("gap: falling in fails at once", hold(Courses.ALL.get("gap"), 3, 3.1, false, 6.5, 1, 4.5, 40).result() == Course.Result.FAIL);
         check("leaving the landing area resets the 1 s hold", leaveAndReturn());
+        // Owner run 2026-12-16 21:05: crossed the gap, then followed the player off the far side (x14.7 y1.9).
+        check("gap: crossing then following off the far side passes", followOff(0.7).result() == Course.Result.PASS);
+        check("gap: follow-off verdict says so", String.valueOf(followOff(0.7).why()).contains("followed you off"));
+        check("gap: brushing the landing for 0.3 s then dropping off does not pass", followOff(0.3).result() != Course.Result.PASS);
+        check("gap: falling off the far side is not 'fell into the gap'", followOff(0.3).result() != Course.Result.FAIL);
+        check("gap: in the gap columns (7.9, 1.5) still fails", hold(Courses.ALL.get("gap"), 3, 3.1, false, 7.9, 1.5, 4.5, 40).result() == Course.Result.FAIL);
+        check("step2: on the ledge 0.7 s then back down at ground height passes only as follow-off",
+                followOffStep2().result() == Course.Result.PASS && String.valueOf(followOffStep2().why()).contains("followed you off"));
         check("courses in order: step1, ladder, farladder, hole, downladder, pillar, tallpillar, gap, step2, switchback",
                 String.join(",", Courses.ALL.keySet()).equals("step1,ladder,farladder,hole,downladder,pillar,tallpillar,gap,step2,switchback"));
         System.exit(fails == 0 ? 0 : 1);

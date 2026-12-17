@@ -71,6 +71,20 @@ public class EpisodesTest {
         List<Event> mv = new ArrayList<>();
         for (double t = 0; t <= 6; t += 0.1) mv.addAll(melee.update(t, 0, 80, 0, false, false, "player:P", 2.0, 1.0));
         check("target 1 above at 2 blocks (normal melee) is not blocked", mv.isEmpty());
+
+        // owner run 2026-12-16 21:05: standing 4 s under a target 2 above. Vertical stalls fire after 1 s.
+        Episodes under = new Episodes();
+        List<Event> uv = new ArrayList<>();
+        for (double t = 0; t <= 1.5; t += 0.1) uv.addAll(under.update(t, 0, 80, 0, false, false, "player:P", 6.2, 2.0));
+        check("target 2 above at 6.2: blocked within 1.1 s: " + kinds(uv), kinds(uv).equals("blocked") && uv.get(0).after() <= 1.15);
+        Episodes flat = new Episodes();
+        List<Event> fv = new ArrayList<>();
+        for (double t = 0; t <= 3.5; t += 0.1) fv.addAll(flat.update(t, 0, 80, 0, false, false, "player:P", 6.2, 0.0));
+        check("same distance on flat ground still waits the full 4 s", fv.isEmpty());
+        Episodes below = new Episodes();
+        List<Event> bv = new ArrayList<>();
+        for (double t = 0; t <= 1.5; t += 0.1) bv.addAll(below.update(t, 0, 82, 0, false, false, "player:P", 3.0, -2.0));
+        check("target 2 below: blocked within 1.1 s", kinds(bv).equals("blocked"));
         System.exit(fails == 0 ? 0 : 1);
     }
 }

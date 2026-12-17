@@ -22,6 +22,10 @@ public final class Episodes {
     public static final double WINDOW = 4.0, DISTANCE = 0.5, REACH = 4.5; // 3.0 flagged melee fighting at 3.1-3.9 in trial 2
     /** A target this much higher (or lower) is out of reach however close (run 3: step2 mob 3.96 away, 2 below the player). */
     public static final double REACH_DY = 1.5;
+    /** Blocked window when the target is out of reach vertically. Pausing below or above a target is never
+     *  melee spacing, so there's no need to wait {@link #WINDOW} s. Owner run 2026-12-16 21:05: after a step2
+     *  walk-off the mob stood 4.0 s under the player (dy 2) before blocked fired and recovery started. */
+    public static final double VERTICAL_WINDOW = 1.0;
 
     public record Event(String kind, String reason, double after) { }
 
@@ -63,8 +67,8 @@ public final class Episodes {
         }
 
         // blocked
-        boolean far = target != null && !Double.isNaN(targetDist)
-                && (targetDist > REACH || (!Double.isNaN(targetDy) && Math.abs(targetDy) >= REACH_DY));
+        boolean vertical = !Double.isNaN(targetDy) && Math.abs(targetDy) >= REACH_DY;
+        boolean far = target != null && !Double.isNaN(targetDist) && (targetDist > REACH || vertical);
         String why = null;
         if (target == null) why = "target_lost";
         else if (!target.equals(bTarget)) why = "target_changed";
@@ -74,7 +78,7 @@ public final class Episodes {
         if (why != null) {
             if (blocked) out.add(new Event("unblocked", why, now - bT));
             blocked = false; resetB(now, x, y, z, target);
-        } else if (!blocked && now - bT > WINDOW) {
+        } else if (!blocked && now - bT > (vertical ? VERTICAL_WINDOW : WINDOW)) {
             blocked = true; out.add(new Event("blocked", null, now - bT));
         }
         return out;

@@ -10,14 +10,18 @@ import java.util.Locale;
  * 1. the mob is gone, or its health is known and not above 0: FAIL;
  * 2. the time limit has passed: FAIL (a late arrival never passes);
  * 3. the course's instant-fail rule (e.g. fell into the gap): FAIL;
- * 4. the mob is on the ground inside the landing area: once it has stayed there {@link #HOLD} s, PASS.
+ * 4. the mob is on the ground inside the landing area: once it has stayed there {@link #HOLD} s, PASS;
+ * 5. it stood in the landing area for {@link #REACHED} s, then went below the landing height
+ *    (it followed the player off the far side): PASS, saying so. Owner run 2026-12-16 21:05: the gap was
+ *    crossed, then graded "fell into the gap" after the mob chased the player off the far platform.
  * (Astra's review of f09a510: no pass on a rung, mid-air, short of the ledge, or at 0 HP.)
  */
 public final class Judge {
     public static final double HOLD = 1.0;
+    public static final double REACHED = 0.5;
 
     private final Course course;
-    private double since = Double.NaN;
+    private double since = Double.NaN, firstIn = Double.NaN, best = 0;
 
     private final Switchback.Progress progress;
     private String checkpoint;
@@ -40,12 +44,22 @@ public final class Judge {
             if(!progress.done()) return Verdict.PENDING;
         }
         boolean in = s.grounded() && course.landing().contains(s.x(), s.y(), s.z());
-        if (!in) { since = Double.NaN; return Verdict.PENDING; }
+        if (!in) {
+            if (!Double.isNaN(since)) best = Math.max(best, s.t() - since);
+            since = Double.NaN;
+            if (best >= REACHED && !Double.isNaN(s.y()) && s.y() < course.landing().y() - 0.5)
+                return Verdict.pass("made it in " + secs(firstIn) + hp(s) + ", then followed you off the landing");
+            return Verdict.PENDING;
+        }
         if (Double.isNaN(since)) since = s.t();
+        if (Double.isNaN(firstIn)) firstIn = s.t();
         if (s.t() - since < HOLD) return Verdict.PENDING;
-        String hp = Double.isNaN(s.health()) || Double.isNaN(s.maxHealth()) ? ""
+        return Verdict.pass("made it in " + secs(since) + hp(s));
+    }
+
+    static String hp(Sample s) {
+        return Double.isNaN(s.health()) || Double.isNaN(s.maxHealth()) ? ""
                 : String.format(Locale.ROOT, ", health %.0f/%.0f", s.health(), s.maxHealth());
-        return Verdict.pass("made it in " + secs(since) + hp);
     }
 
     static String secs(double t) { return String.format(Locale.ROOT, "%.1f s", t); }

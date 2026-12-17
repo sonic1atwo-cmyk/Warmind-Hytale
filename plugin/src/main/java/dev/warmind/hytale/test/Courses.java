@@ -62,7 +62,9 @@ public final class Courses {
         add(new Course("gap", "Jump a 2-block gap",
                 "Two platforms 3 high with a 2-block gap. You're on the far one. The skeleton should jump across, not fall in.",
                 g.solids, g.ladders, new double[]{3.5, 3, 4.5}, new double[]{11.5, 3, 4.5}, new Area(8, 13, 2, 6, 3), 30,
-                s -> s.t() > 0.5 && s.y() < 2 ? "fell into the gap" : null));
+                // Only the gap columns (x6..7, plus body radius) count as falling in. Dropping off the far
+                // side after crossing is judged by Judge's followed-you-off rule.
+                s -> s.t() > 0.5 && s.y() < 2 && s.x() > 5.6 && s.x() < 8.4 ? "fell into the gap" : null));
 
         Layout t = new Layout().floor(-1).box(8, 0, 1, 13, 1, 7);
         add(new Course("step2", "Jump up a 2-block ledge",
