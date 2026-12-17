@@ -1,0 +1,16 @@
+19:34:11.528 | plugin | setup | version=0.1.0
+19:34:19.399 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:37:19.165 | test | start | pillar mob=e84993cc at 2,80,-4
+19:37:21.488 | group | call_for_help | e84993cc -> [] target=EmperorOfMankind
+19:37:23.522 | test | pass | pillar: made it in 3.4 s, health 70/70
+19:37:31.136 | test | start | pillar mob=23b09216 at 17,80,-4
+19:37:33.588 | group | call_for_help | 23b09216 -> [] target=EmperorOfMankind
+19:37:35.623 | test | pass | pillar: made it in 3.5 s, health 70/70
+19:38:16.755 | owner | mark | ok so the system works , however we gotta do something about that shimmy the mobs do when they dont jump instead , just have them run or walk off , not hard
+19:38:29.577 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:38:33.680 | test | start | step2 mob=79dd1f93 at 30,80,-2
+19:38:34.698 | perceive | heard | 79dd1f93 -> EmperorOfMankind (run, 7.3 blocks)
+19:38:36.264 | group | call_for_help | 79dd1f93 -> [] target=EmperorOfMankind
+19:38:38.499 | test | pass | step2: made it in 3.8 s, health 70/70
+19:40:13.940 | owner | mark | also there shouldnt be a delay in the mob walking/running off
+19:40:17.316 | plugin | shutdown | 
