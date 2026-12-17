@@ -1,0 +1,10 @@
+21:36:49.394 | plugin | setup | version=0.1.0
+21:36:56.149 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:37:01.046 | group | call_for_help | 3ea8d0c9 -> [] target=EmperorOfMankind
+21:37:26.672 | test | start | ladder mob=94975d57 at 2,80,-4
+21:37:28.888 | group | call_for_help | 94975d57 -> [] target=EmperorOfMankind
+21:37:33.755 | test | pass | ladder: made it in 5.5 s, health 70/70, then followed you off the landing
+21:37:59.700 | test | start | step2 mob=7c0480b1 at 8,80,-2
+21:38:00.723 | perceive | heard | 7c0480b1 -> EmperorOfMankind (run, 7.3 blocks)
+21:38:02.123 | group | call_for_help | 7c0480b1 -> [] target=EmperorOfMankind
+21:38:04.389 | test | pass | step2: made it in 3.7 s, health 70/70
