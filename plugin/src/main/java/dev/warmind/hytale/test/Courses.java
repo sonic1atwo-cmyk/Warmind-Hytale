@@ -71,5 +71,12 @@ public final class Courses {
                 "You're on a 2-block ledge with no ladder. The skeleton should jump up to you.",
                 t.solids, t.ladders, new double[]{3.5, 0, 4.5}, new double[]{10.5, 2, 4.5}, new Area(8, 13, 1, 7, 2), 30, null));
         add(Switchback.course());
+        for(int rise:new int[]{3,4}) {
+            Layout rim=new Layout().floor(-1).box(8,0,1,13,rise-1,7);
+            add(new Course(rise==3?"mantle":"mantle4","Grab a "+rise+"-block ledge",
+                "Stay on the platform. Watch for a jump, a catch at the rim, then a pull onto the top.",
+                rim.solids,rim.ladders,new double[]{4.5,0,4.5},new double[]{10.5,rise,4.5},
+                new Area(8,13,1,7,rise),35,null));
+        }
     }
 }

@@ -24,7 +24,7 @@ import dev.warmind.hytale.nav.VerticalRoute.*;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import org.joml.Vector3d;
 
-/** Walk-controller assist, restricted to undead in an actual chase. */
+/** Walk-controller assist, for undead pursuit and humanoid ledge grabs. */
 public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     // Match the controller's playerDefaultMovementResistance in flight. Keep the
     // config private to this jump so other impulses (e.g. knockback) are untouched.
@@ -39,7 +39,14 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         return config;
     }
 
+    private static final Set<Ref<EntityStore>> gripping=Collections.synchronizedSet(
+        Collections.newSetFromMap(new WeakHashMap<>()));
+    public static boolean mantling(Ref<EntityStore> ref) { return gripping.contains(ref); }
+
     private static final class Track {
+        Mantle.Plan mantle;
+        Mantle.Phase phase;
+        double mantleCooldown;
         double x,z,wait,age,launchX,launchZ,carry,ladderCooldown;
         boolean resumePending;
         double stationary,footingCooldown;
@@ -100,7 +107,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                        "reason",reason,"seconds",t.age);
     }
     private void stop(ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,String reason) {
+        gripping.remove(ref);
         Track old=tracks.remove(ref);
+        if(old!=null && old.mantle!=null)
+            Telemetry.emit("mantle_end","id",id(chunk,i,ref),"reason",reason,"seconds",old.age);
         if(old!=null) old.release();
         finish(old,chunk,i,ref,reason);
     }
@@ -117,10 +127,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         try {
             var npc=chunk.getComponent(i,NPCComponent.getComponentType());
             String name=npc.getRoleName();
-            if(name==null || !(name.startsWith("Skeleton_") || name.equals("Zombie") || name.startsWith("Zombie_"))) {
-                stop(chunk,i,ref,"role"); return;
-            }
-            boolean ranged=PursuitRoutes.ranged(name);
+            boolean undead=name!=null && (name.startsWith("Skeleton_") || name.equals("Zombie") || name.startsWith("Zombie_"));
             var state=chunk.getComponent(i,StateSupport.getComponentType());
             var mark=chunk.getComponent(i,MarkedEntitySupport.getComponentType());
             var role=npc.getRole();
@@ -133,12 +140,17 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             }
             String stateName=state==null?null:state.getStateName();
             boolean observeOnly=prior!=null && prior.flight && "Combat.Default".equals(stateName);
-            if(!observeOnly && !LadderExit.permits(stateName,prior!=null && prior.climb!=null)) {
+            if(!observeOnly && !LadderExit.permits(stateName,prior!=null && (prior.climb!=null || prior.mantle!=null))) {
                 stop(chunk,i,ref,"state"); return;
             }
             if(role==null || !(role.getActiveMotionController() instanceof MotionControllerWalk mc)) {
                 stop(chunk,i,ref,"controller"); return;
             }
+            boolean humanoid=Mantle.eligibleRole(name) && dev.warmind.hytale.anim.ClimbPoseSystem.humanoid(ref,store);
+            if(!humanoid && (!undead || (prior!=null && prior.mantle!=null))) {
+                stop(chunk,i,ref,"role"); return;
+            }
+            boolean ranged=PursuitRoutes.ranged(name);
             if(mc.inWater() || !(dt>0 && dt<.25)) { stop(chunk,i,ref,mc.inWater()?"water":"dt"); return; }
             var transform=chunk.getComponent(i,TransformComponent.getComponentType());
             var other=store.getComponent(target,TransformComponent.getComponentType());
@@ -150,6 +162,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double distance=Math.hypot(q.x-p.x,q.z-p.z);
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
+            t.mantleCooldown-=dt;
             t.footingCooldown-=dt;
             t.stationary=t.sample && Math.hypot(p.x-t.x,p.z-t.z)<.12*dt ? t.stationary+dt : 0;
             t.sample=true; t.x=p.x; t.z=p.z; t.wait-=dt; t.ladderCooldown-=dt; t.age+=dt;
@@ -185,12 +198,41 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 t.flight=t.dropFlight=false;
                 if(observeOnly) { stop(chunk,i,ref,"state"); return; }
             }
+            if(t.mantle!=null) {
+                var plan=t.mantle;
+                var input=SquadBoard.inputFor(ref,store).orElse(null);
+                var live=new Blocks(store.getExternalData().getWorld());
+                var motion=Mantle.advance(plan,t.phase,p.x,p.y,p.z,mc.onGround(),t.age);
+                boolean safe=plan.clear(live,input==null?Set.of():input.occupied());
+                if(!safe || motion.phase()==Mantle.Phase.ABORT || motion.phase()==Mantle.Phase.LANDED) {
+                    boolean landed=safe && motion.phase()==Mantle.Phase.LANDED;
+                    gripping.remove(ref);
+                    t.releaseImpulse(landed);
+                    t.mantle=null; t.mantleCooldown=landed?.4:1.2;
+                    if(landed) t.landed();
+                    Telemetry.emit("mantle_end","id",id(chunk,i,ref),"reason",landed?"landed":safe?"miss":"blocked",
+                        "seconds",t.age,"rise",p.y-plan.base());
+                    return;
+                }
+                if(role.getBodySteering()!=null) role.getBodySteering().clearTranslation();
+                if(motion.phase()==Mantle.Phase.JUMP) return;
+                if(t.phase==Mantle.Phase.JUMP) {
+                    gripping.add(ref);
+                    Telemetry.emit("mantle_grab","id",id(chunk,i,ref),"reach",plan.top().y()-p.y,"seconds",t.age);
+                }
+                t.phase=motion.phase();
+                float yaw=com.hypixel.hytale.math.vector.Rotation3f.lookAt(plan.dx(),0,plan.dz()).yaw();
+                transform.getRotation().setYaw(yaw);
+                mc.setVelocity(new Vector3d(motion.vx(),motion.vy(),motion.vz()),t.impulse,false);
+                return;
+            }
+            if(!undead && q.y-p.y<2.8) { stop(chunk,i,ref,"level"); return; }
             if(t.wait>0 || (t.climb==null && (!mc.onGround()
                 || mc.getCombinedExternalVelocityLength()>(t.boosted?2.0:.1)))) return;
             boolean canSteer=t.climb!=null || mc.canSteer(ref,store);
             // Hytale can report grounded but deny steering when the centre is
             // over air. Only recover a stationary chaser with no other push.
-            boolean checkFooting=t.climb==null && !ranged && t.stationary>=.20 &&
+            boolean checkFooting=undead && t.climb==null && !ranged && t.stationary>=.20 &&
                 t.footingCooldown<=0 && Math.abs(q.y-p.y)>1 && !mc.isForcePushed() &&
                 "Combat.Chase".equals(stateName);
             if(!canSteer) {
@@ -233,7 +275,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     || steering.getTranslation().lengthSquared()<.0025)) {
                 t.release(); t.recovery=0; t.backup=null; return;
             }
-            if(t.climb==null && t.ladderCooldown<=0 && q.y>p.y+1) {
+            if(undead && t.climb==null && t.ladderCooldown<=0 && q.y>p.y+1) {
                 for(int d=0;d<5;d++) {
                     int a=x+(d==0?1:d==1?-1:0),b=z+(d==2?1:d==3?-1:0);
                     if(Math.hypot(a+.5-p.x,b+.5-p.z)>1.25 || !LadderExit.rung(blocks.at(a,y,b))) continue;
@@ -320,6 +362,30 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double modelG=cfg.getVariableJumpFallForce();
             if(!(g>0 && modelG>0)) return;
             double lift=JumpArc.launchLift(cfg.getJumpForce(),modelG,g);
+            if(humanoid && t.mantleCooldown<=0 && t.drop==null && t.backup==null &&
+               q.y-p.y>=2.8 && distance<10 && !mc.isForcePushed()) {
+                var input=SquadBoard.inputFor(ref,store).orElse(null);
+                var plan=Mantle.find(blocks,body,width,height,p.x,p.y,p.z,q.x,q.y,q.z,lift,g,
+                    input==null?Set.of():input.occupied());
+                if(plan!=null) {
+                    double vx=plan.lipX()-p.x,vz=plan.lipZ()-p.z,d=Math.hypot(vx,vz);
+                    if(d>.13) {
+                        steering.setTranslation(vx/d,0,vz/d);
+                        steering.setMaxDistance(d);
+                        return;
+                    }
+                    t.release(); t.mantle=plan; t.phase=Mantle.Phase.JUMP;
+                    t.age=t.carry=0;
+                    t.impulse=launchImpulse(false);
+                    steering.clearTranslation();
+                    mc.setVelocity(new Vector3d(vx*3,lift,vz*3),t.impulse,false);
+                    Telemetry.emit("mantle_start","id",id(chunk,i,ref),"rise",plan.rise(),"role",name,
+                        "target",plan.top().toString(),"lift",lift);
+                    return;
+                }
+                t.mantleCooldown=.10;
+            }
+            if(!undead) return;
             var profile=new JumpArc.Profile(base*cfg.getForwardWalkSpeedMultiplier(),run,
                 base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,lift),g);
             double nominalTime=2*cfg.getJumpForce()/modelG;
