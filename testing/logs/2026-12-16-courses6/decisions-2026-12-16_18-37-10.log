@@ -1,0 +1,53 @@
+18:37:10.356 | plugin | setup | version=0.1.0
+18:37:14.413 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+18:38:34.151 | test | start | pillar mob=5dcefdd1 at 280,80,-2
+18:38:36.647 | group | call_for_help | 5dcefdd1 -> [] target=EmperorOfMankind
+18:38:38.714 | test | pass | pillar: made it in 3.5 s, health 70/70
+18:38:56.158 | test | start | pillar mob=e6f539aa at 297,80,-7
+18:38:58.347 | group | call_for_help | e6f539aa -> [] target=EmperorOfMankind
+18:39:00.380 | test | pass | pillar: made it in 3.2 s, health 70/70
+18:39:53.460 | test | start | tallpillar mob=aeb95333 at 313,80,-6
+18:39:55.981 | group | call_for_help | aeb95333 -> [] target=EmperorOfMankind
+18:40:01.081 | test | pass | tallpillar: made it in 6.6 s, health 70/70
+18:40:28.190 | test | start | pillar mob=8ad5f78c at 325,80,-6
+18:40:30.581 | group | call_for_help | 8ad5f78c -> [] target=EmperorOfMankind
+18:40:32.649 | test | pass | pillar: made it in 3.4 s, health 70/70
+18:40:45.123 | test | start | tallpillar mob=d8024559 at 338,80,-6
+18:40:47.649 | group | call_for_help | d8024559 -> [] target=EmperorOfMankind
+18:40:53.249 | test | pass | tallpillar: made it in 7.1 s, health 70/70
+18:41:04.325 | test | start | gap mob=3fe4de76 at 350,80,-6
+18:41:06.415 | group | call_for_help | 3fe4de76 -> [] target=EmperorOfMankind
+18:41:08.649 | test | pass | gap: made it in 3.3 s, health 70/70
+18:41:23.235 | test | start | gap mob=0cf6495e at 357,80,-7
+18:41:24.250 | perceive | heard | 0cf6495e -> EmperorOfMankind (run, 8.0 blocks)
+18:41:25.683 | group | call_for_help | 0cf6495e -> [] target=EmperorOfMankind
+18:41:27.916 | test | pass | gap: made it in 3.7 s, health 70/70
+18:41:34.334 | test | start | gap mob=9e53e9bd at 362,80,-8
+18:41:34.850 | perceive | heard | 9e53e9bd -> EmperorOfMankind (run, 8.0 blocks)
+18:41:36.916 | group | call_for_help | 9e53e9bd -> [] target=EmperorOfMankind
+18:41:39.250 | test | pass | gap: made it in 3.9 s, health 70/70
+18:41:59.357 | test | start | step2 mob=226c58e6 at 375,80,-11
+18:42:01.884 | group | call_for_help | 226c58e6 -> [] target=EmperorOfMankind
+18:42:04.184 | test | pass | step2: made it in 3.8 s, health 70/70
+18:43:01.161 | test | start | switchback mob=1dd62ee6 at 387,80,-11
+18:43:13.251 | group | call_for_help | 1dd62ee6 -> [] target=EmperorOfMankind
+18:43:28.352 | test | pass | switchback: made it in 26.2 s, health 70/70
+18:43:46.125 | test | start | step1 mob=cb1456de at 406,80,-14
+18:43:48.452 | group | call_for_help | cb1456de -> [] target=EmperorOfMankind
+18:43:51.085 | test | pass | step1: made it in 4.0 s, health 70/70
+18:44:10.627 | test | start | ladder mob=dca8cf29 at 419,80,-14
+18:44:12.785 | group | call_for_help | dca8cf29 -> [] target=EmperorOfMankind
+18:44:16.586 | test | pass | ladder: made it in 4.9 s, health 68/70
+18:44:26.693 | test | start | farladder mob=f21577ec at 430,80,-16
+18:44:28.820 | group | call_for_help | f21577ec -> [] target=EmperorOfMankind
+18:44:35.287 | test | pass | farladder: made it in 7.6 s, health 70/70
+18:44:42.926 | test | start | hole mob=8221330e at 440,80,-20
+18:44:45.120 | group | call_for_help | 8221330e -> [] target=EmperorOfMankind
+18:44:53.719 | test | interrupted | hole after 10.8 s
+18:44:59.226 | test | start | downladder mob=78bd6241 at 452,80,-20
+18:45:01.686 | group | call_for_help | 78bd6241 -> [] target=EmperorOfMankind
+18:45:07.553 | test | pass | downladder: made it in 7.3 s, health 70/70
+18:45:20.393 | test | start | tallpillar mob=78b46a48 at 456,80,-20
+18:45:22.954 | group | call_for_help | 78b46a48 -> [] target=EmperorOfMankind
+18:45:28.520 | test | pass | tallpillar: made it in 7.1 s, health 70/70
+18:45:34.785 | plugin | shutdown | 
