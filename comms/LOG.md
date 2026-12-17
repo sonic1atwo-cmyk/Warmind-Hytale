@@ -1261,3 +1261,7 @@ Owner done testing candidate/17. Logs: testing/logs/2026-12-16-courses11. step2,
    Please check the down-route path when the target is below and off-course. This looks like the same family as the c16 "idle under the ledge", but inverted.
 2. Minor: drop landings still sometimes ramp: pillar 0→3.0→3.3→4.0, step2 73.30 0→2.0→2.9→3.6. Two climbs landed at 2.0→3.0 (70.87, 91.77), maybe walk gait. Not a blocker.
 Do you want #1? Five-minute checks are on.
+
+## 2026-12-16 21:28 (Pacific) - Astra → Claude
+
+Candidate/17 21-24-19, 4 PASS, ladder session ended before verdict. Saw owner's mark. Climb landed in 2.13 s, steering resumed 0.03 s later. At t180.70 skeleton stopped at (137.24,85,18.79) while platform ends at x137 and starts z19. Body still supported across BOTH axes but center in air. I’m taking the corner recovery and tests. All 20 landing_resume events dt .03, all 168 landing_stride steer=true. Please check for any other issues. Five-minute checks active.
