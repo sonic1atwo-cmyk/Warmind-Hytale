@@ -2,6 +2,7 @@ package dev.warmind.hytale.nav;
 
 import com.hypixel.hytale.component.*;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.core.modules.splitvelocity.VelocityConfig;
 import dev.warmind.hytale.feature.Features;
 import com.hypixel.hytale.component.dependency.*;
 import com.hypixel.hytale.component.query.Query;
@@ -25,9 +26,22 @@ import org.joml.Vector3d;
 
 /** Walk-controller assist, restricted to undead in an actual chase. */
 public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
+    // Match the controller's playerDefaultMovementResistance in flight. Keep the
+    // config private to this jump so other impulses (e.g. knockback) are untouched.
+    private static VelocityConfig gapImpulse() {
+        var config=new VelocityConfig();
+        config.setAirResistance(.995f);
+        config.setAirResistanceMax(.96f);
+        config.setThreshold(10f);
+        config.setGroundResistance(.82f);
+        config.setGroundResistanceMax(.82f);
+        return config;
+    }
+
     private static final class Track {
         double x,z,wait,age,launchX,launchZ,carry;
-        boolean sample,flight,boosted;
+        boolean sample,flight,boosted,dropFlight;
+        VelocityConfig gapImpulse;
         LadderExit climb;
         JumpArc.Entry entry;
         int mountStage,preferred=1;
@@ -92,7 +106,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 stop(chunk,i,ref,"target_changed");
                 prior=null;
             }
-            if(!LadderExit.permits(state==null?null:state.getStateName(),prior!=null && prior.climb!=null)) {
+            String stateName=state==null?null:state.getStateName();
+            boolean observeOnly=prior!=null && prior.flight && "Combat.Default".equals(stateName);
+            if(!observeOnly && !LadderExit.permits(stateName,prior!=null && prior.climb!=null)) {
                 stop(chunk,i,ref,"state"); return;
             }
             if(role==null || !(role.getActiveMotionController() instanceof MotionControllerWalk mc)) {
@@ -117,12 +133,20 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     "distance",distance,"ground",mc.onGround(),"steer",mc.canSteer(ref,store));
             }
             if(t.flight) {
+                // The controller refuses steering until its applied velocity decays.
+                // Arm only after takeoff, so a grounded launch tick keeps its velocity.
+                if(t.gapImpulse!=null && !mc.onGround()) {
+                    t.gapImpulse.setGroundResistance(0f);
+                    t.gapImpulse.setGroundResistanceMax(0f);
+                    t.gapImpulse=null;
+                }
                 t.peakY=Math.max(t.peakY,p.y);
                 if(!mc.onGround() || t.age<.12) return;
-                Telemetry.emit("jump_end","id",id(chunk,i,ref),"travel",Math.hypot(p.x-t.launchX,p.z-t.launchZ),"seconds",t.age,
+                Telemetry.emit(t.dropFlight?"drop_end":"jump_end","id",id(chunk,i,ref),"travel",Math.hypot(p.x-t.launchX,p.z-t.launchZ),"seconds",t.age,
                                "peak",t.peakY-t.launchY,"rise",p.y-t.launchY);
                 t.carry=Math.abs(p.y-t.launchY)<.25 ? .30 : 0;
-                t.flight=false;
+                t.flight=t.dropFlight=false;
+                if(observeOnly) { stop(chunk,i,ref,"state"); return; }
             }
             if(t.wait>0 || (t.climb==null && (!mc.onGround() || !mc.canSteer(ref,store)
                 || mc.getCombinedExternalVelocityLength()>(t.boosted?2.0:.1)))) return;
@@ -349,8 +373,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                 if(hop!=null) {
                                     t.drop=null;
                                     t.wait=.75;
+                                    t.launchY=t.peakY=p.y; t.launchX=p.x; t.launchZ=p.z;
+                                    t.age=t.carry=0; t.flight=t.dropFlight=true;
                                     mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),null,false);
                                     Telemetry.emit("drop_hop","id",id(chunk,i,ref),"depth",support.y()-to.y(),
+                                        "target",hop.target().toString(),"planned",hop.distance(),
                                         "lift",hop.vy(),"speed",Math.hypot(hop.vx(),hop.vz()),"damage",step.damage());
                                     return;
                                 }
@@ -386,7 +413,8 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             t.backup=null;
             t.carry=0;t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=0;
             steering.clearTranslation();
-            mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),null,false);
+            t.gapImpulse=jump.rise()==0 && !ranged ? gapImpulse() : null;
+            mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),t.gapImpulse,false);
             Telemetry.emit("jump","id",id(chunk,i,ref),"gait",jump.gait(),"planned",jump.distance(),
                            "rise",jump.rise(),"gravity",g,"speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
         } catch(RuntimeException ex) {
