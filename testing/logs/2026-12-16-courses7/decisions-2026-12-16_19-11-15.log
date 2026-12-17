@@ -1,0 +1,19 @@
+19:11:15.362 | plugin | setup | version=0.1.0
+19:11:23.984 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:11:37.567 | test | start | tallpillar mob=93e5b903 at 468,80,-20
+19:11:39.932 | group | call_for_help | 93e5b903 -> [] target=EmperorOfMankind
+19:11:45.534 | test | pass | tallpillar: made it in 7.0 s, health 49/70
+19:11:55.097 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:12:25.175 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:12:34.372 | test | start | gap mob=bbe3ac2f at 482,80,-16
+19:12:36.619 | group | call_for_help | bbe3ac2f -> [] target=EmperorOfMankind
+19:12:38.953 | test | pass | gap: made it in 3.6 s, health 70/70
+19:12:55.995 | owner | mark | works
+19:12:58.089 | perceive | memory | bbe3ac2f -> EmperorOfMankind (still, 3.3 blocks)
+19:13:22.840 | test | start | step2 mob=9591230f at 497,80,-15
+19:13:25.160 | group | call_for_help | 9591230f -> [] target=EmperorOfMankind
+19:13:27.396 | test | pass | step2: made it in 3.6 s, health 70/70
+19:14:11.106 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:14:26.788 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:15:25.052 | owner | mark | Ok , maybe only sometimes the mobs actually jump vs just running off ledges , maybe jump more often for higher ledges , and smaller ledges less jumping
+19:15:27.745 | plugin | shutdown | 
