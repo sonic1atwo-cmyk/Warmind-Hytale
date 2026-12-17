@@ -17,7 +17,7 @@ public final class MantleMotionTest {
     static Mantle.Plan find(BlockSource b,int dx,int dz,int rise) {
         return Mantle.find(b,new JumpArc(b,.6,1.8),.6,1.8,.5,0,.5,.5+5*dx,rise,.5+5*dz,11.28,32,Set.of());
     }
-    static void replay(Mantle.Plan p,int fps) {
+    static void replay(Mantle.Plan p,int fps,boolean gravity) {
         double dt=1.0/fps,x=p.lipX(),z=p.lipZ(),y=0,v=11.28;
         Mantle.Phase phase=Mantle.Phase.JUMP;
         boolean caught=false,ground=false;
@@ -34,7 +34,7 @@ public final class MantleMotionTest {
                 check(m.vx()==0 && m.vz()==0,"entered wall before clearing it");
             }
             x+=m.vx()*dt; z+=m.vz()*dt;
-            y+=m.vy()*dt-16*dt*dt;
+            y+=m.vy()*dt-(gravity?16*dt*dt:0);
             if(phase==Mantle.Phase.OVER && y<=p.top().y() &&
                 Math.hypot(x-p.top().x()-.5,z-p.top().z()-.5)<.5) { y=p.top().y();ground=true; }
         }
@@ -48,7 +48,7 @@ public final class MantleMotionTest {
         for(int[] d:new int[][]{{1,0},{0,1},{-1,0},{0,-1}}) for(int h:new int[]{3,4}) {
             var plan=find(wall(d[0],d[1],h),d[0],d[1],h);
             check(plan!=null && plan.rise()==h,"reachable wall");
-            for(int fps:new int[]{20,30,60}) replay(plan,fps);
+            for(int fps:new int[]{20,30,60}) { replay(plan,fps,true); replay(plan,fps,false); }
         }
         for(int h:new int[]{1,2,5,6}) check(find(wall(1,0,h),1,0,h)==null,"wrong rise "+h);
         var b=wall(1,0,4);
@@ -62,6 +62,10 @@ public final class MantleMotionTest {
         check(find((x,y,z)->x==2&&y==1?new Block(true,false,true,false,true,0,"ladder"):b.at(x,y,z),1,0,4)==null,"ladder");
         check(find((x,y,z)->x==3&&y==4?Block.UNLOADED:b.at(x,y,z),1,0,4)==null,"unloaded");
         check(find((x,y,z)->x==3&&y==3?new Block(true,true,false,false,false,5,"hot"):b.at(x,y,z),1,0,4)==null,"hazard");
+        // Live C19: repeated zero vertical velocity held the actor 0.08 above support.
+        var hover=Mantle.advance(p,Mantle.Phase.OVER,3.5,4.08,.5,false,.95);
+        check(hover.phase()==Mantle.Phase.OVER && hover.vy()<0,"settle under velocity override");
+        check(Mantle.advance(p,Mantle.Phase.OVER,3.5,4,.5,true,1.05).phase()==Mantle.Phase.LANDED,"confirmed ground");
         check(Mantle.advance(p,Mantle.Phase.JUMP,.5,2,.5,false,.7).phase()==Mantle.Phase.ABORT,"miss");
         check(Mantle.advance(p,Mantle.Phase.PULL,p.lipX(),2,.5,false,2.2).phase()==Mantle.Phase.ABORT,"timeout");
         System.out.println("PASS mantle simulation and geometry ("+count+" checks)");
