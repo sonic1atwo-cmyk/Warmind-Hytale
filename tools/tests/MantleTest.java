@@ -21,6 +21,16 @@ public class MantleTest {
         return g;
     }
 
+    /** Live shape: body already at the top on the first mantling tick, 1.0 s of flag, end y as given. */
+    static MantleWatch.Grab grabAt(double top, double endY, boolean endGrounded) {
+        MantleWatch w = new MantleWatch();
+        double dt = 1 / 30.0;
+        for (int i = 0; i < 10; i++) w.tick(false, true, 2, 0, 0, 0, dt);
+        w.tick(false, false, 2, 0.2, 1.2, 0, dt);
+        for (int i = 0; i < 30; i++) w.tick(true, false, -1, 0.5, top, 0, dt);
+        return w.tick(false, endGrounded, 0, 0.5, endY, 0, dt);
+    }
+
     public static void main(String[] a) {
         Set<String> skeleton = Set.of("Idle", "Walk", "Run", "Jump", "Fall", "Climb");
         Set<String> player = Set.of("Idle", "Run", "Jump", "Climb", "MantleUp", "MantleHang");
@@ -40,6 +50,7 @@ public class MantleTest {
         check("mantle time ~0.5 s (" + g.seconds() + ")", Math.abs(g.seconds() - 0.5) < 0.05);
         check("completed and gait from takeoff (run)", g.completed() && g.gait() == 1);
         check("let go mid-grab (lands below start, airborne) is not completed", !grab(1.6, 0.3, 2.0, false).completed());
+        check("flag clears a tick before ground contact at the top: still completed", grabAt(3.0, 3.02, false).completed());
         MantleWatch.Grab slip = grab(1.6, 0.3, 1.2, true);
         check("ending below the catch point is not completed", !slip.completed());
 

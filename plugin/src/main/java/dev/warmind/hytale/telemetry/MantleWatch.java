@@ -12,7 +12,10 @@ import java.util.Arrays;
  *   <li>top: feet height when mantling ends and the player stands again (the ledge top);</li>
  *   <li>height = top - ground, the ledge size the player cleared. Reach = grab - ground.</li>
  * </ul>
- * A grab that ends in the air, below its start, or less than half a block up (let go, fell, tiny step) is reported
+ * Live finding (owner run 2026-12-16 21:58): the server sees the player already standing at the ledge top on the
+ * first mantling tick. The client moves the body first, then plays about 1.0 s of mantle with no travel. So reach
+ * reads equal to height, and {@code seconds} is the animation length, not climb time.
+ * A grab that ends below its start, or less than half a block up (let go, fell, tiny step) is reported
  * with {@code completed=false} and isn't counted in {@link Stats}.
  */
 public final class MantleWatch {
@@ -50,7 +53,9 @@ public final class MantleWatch {
         } else if (on) {
             on = false;
             boolean known = !Double.isNaN(groundY);
-            boolean ok = onGround && known && y > startY - 0.05 && y - groundY > 0.5;
+            // Not onGround: the client clears the flag a tick before the server sees ground contact (run 2026-12-16
+            // 21:58: a clean 3-block grab ended airborne at +0.02). Falling off still fails, ending below the catch.
+            boolean ok = known && y > startY - 0.05 && y - groundY > 0.5;
             done = new Grab(known ? y - groundY : Double.NaN, known ? startY - groundY : Double.NaN, time,
                     Math.hypot(x - startX, z - startZ), this.gait, ok);
         }
