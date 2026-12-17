@@ -42,10 +42,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         double x,z,wait,age,launchX,launchZ,carry;
         boolean sample,flight,boosted,dropFlight;
         VelocityConfig gapImpulse,runImpulse;
-        void endRun() {
+        void endRun(boolean airborne) {
             if(runImpulse==null) return;
-            runImpulse.setGroundResistance(.82f);
-            runImpulse.setGroundResistanceMax(.82f);
+            runImpulse.setGroundResistance(airborne?0f:.82f);
+            runImpulse.setGroundResistanceMax(airborne?0f:.82f);
             runImpulse=null;
         }
         LadderExit climb;
@@ -61,7 +61,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         boolean preferJump,leavingLip;
         double dropTime,launchY,peakY;
         void release() {
-            endRun();
+            endRun(false);
             if(routes!=null) routes.cancel(member);
             routes=null; lastStep=null; drop=null;
         }
@@ -151,7 +151,8 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 // Running off may take several grounded ticks before the feet leave the lip.
                 if(t.leavingLip) {
                     if(mc.onGround() && t.age<.85 && Math.abs(p.y-t.launchY)<.1) return;
-                    t.endRun();
+                    // As with gap jumps, release our own impulse on landing.
+                    t.endRun(!mc.onGround());
                     t.leavingLip=false;
                     if(mc.onGround() && Math.abs(p.y-t.launchY)<.1) {
                         t.flight=t.dropFlight=false;
@@ -371,51 +372,63 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             return;
                         }
                         if(step.move()==Move.DROP) {
-                            // Align first. Use the short arc only where the feet still overlap the lip.
+                            // Keep approaching the lip. Never push to a staging point and
+                            // wait for that external velocity to decay before the real launch.
+                            if(length<.01) return;
                             boolean alongZ=to.x()==support.x();
                             double lateral=alongZ ? support.x()+.5-p.x : support.z()+.5-p.z;
-                            if(Math.abs(lateral)>.12) {
-                                steering.setTranslation(alongZ?lateral*2:0,0,alongZ?0:lateral*2);
-                            } else {
-                                steering.clearTranslation();
-                                if(length<.01) return;
-                                if(!step.equals(t.drop)) {
-                                    t.drop=step; t.dropTime=.85;
-                                    t.preferJump=JumpArc.preferJump(support.y()-to.y(),
-                                        java.util.concurrent.ThreadLocalRandom.current().nextInt(100));
-                                    Telemetry.emit("drop_start","id",id(chunk,i,ref),"depth",support.y()-to.y(),
-                                        "preferJump",t.preferJump,"damage",step.damage(),"goalY",goal.y(),"hpBefore",actor.health(),
-                                        "hpAfterEstimate",actor.health()-step.damage(),
-                                        "reserve",PursuitRoutes.Risk.of(actor.maxHealth(),blocked).reserve(),
-                                        "reason",step.damage()>0?"lowest_damage_in_budget":"no_damage_expected");
-                                }
-                                java.util.function.Predicate<Cell> free=cell->!occupied.contains(cell) && live.floor(cell);
-                                var hop=t.preferJump?null:body.runOff(p.x,p.y,p.z,step,g,run,goal,free);
-                                if(hop==null) hop=body.dropJump(p.x,p.y,p.z,step,g,lift,actor::fallDamage,goal,free);
-                                if(hop!=null) {
-                                    t.drop=null;
-                                    t.leavingLip=hop.vy()==0;
-                                    t.wait=t.leavingLip?0:.75;
-                                    t.launchY=t.peakY=p.y; t.launchX=p.x; t.launchZ=p.z;
-                                    t.age=t.carry=0; t.flight=t.dropFlight=true;
-                                    // Default ground damping stops a horizontal launch before the lip.
-                                    // Keep this push moving only until takeoff, cancellation or timeout.
-                                    if(t.leavingLip) {
-                                        t.runImpulse=gapImpulse();
-                                        t.runImpulse.setGroundResistance(.995f);
-                                        t.runImpulse.setGroundResistanceMax(.995f);
-                                    }
-                                    mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),t.runImpulse,false);
-                                    Telemetry.emit(hop.vy()==0?"drop_run":"drop_hop","id",id(chunk,i,ref),"depth",support.y()-to.y(),
-                                        "target",hop.target().toString(),"planned",hop.distance(),
-                                        "lift",hop.vy(),"speed",Math.hypot(hop.vx(),hop.vz()),"damage",step.damage());
-                                    return;
-                                }
-                                // Stop driving outward if the hop failed its clearance check near the edge.
-                                if(length<.55) return;
-                                double v=Math.min(4.0,Math.min(run,length/Math.max(.12,dt)));
-                                mc.setVelocity(new Vector3d(v*vx/length,0,v*vz/length),null,false);
+                            double along=(p.x-support.x()-.5)*(to.x()-support.x())+
+                                         (p.z-support.z()-.5)*(to.z()-support.z());
+                            if(Math.abs(lateral)>Math.min(.12,Math.max(.01,.49-width/2-.001))) {
+                                double ahead=Math.max(0,.36-along);
+                                double scale=1/Math.hypot(ahead,lateral);
+                                steering.setTranslation((alongZ?lateral:Math.copySign(ahead,vx))*scale,0,
+                                    (alongZ?Math.copySign(ahead,vz):lateral)*scale);
+                                return;
                             }
+                            if(!step.equals(t.drop)) {
+                                t.drop=step; t.dropTime=.85;
+                                t.preferJump=JumpArc.preferJump(support.y()-to.y(),
+                                    java.util.concurrent.ThreadLocalRandom.current().nextInt(100));
+                                Telemetry.emit("drop_start","id",id(chunk,i,ref),"depth",support.y()-to.y(),
+                                    "preferJump",t.preferJump,"damage",step.damage(),"goalY",goal.y(),"hpBefore",actor.health(),
+                                    "hpAfterEstimate",actor.health()-step.damage(),
+                                    "reserve",PursuitRoutes.Risk.of(actor.maxHealth(),blocked).reserve(),
+                                    "reason",step.damage()>0?"lowest_damage_in_budget":"no_damage_expected");
+                            }
+                            java.util.function.Predicate<Cell> free=cell->!occupied.contains(cell) && live.floor(cell);
+                            var hop=t.preferJump ? body.dropJump(p.x,p.y,p.z,step,g,lift,actor::fallDamage,goal,free)
+                                : body.runOff(p.x,p.y,p.z,step,g,run,goal,free);
+                            // On a one-cell landing, walk to the edge at normal speed
+                            // before applying the shorter horizontal stride.
+                            if(hop!=null && hop.vy()==0 && hop.target().equals(to) && along<.42) {
+                                steering.setTranslation(vx/length,0,vz/length);
+                                return;
+                            }
+                            if(!t.preferJump && hop==null && width>=.90)
+                                hop=body.dropJump(p.x,p.y,p.z,step,g,0,actor::fallDamage,goal,free);
+                            if(hop!=null) {
+                                steering.clearTranslation();
+                                t.drop=null;
+                                t.leavingLip=hop.vy()==0;
+                                t.wait=t.leavingLip?0:.75;
+                                t.launchY=t.peakY=p.y; t.launchX=p.x; t.launchZ=p.z;
+                                t.age=t.carry=0; t.flight=t.dropFlight=true;
+                                // Default ground damping stops a horizontal launch before the lip.
+                                // Keep this push moving only until takeoff, cancellation or timeout.
+                                if(t.leavingLip) {
+                                    t.runImpulse=gapImpulse();
+                                    t.runImpulse.setGroundResistance(.995f);
+                                    t.runImpulse.setGroundResistanceMax(.995f);
+                                }
+                                mc.setVelocity(new Vector3d(hop.vx(),hop.vy(),hop.vz()),t.runImpulse,false);
+                                Telemetry.emit(hop.vy()==0?"drop_run":"drop_hop","id",id(chunk,i,ref),"depth",support.y()-to.y(),
+                                    "target",hop.target().toString(),"planned",hop.distance(),"approachSeconds",.85-t.dropTime,
+                                    "lift",hop.vy(),"speed",Math.hypot(hop.vx(),hop.vz()),"damage",step.damage());
+                                return;
+                            }
+                            if(along<.36) steering.setTranslation(vx/length,0,vz/length);
+                            else steering.clearTranslation();
                             return;
                         }
                         // The existing adjacent ladder controller takes over at the base.

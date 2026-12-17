@@ -146,36 +146,46 @@ public final class JumpArc {
         }
         return along<.32?null:arcTo(x,y,z,b,dx,dz,depth,gravity,small);
     }
-    /** Draw once per descent. A narrow landing still requires the checked jump. */
+    /** Draw once per descent. A narrow landing limits the available stride. */
     public static boolean preferJump(int depth,int roll) {
         int chance=depth<=2?20:depth==3?40:depth==4?60:depth==5?75:90;
         return roll<chance;
     }
 
-    /** Run off without vertical impulse. Ground contact can persist until the
-     * trailing edge clears the lip. Require the entire two-cell shaft and floor
-     * so both early and late loss of support have a safe landing. */
+    /** Preserve the approach speed where there is room. The trailing foot can
+     * stay supported to half a cell plus radius, so reserve that distance
+     * before allocating horizontal travel during the fall. */
     public Hop runOff(double x,double y,double z,VerticalRoute.Step step,double gravity,double run,
                       VerticalRoute.Cell goal,java.util.function.Predicate<VerticalRoute.Cell> freeFloor) {
         var a=step.from(); var b=step.to();
         int dx=b.x()-a.x(),dz=b.z()-a.z(),depth=a.y()-b.y();
         if(step.move()!=VerticalRoute.Move.DROP || Math.abs(dx)+Math.abs(dz)!=1 ||
            depth<2 || depth>VerticalRoute.SEARCH_DEPTH || !(gravity>0 && run>0) ||
-           Math.abs(y-a.y())>.06 || (goal.x()-a.x())*dx+(goal.z()-a.z())*dz<2) return null;
+           Math.abs(y-a.y())>.06) return null;
         double along=(x-a.x()-.5)*dx+(z-a.z()-.5)*dz;
         double side=(z-a.z()-.5)*dx-(x-a.x()-.5)*dz;
-        if(Math.abs(along)>.18 || Math.abs(side)+radius>=.49) return null;
-        var end=new VerticalRoute.Cell(b.x()+dx,b.y(),b.z()+dz);
-        if(!freeFloor.test(b) || !freeFloor.test(end) ||
-           !walkLine(b.x()+.5,b.y(),b.z()+.5,end.x()+.5,end.z()+.5)) return null;
-        for(int h=b.y();h<=a.y();h++) {
-            if(!open(b.x()+.5,h,b.z()+.5) || !open(end.x()+.5,h,end.z()+.5)) return null;
-        }
+        if(along<-.501 || along>.5+radius+.001 || Math.abs(side)+radius>=.49) return null;
         double time=Math.sqrt(2*(y-b.y())/gravity);
-        double speed=Math.min(run,(1.90-radius*2)/time);
+        int reach=Math.max(1,Math.min(6,(goal.x()-a.x())*dx+(goal.z()-a.z())*dz));
+        int clear=0;
+        for(int k=1;k<=reach;k++) {
+            var c=new VerticalRoute.Cell(a.x()+k*dx,b.y(),a.z()+k*dz);
+            if(!freeFloor.test(c) || !supported(c.x()+.5,b.y(),c.z()+.5)) break;
+            boolean safe=true;
+            for(int h=b.y();h<=a.y();h++) {
+                if(!open(c.x()+.5,h,c.z()+.5)) { safe=false; break; }
+            }
+            if(!safe) break;
+            clear=k;
+            if(k-.10-radius*2>=run*time) break;
+        }
+        if(clear==0) return null;
+        double speed=Math.min(run,(clear-.10-radius*2)/time);
         if(!(speed>0 && Double.isFinite(speed))) return null;
-        double travel=.5+radius-along+speed*time;
-        return new Hop(dx*speed,0,dz*speed,end,travel);
+        double projected=.5+radius+speed*time;
+        int cells=Math.max(1,(int)Math.floor(projected+.5));
+        var end=new VerticalRoute.Cell(a.x()+cells*dx,b.y(),a.z()+cells*dz);
+        return new Hop(dx*speed,0,dz*speed,end,projected-along);
     }
 
     /** Extend a routed drop only over a clear, unoccupied continuation toward the goal. */

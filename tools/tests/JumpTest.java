@@ -99,14 +99,25 @@ public class JumpTest {
         var shortEdge=new JumpArc(lowMap,.6,1.8);
         var stride=shortEdge.runOff(4.5,2,4.5,low,g,6,far,c->true);
         check(stride!=null && stride.vy()==0 && stride.vx()>0 && stride.vx()<=6 && stride.vz()==0);
-        check(stride.target().x()==6 && stride.distance()>1.5 && stride.distance()<2.2);
-        check(shortEdge.runOff(4.5,2,4.5,low,g,6,far,c->c.x()!=6)==null);
-        check(shortEdge.runOff(4.5,2,4.5,low,g,6,low.to(),c->true)==null);
+        check(stride.vx()==6 && stride.target().x()==7 && stride.distance()<3.2);
+        // Candidate 14 stalled here waiting for a centring push to decay.
+        for(double offset:new double[]{-.49,-.36,-.22,.29,.49,.68}) {
+            var moving=shortEdge.runOff(4.5+offset,2,4.6,low,g,6,far,c->true);
+            check(moving!=null && moving.vx()==6 && moving.vy()==0 && moving.vz()==0);
+        }
+        var shortRun=shortEdge.runOff(4.98,2,4.5,low,g,6,far,c->c.x()!=6);
+        check(shortRun!=null && shortRun.target().equals(low.to()) && shortRun.vy()==0 && shortRun.vx()>0);
+        check(shortEdge.runOff(4.98,2,4.5,low,g,6,low.to(),c->true).target().equals(low.to()));
+        check(shortEdge.runOff(4.5,2,4.5,low,g,6,far,c->false)==null);
         check(shortEdge.runOff(4.5,2,4.8,low,g,6,far,c->true)==null);
         check(new JumpArc((x,y,z)->x==6 && y==3?stone:lowMap.at(x,y,z),.6,1.8)
+            .runOff(4.98,2,4.5,low,g,6,far,c->true).target().equals(low.to()));
+        check(new JumpArc((x,y,z)->x==5?Block.UNLOADED:lowMap.at(x,y,z),.6,1.8)
             .runOff(4.5,2,4.5,low,g,6,far,c->true)==null);
-        check(new JumpArc((x,y,z)->x==6?Block.UNLOADED:lowMap.at(x,y,z),.6,1.8)
-            .runOff(4.5,2,4.5,low,g,6,far,c->true)==null);
+        var north=new VerticalRoute.Step(low.from(),new VerticalRoute.Cell(4,0,3),VerticalRoute.Move.DROP,0);
+        var northRun=new JumpArc((x,y,z)->y<0 || (z==4 && y<2)?stone:air,.6,1.8)
+            .runOff(4.5,2,4.85,north,g,6,new VerticalRoute.Cell(4,0,-1),c->true);
+        check(northRun!=null && northRun.vz()==-6 && northRun.vx()==0 && northRun.vy()==0);
         var leap=tower.dropJump(4.5,12,4.5,drop12,g,11,h->h<=12.75?22:25,far,c->true);
         check(leap!=null && leap.target().equals(new VerticalRoute.Cell(7,0,4)) && leap.distance()==3);
         check(leap!=null && leap.vy()==Math.sqrt(48) && leap.vx()>2.5 && leap.vz()==0);
