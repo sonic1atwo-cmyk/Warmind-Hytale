@@ -146,6 +146,38 @@ public final class JumpArc {
         }
         return along<.32?null:arcTo(x,y,z,b,dx,dz,depth,gravity,small);
     }
+    /** Draw once per descent. A narrow landing still requires the checked jump. */
+    public static boolean preferJump(int depth,int roll) {
+        int chance=depth<=2?20:depth==3?40:depth==4?60:depth==5?75:90;
+        return roll<chance;
+    }
+
+    /** Run off without vertical impulse. Ground contact can persist until the
+     * trailing edge clears the lip. Require the entire two-cell shaft and floor
+     * so both early and late loss of support have a safe landing. */
+    public Hop runOff(double x,double y,double z,VerticalRoute.Step step,double gravity,double run,
+                      VerticalRoute.Cell goal,java.util.function.Predicate<VerticalRoute.Cell> freeFloor) {
+        var a=step.from(); var b=step.to();
+        int dx=b.x()-a.x(),dz=b.z()-a.z(),depth=a.y()-b.y();
+        if(step.move()!=VerticalRoute.Move.DROP || Math.abs(dx)+Math.abs(dz)!=1 ||
+           depth<2 || depth>VerticalRoute.SEARCH_DEPTH || !(gravity>0 && run>0) ||
+           Math.abs(y-a.y())>.06 || (goal.x()-a.x())*dx+(goal.z()-a.z())*dz<2) return null;
+        double along=(x-a.x()-.5)*dx+(z-a.z()-.5)*dz;
+        double side=(z-a.z()-.5)*dx-(x-a.x()-.5)*dz;
+        if(Math.abs(along)>.18 || Math.abs(side)+radius>=.49) return null;
+        var end=new VerticalRoute.Cell(b.x()+dx,b.y(),b.z()+dz);
+        if(!freeFloor.test(b) || !freeFloor.test(end) ||
+           !walkLine(b.x()+.5,b.y(),b.z()+.5,end.x()+.5,end.z()+.5)) return null;
+        for(int h=b.y();h<=a.y();h++) {
+            if(!open(b.x()+.5,h,b.z()+.5) || !open(end.x()+.5,h,end.z()+.5)) return null;
+        }
+        double time=Math.sqrt(2*(y-b.y())/gravity);
+        double speed=Math.min(run,(1.90-radius*2)/time);
+        if(!(speed>0 && Double.isFinite(speed))) return null;
+        double travel=.5+radius-along+speed*time;
+        return new Hop(dx*speed,0,dz*speed,end,travel);
+    }
+
     /** Extend a routed drop only over a clear, unoccupied continuation toward the goal. */
     public Hop dropJump(double x,double y,double z,VerticalRoute.Step step,double gravity,double playerLift,
                         java.util.function.DoubleUnaryOperator damage,VerticalRoute.Cell goal,

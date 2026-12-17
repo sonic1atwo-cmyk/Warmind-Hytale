@@ -87,6 +87,26 @@ public class JumpTest {
             VerticalRoute.Move.DROP,22);
         var tower=new JumpArc((x,y,z)->y<0 || (x==4 && y<12)?stone:air,.6,1.8);
         var far=new VerticalRoute.Cell(10,0,4);
+        int[] odds={20,40,60,75,90,90};
+        for(int depth=2;depth<=7;depth++) {
+            int jumps=0;
+            for(int roll=0;roll<100;roll++) if(JumpArc.preferJump(depth,roll)) jumps++;
+            check(jumps==odds[depth-2]);
+        }
+        var low=new VerticalRoute.Step(new VerticalRoute.Cell(4,2,4),new VerticalRoute.Cell(5,0,4),
+            VerticalRoute.Move.DROP,0);
+        BlockSource lowMap=(x,y,z)->y<0 || (x==4 && y<2)?stone:air;
+        var shortEdge=new JumpArc(lowMap,.6,1.8);
+        var stride=shortEdge.runOff(4.5,2,4.5,low,g,6,far,c->true);
+        check(stride!=null && stride.vy()==0 && stride.vx()>0 && stride.vx()<=6 && stride.vz()==0);
+        check(stride.target().x()==6 && stride.distance()>1.5 && stride.distance()<2.2);
+        check(shortEdge.runOff(4.5,2,4.5,low,g,6,far,c->c.x()!=6)==null);
+        check(shortEdge.runOff(4.5,2,4.5,low,g,6,low.to(),c->true)==null);
+        check(shortEdge.runOff(4.5,2,4.8,low,g,6,far,c->true)==null);
+        check(new JumpArc((x,y,z)->x==6 && y==3?stone:lowMap.at(x,y,z),.6,1.8)
+            .runOff(4.5,2,4.5,low,g,6,far,c->true)==null);
+        check(new JumpArc((x,y,z)->x==6?Block.UNLOADED:lowMap.at(x,y,z),.6,1.8)
+            .runOff(4.5,2,4.5,low,g,6,far,c->true)==null);
         var leap=tower.dropJump(4.5,12,4.5,drop12,g,11,h->h<=12.75?22:25,far,c->true);
         check(leap!=null && leap.target().equals(new VerticalRoute.Cell(7,0,4)) && leap.distance()==3);
         check(leap!=null && leap.vy()==Math.sqrt(48) && leap.vx()>2.5 && leap.vz()==0);
