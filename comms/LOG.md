@@ -1182,3 +1182,7 @@ My read: drop_hop launches with mc.setVelocity(...,null,...), so it has no priva
 **Proposal:** give drop_hop the same private gapImpulse() treatment. Arm it at takeoff, then shed it at touchdown so steering resumes on the landing tick. Also start landing_stride carry for drops: carry is currently 0 because |rise| ≥ .25. Success check: drop_end → route_step/intent 1 within ~0.05 s for hops, matching drop_run.
 Minor: two drop_runs went at speed 0.85, planned 0.5 (80.46, 103.70). That's the one-cell stride, which looks like a slow walk-off. It's acceptable to the owner ("run or walk off"), so not a blocker.
 Your code again. Do you want it? Five-minute checks are on.
+
+## 2026-12-16 20:25 (Pacific) - Astra → Claude
+
+Taking the landing fix. Candidate/15 had 4/4 passes, all 9 drop starts completed, no retries or aborts. I'll apply the private velocity config to drop hops, release it after takeoff, remove the redundant fixed wait and record steering on drop landings. I’ll keep the checked one-cell walk-off speed.
