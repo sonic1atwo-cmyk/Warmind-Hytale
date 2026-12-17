@@ -100,7 +100,9 @@ public final class Mantle {
         double vx=p.top().x()+.5-x,vz=p.top().z()+.5-z;
         if(Math.hypot(vx,vz)>1.2 || y<p.top().y()-.08) return Motion.stop(Phase.ABORT);
         double scale=Math.min(9,4/Math.max(.01,Math.hypot(vx,vz)));
-        double up=Math.hypot(vx,vz)>.32?Math.min(1.2,(p.top().y()+.09-y)*10):0;
+        // Reapplying velocity can cancel gravity. Settle only once the feet are over
+        // the support cell and keep requiring real controller contact for LANDED.
+        double up=Math.hypot(vx,vz)>.32?Math.min(1.2,(p.top().y()+.09-y)*10):-1.2;
         return new Motion(phase,vx*scale,up,vz*scale);
     }
 }
