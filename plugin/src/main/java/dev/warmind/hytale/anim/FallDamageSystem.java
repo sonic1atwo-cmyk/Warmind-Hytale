@@ -26,7 +26,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * NPC fall damage (feature "falldamage"; owner, runs 4-5: "make the pillar higher so it actually takes damage", and a
+ * NPC fall damage (feature "falldamage"; airborne is read from the active motion controller, which the recorder showed
+ * going off the ground during the 12-block drop, not from MovementStates, which never registered a fall in run 6; owner, runs 4-5: "make the pillar higher so it actually takes damage", and a
  * 12-block drop still cost nothing). Tracks each NPC's highest point while airborne; on landing it applies
  * {@link FallDamage} for the measured drop as a FALL damage event, unless vanilla already dealt FALL damage to it in
  * the last {@link #VANILLA_WINDOW} s (so it never doubles up if vanilla starts working). Ladders, water and flight
@@ -66,7 +67,11 @@ public final class FallDamageSystem extends EntityTickingSystem<EntityStore> {
             double y = tf.getPosition().y;
             Fall f = falls.computeIfAbsent(ref, k -> new Fall());
             if (ms.climbing || ms.inFluid || ms.flying || ms.swimming) { f.air = false; f.pending = Double.NaN; return; }
-            if (!ms.onGround) {
+            NPCComponent npc = chunk.getComponent(index, NPCComponent.getComponentType());
+            var role = npc == null ? null : npc.getRole();
+            var mc = role == null ? null : role.getActiveMotionController();
+            boolean onGround = mc != null ? mc.onGround() : ms.onGround;
+            if (!onGround) {
                 if (!f.air) { f.air = true; f.peak = y; }
                 f.peak = Math.max(f.peak, y);
                 return;
@@ -75,7 +80,9 @@ public final class FallDamageSystem extends EntityTickingSystem<EntityStore> {
                 f.air = false;
                 double drop = f.peak - y;
                 var world = store.getExternalData().getWorld();
-                if (drop > 0.5 && world.getWorldConfig().isFallDamageEnabled()) {
+                boolean enabled = world.getWorldConfig().isFallDamageEnabled();
+                if (drop >= 2 && !enabled) Telemetry.emit("fall", "id", id(chunk, index, ref), "drop", drop, "damage", 0, "by", "off_in_world");
+                if (drop > 0.5 && enabled) {
                     MovementConfig cfg = MovementConfig.getAssetMap().getAsset(world.getGameplayConfig().getPlayerConfig().getMovementConfigIndex());
                     EntityStatMap stats = chunk.getComponent(index, EntityStatMap.getComponentType());
                     EntityStatValue hv = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
@@ -83,6 +90,8 @@ public final class FallDamageSystem extends EntityTickingSystem<EntityStore> {
                     double v = FallDamage.speed(drop, g);
                     double dmg = cfg == null || hv == null ? Double.NaN : FallDamage.damage(v, cfg.getMinFallSpeedToEngageRoll(), hv.getMax());
                     if (dmg > 0) { f.pending = dmg; f.drop = drop; f.speed = v; f.landedAt = now; }
+                    else if (drop >= 2) Telemetry.emit("fall", "id", id(chunk, index, ref), "drop", drop, "speed", v,
+                            "damage", dmg, "minRoll", cfg == null ? null : cfg.getMinFallSpeedToEngageRoll(), "by", "none");
                 }
             }
             // Wait a moment so vanilla's own fall damage (gather group, same or next tick) can show up first.
