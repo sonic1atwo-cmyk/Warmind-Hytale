@@ -27,12 +27,20 @@ public final class PlayerRecorder extends EntityTickingSystem<EntityStore> {
     /** Latest known state per player, keyed by world name. Read by NpcRecorder on the same world thread. */
     static final Map<String, List<Seen>> PLAYERS = new ConcurrentHashMap<>();
     private final Map<Ref<EntityStore>, Double> lastSnap = new ConcurrentHashMap<>();
+    private static final Map<Ref<EntityStore>, MantleWatch> MANTLES = new ConcurrentHashMap<>();
+    private static final Map<String, MantleWatch.Stats> MANTLE_STATS = new ConcurrentHashMap<>();
+
+    /** Player ledge-grab medians for a world (empty Stats until a player has mantled there). */
+    public static MantleWatch.Stats mantleStats(String world) {
+        return MANTLE_STATS.computeIfAbsent(world, w -> new MantleWatch.Stats());
+    }
 
     public record Seen(Ref<EntityStore> ref, String name, double x, double y, double z, String stance) { }
 
     /** Drop players that left or changed world (their Ref is no longer valid). Called by NpcRecorder's sweep too. */
     static void prune() {
         for (List<Seen> list : PLAYERS.values()) list.removeIf(s -> !s.ref().isValid());
+        MANTLES.keySet().removeIf(r -> !r.isValid());
     }
 
     /** Latest known players in a world (read-only snapshot list; same world thread). */
@@ -67,6 +75,20 @@ public final class PlayerRecorder extends EntityTickingSystem<EntityStore> {
             if(motion!=null) dev.warmind.hytale.nav.PlayerTravel.of(store.getExternalData().getWorld()).observe(ref,
                 !(motion.flying || motion.swimming || motion.inFluid || motion.gliding || motion.mantling || motion.mounting || motion.passenger || motion.sliding || motion.rolling || motion.crouching),
                 motion.onGround,motion.jumping,motion.climbing,motion.sprinting?2:motion.running?1:motion.walking?0:-1,p.x,p.y,p.z,dt);
+            if (motion != null) {
+                MantleWatch w = MANTLES.computeIfAbsent(ref, k -> new MantleWatch());
+                boolean was = w.mantling();
+                int gait = motion.sprinting ? 2 : motion.running ? 1 : motion.walking ? 0 : -1;
+                MantleWatch.Grab g = w.tick(motion.mantling, motion.onGround, gait, p.x, p.y, p.z, dt);
+                if (!was && w.mantling()) Telemetry.emit("player_mantle_start", "name", name, "x", p.x, "y", p.y, "z", p.z);
+                if (g != null) {
+                    MantleWatch.Stats s = mantleStats(store.getExternalData().getWorld().getName());
+                    s.add(g);
+                    Telemetry.emit("player_mantle", "name", name, "height", g.height(), "reach", g.reach(),
+                            "seconds", g.seconds(), "travel", g.travel(), "gait", g.gait(), "completed", g.completed(),
+                            "medianHeight", s.medianHeight(), "medianSeconds", s.medianSeconds(), "samples", s.count());
+                }
+            }
             String stance = stance(msc == null ? null : msc.getMovementStates());
             String world = store.getExternalData().getWorld().getName();
             List<Seen> list = PLAYERS.computeIfAbsent(world, w -> new CopyOnWriteArrayList<>());

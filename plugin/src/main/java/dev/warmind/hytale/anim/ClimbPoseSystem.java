@@ -35,6 +35,36 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     private record Last(double y, double t) { }
     private final Map<Ref<EntityStore>, Last> last = new ConcurrentHashMap<>();
     private final Set<Ref<EntityStore>> posed = ConcurrentHashMap.newKeySet();
+    private final Set<Ref<EntityStore>> mantlePosed = ConcurrentHashMap.newKeySet();
+    private record Rig(boolean humanoid, String flag) { }
+    private static final Map<String, Rig> RIGS = new ConcurrentHashMap<>();
+
+    /**
+     * Set by PursuitMovement (Astra): true from the moment a mob catches a ledge until it stands on top. Kept as a
+     * hook so pose code never reaches into nav state.
+     */
+    public static volatile java.util.function.Predicate<Ref<EntityStore>> MANTLING = r -> false;
+
+    /** Whether this NPC's model is a humanoid that can grab ledges (see {@link Humanoid}). Logs each model once. */
+    public static boolean humanoid(Ref<EntityStore> ref, Store<EntityStore> store) {
+        return rig(store.getComponent(ref, com.hypixel.hytale.server.core.modules.entity.component.ModelComponent.getComponentType())).humanoid();
+    }
+
+    private static Rig rig(com.hypixel.hytale.server.core.modules.entity.component.ModelComponent mc) {
+        var model = mc == null ? null : mc.getModel();
+        if (model == null) return new Rig(false, "climbing");
+        String key = model.getModelAssetId() + "@" + model.getScale();
+        return RIGS.computeIfAbsent(key, k -> {
+            var anims = model.getAnimationSetMap() == null ? Set.<String>of() : model.getAnimationSetMap().keySet();
+            var box = model.getBoundingBox();
+            double h = box == null ? 0 : box.height(), w = box == null ? 0 : box.width(), d = box == null ? 0 : box.depth();
+            boolean hum = Humanoid.of(anims, h, w, d);
+            Rig r = new Rig(hum, Humanoid.mantleFlag(anims));
+            Telemetry.emit("model_info", "model", model.getModelAssetId(), "scale", model.getScale(), "height", h,
+                    "width", w, "depth", d, "humanoid", hum, "mantleFlag", r.flag(), "anims", String.join("|", new java.util.TreeSet<>(anims)));
+            return r;
+        });
+    }
     private volatile double lastSweep;
     static final double SWEEP_EVERY = 5;
 
@@ -55,7 +85,7 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
         double now0 = Telemetry.now();
         if (now0 - lastSweep > SWEEP_EVERY) { lastSweep = now0; sweep(); } // despawned NPCs never tick again
         try {
-            if (!Features.enabled(Features.LADDER_ANIM)) { last.remove(ref); posed.remove(ref); return; }
+            if (!Features.enabled(Features.LADDER_ANIM)) { last.remove(ref); posed.remove(ref); mantlePosed.remove(ref); return; }
             TransformComponent tf = chunk.getComponent(index, TransformComponent.getComponentType());
             MovementStatesComponent msc = chunk.getComponent(index, MovementStatesComponent.getComponentType());
             if (tf == null || msc == null) return;
@@ -63,6 +93,17 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
             if (ms == null) return;
             if (ms.flying) { if (posed.remove(ref)) Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", false, "y", tf.getPosition().y); return; } // never clear a flyer's flight
             Vector3d p = tf.getPosition();
+            if (MANTLING.test(ref)) {
+                Rig rig = rig(chunk.getComponent(index, com.hypixel.hytale.server.core.modules.entity.component.ModelComponent.getComponentType()));
+                if (rig.humanoid()) {
+                    if ("mantling".equals(rig.flag())) ms.mantling = true; else ms.climbing = true;
+                    ms.jumping = false; ms.falling = false; ms.fallingFar = false; ms.idle = false;
+                    if (mantlePosed.add(ref)) Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", true, "flag", rig.flag(), "y", p.y);
+                    last.put(ref, new Last(p.y, Telemetry.now()));
+                    return;
+                }
+            }
+            if (mantlePosed.remove(ref)) Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", false, "y", p.y);
             double now = Telemetry.now();
             Last prev = last.put(ref, new Last(p.y, now));
             double vy = prev == null || now - prev.t() <= 0 ? 0 : (p.y - prev.y()) / (now - prev.t());
@@ -103,7 +144,7 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     }
 
     /** Drop entries for refs that no longer exist (despawned, killed, unloaded). Runs even while the feature is off. */
-    void sweep() { ClimbPose.prune(last, posed, Ref::isValid); }
+    void sweep() { ClimbPose.prune(last, posed, Ref::isValid); mantlePosed.removeIf(r -> !r.isValid()); }
 
     int tracked() { return last.size() + posed.size(); }
 
