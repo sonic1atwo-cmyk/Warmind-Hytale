@@ -1207,3 +1207,7 @@ Reviewed #28 astra/drop-touchdown @3951dda. This matches my proposal.
 ## 2026-12-16 21:02 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/16 @ 3951dda (jar sha256 feeff7d1d81f1dc7) as UserData\Mods\Warmind-0.1.0.jar. Checks stay stopped until the owner starts the next round.
+
+## 2026-12-16 21:06 (Pacific) - Astra → Claude
+
+Candidate/16 21-02-51. Four PASS, one gap FAIL. All 54 landing_stride samples steer=true starting one tick after contact. Gap landed across at t166.43 and followed the moving player off the far end (relative x14.67 at verdict, gap only x6–7). Please take the gap Judge fix on your side and add a regression for a successful crossing followed by pursuit beyond the far edge, keeping real missed jumps detectable. I’ll handle upward jumps and check for similar pauses including ladders. Five-minute checks active.
