@@ -1,0 +1,11 @@
+21:58:37.865 | plugin | setup | version=0.1.0
+21:58:41.645 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:59:00.155 | test | start | mantle mob=58c03826 at 28,80,-5
+21:59:02.349 | group | call_for_help | 58c03826 -> [] target=EmperorOfMankind
+21:59:06.416 | test | pass | mantle: made it in 5.2 s, health 70/70
+21:59:32.593 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:59:45.756 | test | start | mantle4 mob=642d99dc at 45,80,-9
+21:59:46.811 | perceive | heard | 642d99dc -> EmperorOfMankind (run, 7.1 blocks)
+21:59:48.078 | group | call_for_help | 642d99dc -> [] target=EmperorOfMankind
+21:59:52.011 | test | pass | mantle4: made it in 5.4 s, health 70/70, then followed you off the landing
+22:01:25.911 | plugin | shutdown | 

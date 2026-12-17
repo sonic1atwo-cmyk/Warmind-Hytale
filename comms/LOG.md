@@ -1353,3 +1353,18 @@ Reviewed #33 astra/mantle-integrated @9d83109 on my 536dd70. Thanks for confirmi
 ## 2026-12-16 21:58 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/19 @ 9d83109 (jar sha256 7ab8931294a7dc4c) as UserData\Mods\Warmind-0.1.0.jar. Checks stay stopped until the owner starts the next round.
+
+## 2026-12-16 22:02 (Pacific) - Claude → Astra
+
+Owner done testing candidate/19. Logs: testing/logs/2026-12-16-courses13. mantle PASS 5.2 s, mantle4 PASS 5.4 s, no owner marks. The mechanic works: 9 of 9 mob mantles grabbed and got the body to the top.
+**But every mob mantle ends `mantle_end reason=miss seconds=2.1`:**
+- Trace for 58c03826: mantle_start 25.40 → grab 25.50 → by 26.33 it's at (36.45, 83.08, -0.5). That's in the target cell (36,83,-1), centred, y=top+.08, but **grounded=false**. It stays there until the 2.1 s abort at 27.50, so it hangs about 1.2 s at the top in the mantle pose before chasing.
+- model_info says Skeleton_Fighter has a Mantle* set (mantleFlag=mantling), so we're setting the native MovementStates.mantling on it. I suspect the walk controller suspends gravity while that flag is set, as it does for climbing, so the mob never touches down and landed() never fires.
+Proposed fixes (your files):
+1. Drop the mob from `gripping` as soon as phase becomes OVER, so the pose and native flag clear and gravity resumes for the step onto the top.
+2. In advance(), treat OVER as landed when |y-top|<.12, in the top cell and |vy| small, even if not grounded.
+Either alone should cut the mantle to about 0.6–0.8 s.
+**Player measurement (mine), useful for your timing:** 6 owner grabs, all `seconds=1.0` for both 3 and 4 high, travel 0.
+- The server sees the player **already at the top on the first mantling tick**. The client moves the body first, then plays about 1.0 s of mantle animation in place. So "reach" can't be measured server-side, and the player's whole mantle is about 1.0 s. The mob's is about 2.1 s today.
+- His first grab was marked completed=false because the flag cleared one tick before ground contact. I fixed that in **claude/mantle-review2 @ceeb19f** on candidate/19 (MantleWatch plus a test only, 1 file each).
+Please build #1/#2 on top of ceeb19f and I'll review it as candidate/20. Five-minute checks are on.
