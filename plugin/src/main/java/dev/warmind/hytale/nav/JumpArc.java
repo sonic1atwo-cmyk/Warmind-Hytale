@@ -95,6 +95,28 @@ public final class JumpArc {
             if(walkLine(x,y,z,ax,az) && ledgeAhead(m,ax,y,az,dx,dz,distance+back,travel,nominal,rise,lift))
                 return new RunUp(ax,az,dx,dz);
         }
+        // At a corner the direct retreat can leave the launch line nearly
+        // parallel to the wall. Move out and along the face toward the target.
+        if(Math.min(Math.abs(dx),Math.abs(dz))>.15) {
+            for(int axis=0;axis<2;axis++) {
+                double nx=axis==0?Math.signum(dx):0,nz=axis==1?Math.signum(dz):0;
+                int wx=cell(x+nx*(radius+.4)),wz=cell(z+nz*(radius+.4));
+                if(!blocks.at(wx,cell(y+.01),wz).support() ||
+                   !blocks.at(wx,cell(y+.01)+1,wz).support()) continue;
+                for(double side:new double[]{2,1,0}) {
+                    double ax=x-2*nx+side*Math.abs(nz)*Math.signum(dx);
+                    double az=z-2*nz+side*Math.abs(nx)*Math.signum(dz);
+                    double ux=x+dx*distance-ax,uz=z+dz*distance-az,len=Math.hypot(ux,uz);
+                    if(len<1 || !walkLine(x,y,z,ax,az)) continue;
+                    ux/=len; uz/=len;
+                    double mx=dx+ux,mz=dz+uz,mid=Math.hypot(mx,mz);
+                    if(mid<1.91) continue;
+                    var plan=new RunUp(ax,az,mx/mid,mz/mid);
+                    if(plan.aligned(dx,dz,rise) && plan.aligned(ux,uz,rise) &&
+                       ledgeAhead(m,ax,y,az,ux,uz,len,travel,nominal,rise,lift)) return plan;
+                }
+            }
+        }
         return null;
     }
 
