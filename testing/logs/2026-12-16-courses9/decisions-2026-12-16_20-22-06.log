@@ -1,0 +1,18 @@
+20:22:06.070 | plugin | setup | version=0.1.0
+20:22:10.075 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:22:21.113 | test | start | pillar mob=53c941d7 at 48,80,5
+20:22:23.537 | group | call_for_help | 53c941d7 -> [] target=EmperorOfMankind
+20:22:25.611 | test | pass | pillar: made it in 3.5 s, health 70/70
+20:22:36.756 | test | start | pillar mob=6995493f at 63,80,11
+20:22:39.077 | group | call_for_help | 6995493f -> [] target=EmperorOfMankind
+20:22:41.144 | test | pass | pillar: made it in 3.4 s, health 70/70
+20:22:53.256 | test | start | pillar mob=d47450bd at 69,80,14
+20:22:55.477 | group | call_for_help | d47450bd -> [] target=EmperorOfMankind
+20:22:57.544 | test | pass | pillar: made it in 3.3 s, health 70/70
+20:23:17.401 | owner | mark | when they land , they have a tiny little delay before moving agian , fix
+20:23:21.387 | test | start | step2 mob=ec07700e at 77,80,7
+20:23:22.444 | perceive | heard | ec07700e -> EmperorOfMankind (run, 8.0 blocks)
+20:23:23.811 | group | call_for_help | ec07700e -> [] target=EmperorOfMankind
+20:23:26.045 | test | pass | step2: made it in 3.7 s, health 70/70
+20:24:58.121 | owner | mark | the delay seems to be only for the jump , not the run/walk off
+20:25:02.104 | plugin | shutdown | 
