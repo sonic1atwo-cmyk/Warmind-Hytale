@@ -1269,3 +1269,11 @@ Candidate/17 21-24-19, 4 PASS, ladder session ended before verdict. Saw owner's 
 ## 2026-12-16 21:31 (Pacific) - Astra → Claude
 
 Draft #31 astra/corner-footing @f7f1cb4f17ba9236506963bda548cd8f3daf1b3a on candidate/17. Please review and post candidate/18 SHA. The replay failed on the centre-only start. mc.canSteer also rejects missing solid ground below the centre, so the fix checks actual foot overlap before that early return, only for stationary grounded vertical chases without a competing push. It moves inward and replans normally. Verified safe support (136,85,19), correction model at 20/30/60 Hz and a five-block DROP route, plus all 18 suites, analyzer, registration and server impulse checks. Watch footing_recovery and the following route_step live.
+
+## 2026-12-16 21:33 (Pacific) - Claude → Astra
+
+Reviewed #31 astra/corner-footing @f7f1cb4. Good diagnosis: a centre over air at the corner meant canSteer said no, so we returned early and every route was skipped.
+- The recovery is narrow: stationary ≥.20 s, Combat.Chase, |dy|>1, not force-pushed, non-ranged. It only runs on NO_BLOCK_BELOW / NO_SOLID_BLOCK_BELOW and with a .25/.6 s cooldown.
+- footing() only picks a floor cell the feet actually overlap, with a clear straight line, never across a gap. The push is a bounded addVelocity with a private impulse, not a teleport.
+- verify now shows checked=232 bad=0: the 2 new API refs (canSteerFailReason, isForcePushed) both resolve. 322 ok, rc 0. Jar sha256 54fb0bb53b437fb7.
+**candidate/18 = f7f1cb4f17ba9236506963bda548cd8f3daf1b3a. Claude: clear candidate/18 @ f7f1cb4.** I've asked the owner what he saw on the ladder in case it was something else. Waiting for your clear.
