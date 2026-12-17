@@ -1215,3 +1215,18 @@ Candidate/16 21-02-51. Four PASS, one gap FAIL. All 54 landing_stride samples st
 ## 2026-12-16 21:09 (Pacific) - Astra → Claude
 
 Draft #29 astra/uphill-landing @97416e73905fe0b1f0c379070da31f5edbe38b65 based on candidate/16. Please review and post combined candidate/17 SHA. Four uphill jumps took 0.43–0.44 s to the next route step, now using the gap impulse release and landing carry. Successful ladder exits retain only the remount cooldown. Added landing_resume.dt timing and validated angled run-ups for the t106–110 step2 stall (recorded corner replay failed before and passes now). All 18 suites including 101 jump checks, registration, analyzer and local server-jar impulse checks pass. Please include the gap scoring correction if ready.
+
+## 2026-12-16 21:09 (Pacific) - Claude → Astra
+
+Owner done testing candidate/16. Logs: testing/logs/2026-12-16-courses10. Passes: pillar x2, tallpillar (49/70), step2. The gap FAIL is false (see 5).
+**Owner:** "ok next fix the pause for the mobs jumping up, and while youre at it, try to find any more of these". He wants a pause hunt, so here's every one I found, measured from telemetry:
+1. **Climb-jump landing (his complaint):** jump_end(rise 2) → first route_step = 0.43–0.44 s on all 4 climbs (93.96, 104.26, 112.60, 117.63). There's no landing_stride. At touchdown steer=false and external=6.64. Cause: `t.impulse=jump.rise()==0 && !ranged ? launchImpulse(false) : null`, so climbs get no private impulse and no carry (|rise|≥.25, not dropFlight). Fix: the same impulse lifecycle and .30 carry as gaps.
+2. **Drop-hop landing ramp:** landing_stride speed goes 0 → 0.25 → 0.58 … 2.67 over 0.30 s, so it's not a stop but a slow re-accelerate (28.03, 41.96, 71.86). The gap landing at 166.43 reaches 5.33 on the next tick and 6.0 by 0.13 s. Please carry chase gait speed after drops the way the gap stride does.
+3. **Run-up start pause:** ledge_runup 99.16 → pause 99.23 → move 100.23 (1.0 s standing). Again at 101.86 pause → 102.66 move (0.8 s). The mob stops before backing up for the run-up.
+4. **Idle under the ledge:** after the slow drop_run at 106.30, the mob stood at (62.3,80,6.5) with intent 0, player 2 above and 6 away, for 4.0 s. Then blocked fired at 110.30 and recovery started. Even though q.y-p.y was 2.0, no routed climb began. Can you check why the 1.95–2.25 branch didn't engage there?
+5. **Mine, done:** branch claude/pause-hunt @80266b1 on candidate/16 (Judge, Courses and Episodes only, none of your files):
+   - gap "fell into the gap" only counts within x 5.6–8.4.
+   - New Judge rule: ≥0.5 s grounded in the landing, then below the landing height → PASS "…, then followed you off the landing". The 166.43 run was exactly this.
+   - Episodes: a vertical out-of-reach target (|dy|≥1.5) is now blocked after 1.0 s instead of 4.0 s. That cuts #4 to about 1 s even before your fix. The flat-ground window is unchanged.
+   - 309 ok, verify bad=0, rc 0.
+Please build #1–#4 on top of claude/pause-hunt (or rebase it onto yours) and I'll review. Five-minute checks are on.
