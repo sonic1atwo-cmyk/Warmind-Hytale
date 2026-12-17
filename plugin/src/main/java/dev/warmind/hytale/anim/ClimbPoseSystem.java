@@ -36,6 +36,7 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     private final Map<Ref<EntityStore>, Last> last = new ConcurrentHashMap<>();
     private final Set<Ref<EntityStore>> posed = ConcurrentHashMap.newKeySet();
     private final Set<Ref<EntityStore>> mantlePosed = ConcurrentHashMap.newKeySet();
+    private final Set<Ref<EntityStore>> nativeMantles = ConcurrentHashMap.newKeySet();
     private record Rig(boolean humanoid, String flag) { }
     private static final Map<String, Rig> RIGS = new ConcurrentHashMap<>();
 
@@ -85,18 +86,20 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
         double now0 = Telemetry.now();
         if (now0 - lastSweep > SWEEP_EVERY) { lastSweep = now0; sweep(); } // despawned NPCs never tick again
         try {
-            if (!Features.enabled(Features.LADDER_ANIM)) { last.remove(ref); posed.remove(ref); mantlePosed.remove(ref); return; }
             TransformComponent tf = chunk.getComponent(index, TransformComponent.getComponentType());
             MovementStatesComponent msc = chunk.getComponent(index, MovementStatesComponent.getComponentType());
             if (tf == null || msc == null) return;
             MovementStates ms = msc.getMovementStates();
             if (ms == null) return;
+            // Walk controllers refresh climbing, but do not reset the client mantle flag.
+            if (nativeMantles.remove(ref)) ms.mantling = false;
+            if (!Features.enabled(Features.LADDER_ANIM)) { last.remove(ref); posed.remove(ref); mantlePosed.remove(ref); return; }
             if (ms.flying) { if (posed.remove(ref)) Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", false, "y", tf.getPosition().y); return; } // never clear a flyer's flight
             Vector3d p = tf.getPosition();
             if (MANTLING.test(ref)) {
                 Rig rig = rig(chunk.getComponent(index, com.hypixel.hytale.server.core.modules.entity.component.ModelComponent.getComponentType()));
                 if (rig.humanoid()) {
-                    if ("mantling".equals(rig.flag())) ms.mantling = true; else ms.climbing = true;
+                    if ("mantling".equals(rig.flag())) { ms.mantling = true; nativeMantles.add(ref); } else ms.climbing = true;
                     ms.jumping = false; ms.falling = false; ms.fallingFar = false; ms.idle = false;
                     if (mantlePosed.add(ref)) Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", true, "flag", rig.flag(), "y", p.y);
                     last.put(ref, new Last(p.y, Telemetry.now()));
@@ -144,7 +147,7 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     }
 
     /** Drop entries for refs that no longer exist (despawned, killed, unloaded). Runs even while the feature is off. */
-    void sweep() { ClimbPose.prune(last, posed, Ref::isValid); mantlePosed.removeIf(r -> !r.isValid()); }
+    void sweep() { ClimbPose.prune(last, posed, Ref::isValid); mantlePosed.removeIf(r -> !r.isValid()); nativeMantles.removeIf(r -> !r.isValid()); }
 
     int tracked() { return last.size() + posed.size(); }
 

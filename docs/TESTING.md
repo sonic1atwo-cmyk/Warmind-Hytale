@@ -53,3 +53,21 @@ A pass requires the retreat, summit and crossing in order, then one second alive
 Chat shows checkpoints and the path summary. The recorder adds `test_checkpoint`, `test_gate` and
 `test_path`. Distance is 3D travel. A stall is four seconds within half a block of an anchor, including
 time spent idle. Use `/warmind test clear` after the result.
+
+## Ledge grabs
+
+In a disposable test world, run `/warmind test mantle` for three blocks and
+`/warmind test mantle4` for four. Remain on the platform through the verdict.
+Use `/warmind test clear` after each run. Compare with `step2` and `ladder`
+to check that an ordinary jump and ladder climb still work.
+
+The course grades arrival. Confirm the movement separately in the recorder.
+Look for `mantle_start` with the expected rise, `mantle_grab` with the hand reach,
+then `mantle_end` with reason `landed` for the same mob. A miss or blocked rim
+must release the mob. Check that its feet clear the edge before it moves across
+and that it continues chasing after landing.
+
+These first trials cover a direct ground approach to a solid wall with open space
+above it. Four blocks is a provisional ceiling based on the
+[Hytale development update](https://hytale.com/news/2021/11/2021-11-24-winter-2021-development-update/).
+Compare player jumps from the same base in the current build before tuning reach.
