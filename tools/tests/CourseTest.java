@@ -101,8 +101,8 @@ public class CourseTest {
         check("gap: in the gap columns (7.9, 1.5) still fails", hold(Courses.ALL.get("gap"), 3, 3.1, false, 7.9, 1.5, 4.5, 40).result() == Course.Result.FAIL);
         check("step2: on the ledge 0.7 s then back down at ground height passes only as follow-off",
                 followOffStep2().result() == Course.Result.PASS && String.valueOf(followOffStep2().why()).contains("followed you off"));
-        check("courses in order: step1, ladder, farladder, hole, downladder, pillar, tallpillar, gap, step2, switchback",
-                String.join(",", Courses.ALL.keySet()).equals("step1,ladder,farladder,hole,downladder,pillar,tallpillar,gap,step2,switchback"));
+        check("courses in order: step1, ladder, farladder, hole, downladder, pillar, tallpillar, gap, step2, switchback, mantle, mantle4",
+                String.join(",", Courses.ALL.keySet()).equals("step1,ladder,farladder,hole,downladder,pillar,tallpillar,gap,step2,switchback,mantle,mantle4"));
         System.exit(fails == 0 ? 0 : 1);
     }
 

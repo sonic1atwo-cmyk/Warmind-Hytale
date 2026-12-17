@@ -1,0 +1,109 @@
+package dev.warmind.hytale.nav;
+
+import dev.warmind.hytale.bridge.Block;
+import dev.warmind.hytale.bridge.BlockSource;
+import dev.warmind.hytale.nav.VerticalRoute.Cell;
+import java.util.Set;
+
+/** Short, face-on pursuit mantles. Dimensions in blocks, time in seconds. */
+public final class Mantle {
+    private Mantle() {}
+    private static final String[] FAMILIES={"Skeleton","Zombie","Ghoul","Shadow_Knight","Outlander",
+        "Trork","Goblin","Coffer_Goblin","Dungeon_Goblin","Feran","Saurian","Slothian","Klops",
+        "Kweebec","Tuluk","Bramblekin","Human"};
+    public static boolean humanoid(String name) {
+        if(name==null || name.endsWith("_Head") || name.contains("Turret") || name.contains("Gobliterator")
+            || name.contains("Boss") || name.contains("Mounted") || name.contains("Horse")) return false;
+        for(String f:FAMILIES) if(name.equals(f) || name.startsWith(f+"_")) return true;
+        return false;
+    }
+    private static boolean solid(Block b) {
+        return b.loaded() && b.support() && !b.fluid() && !b.climbable() && !"(unknown)".equals(b.id());
+    }
+    private static boolean empty(Block b) {
+        return b.bodySafe() && !b.solid() && !b.climbable();
+    }
+    public record Plan(Cell top,int base,int dx,int dz,double radius,double height) {
+        public int rise(){return top.y()-base;}
+        public double lipX(){return top.x()+.5-dx*(.5+radius+.045);}
+        public double lipZ(){return top.z()+.5-dz*(.5+radius+.045);}
+        public double reach(){return Math.min(2.15,height+.30);}
+        public boolean clear(BlockSource blocks,Set<Cell> occupied) {
+            int x=top.x(),z=top.z(),fx=x-dx,fz=z-dz;
+            if(occupied.contains(top) || !solid(blocks.at(fx,base-1,fz))) return false;
+            for(int h=base;h<top.y()+height+.16;h++) {
+                if(!empty(blocks.at(fx,h,fz))) return false;
+                Block b=blocks.at(x,h,z);
+                if(h<top.y()?!solid(b):!empty(b)) return false;
+            }
+            return true;
+        }
+        public boolean inReach(double x,double y,double z) {
+            return y>base+.4 && y<=top.y() && top.y()-y<=reach() &&
+                   Math.hypot(x-lipX(),z-lipZ())<=.17;
+        }
+        public boolean landed(double x,double y,double z,boolean ground) {
+            return ground && Math.abs(y-top.y())<.09 && Math.floor(x)==top.x() && Math.floor(z)==top.z();
+        }
+    }
+
+    /** Give ordinary jumps and ladders priority. Approach from a walkable floor only. */
+    public static Plan find(BlockSource blocks, JumpArc body,double width,double height,
+                            double x,double y,double z,double tx,double ty,double tz,
+                            double lift,double gravity,Set<Cell> occupied) {
+        int base=(int)Math.round(y);
+        if(!(width>0 && width<=.94 && height>=1 && height<=2.65 && gravity>0 && lift>0)
+            || Math.abs(y-base)>.06 || ty-base<2.8) return null;
+        double vx=tx-x,vz=tz-z;
+        for(int pass=0;pass<2;pass++) {
+            boolean alongX=(Math.abs(vx)>=Math.abs(vz))==(pass==0);
+            int dx=alongX?(int)Math.signum(vx):0,dz=alongX?0:(int)Math.signum(vz);
+            double toward=dx*vx+dz*vz;
+            if(toward<.4 || toward<.35*Math.hypot(vx,vz)) continue;
+            for(int i=1;i<=5;i++) {
+                int a=(int)Math.floor(x)+i*dx,b=(int)Math.floor(z)+i*dz;
+                if((a+.5-x)*dx+(b+.5-z)*dz>toward+.51) break;
+                Block face=blocks.at(a,base,b);
+                if(empty(face)) continue;
+                if(!solid(face)) break;
+                int top=base;
+                while(top<=base+4 && solid(blocks.at(a,top,b))) top++;
+                if(top-base<3 || top-base>4 || top>ty+.25) break;
+                Plan p=new Plan(new Cell(a,top,b),base,dx,dz,width/2,height);
+                if(p.rise()>p.reach()+lift*lift/(2*gravity) || !p.clear(blocks,occupied)) break;
+                // A body resting flush against the wall may touch the solid
+                // cell at its exact boundary. Test a millimetre toward the free side.
+                if(body.walkLine(x-dx*.001,y,z-dz*.001,p.lipX(),p.lipZ())) return p;
+                break;
+            }
+        }
+        return null;
+    }
+
+    public enum Phase { JUMP, PULL, OVER, LANDED, ABORT }
+    public record Motion(Phase phase,double vx,double vy,double vz) {
+        static Motion stop(Phase phase){return new Motion(phase,0,0,0);}
+    }
+    /** The jump is ballistic. Pulling starts only once the hands reach the rim.
+     * Cross the wall plane only after the feet clear it. */
+    public static Motion advance(Plan p,Phase phase,double x,double y,double z,boolean grounded,double age) {
+        if(age>2.1 || y<p.base()-.12 || y>p.top().y()+.45) return Motion.stop(Phase.ABORT);
+        if(phase==Phase.JUMP) {
+            if(!grounded && p.inReach(x,y,z)) phase=Phase.PULL;
+            else return Motion.stop(age>.65 || (grounded && age>.12)?Phase.ABORT:Phase.JUMP);
+        }
+        if(phase==Phase.PULL) {
+            if(Math.hypot(x-p.lipX(),z-p.lipZ())>.23) return Motion.stop(Phase.ABORT);
+            if(y<p.top().y()+.025) return new Motion(phase,(p.lipX()-x)*6,
+                Math.min(4.2,1.4+6*(p.top().y()+.03-y)),(p.lipZ()-z)*6);
+            phase=Phase.OVER;
+        }
+        if(phase!=Phase.OVER) return Motion.stop(Phase.ABORT);
+        if(p.landed(x,y,z,grounded)) return Motion.stop(Phase.LANDED);
+        double vx=p.top().x()+.5-x,vz=p.top().z()+.5-z;
+        if(Math.hypot(vx,vz)>1.2 || y<p.top().y()-.08) return Motion.stop(Phase.ABORT);
+        double scale=Math.min(9,4/Math.max(.01,Math.hypot(vx,vz)));
+        double up=Math.hypot(vx,vz)>.32?Math.min(1.2,(p.top().y()+.09-y)*10):0;
+        return new Motion(phase,vx*scale,up,vz*scale);
+    }
+}
