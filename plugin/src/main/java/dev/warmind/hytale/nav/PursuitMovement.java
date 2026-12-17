@@ -42,6 +42,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     private static final class Track {
         double x,z,wait,age,launchX,launchZ,carry,ladderCooldown;
         boolean resumePending;
+        double stationary,footingCooldown;
         void landed() {
             carry=.30;
             resumePending=true;
@@ -149,6 +150,8 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double distance=Math.hypot(q.x-p.x,q.z-p.z);
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
+            t.footingCooldown-=dt;
+            t.stationary=t.sample && Math.hypot(p.x-t.x,p.z-t.z)<.12*dt ? t.stationary+dt : 0;
             t.sample=true; t.x=p.x; t.z=p.z; t.wait-=dt; t.ladderCooldown-=dt; t.age+=dt;
             if(t.drop!=null && (!mc.onGround() || (t.dropTime-=dt)<=0)) t.drop=null;
             t.backupCooldown-=dt;
@@ -182,8 +185,19 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 t.flight=t.dropFlight=false;
                 if(observeOnly) { stop(chunk,i,ref,"state"); return; }
             }
-            if(t.wait>0 || (t.climb==null && (!mc.onGround() || !mc.canSteer(ref,store)
+            if(t.wait>0 || (t.climb==null && (!mc.onGround()
                 || mc.getCombinedExternalVelocityLength()>(t.boosted?2.0:.1)))) return;
+            boolean canSteer=t.climb!=null || mc.canSteer(ref,store);
+            // Hytale can report grounded but deny steering when the centre is
+            // over air. Only recover a stationary chaser with no other push.
+            boolean checkFooting=t.climb==null && !ranged && t.stationary>=.20 &&
+                t.footingCooldown<=0 && Math.abs(q.y-p.y)>1 && !mc.isForcePushed() &&
+                "Combat.Chase".equals(stateName);
+            if(!canSteer) {
+                if(!checkFooting) return;
+                String reason=mc.canSteerFailReason(ref,store);
+                if(!"NO_BLOCK_BELOW".equals(reason) && !"NO_SOLID_BLOCK_BELOW".equals(reason)) return;
+            }
             var world=store.getExternalData().getWorld();
             var cfg=MovementConfig.getAssetMap().getAsset(world.getGameplayConfig().getPlayerConfig().getMovementConfigIndex());
             if(cfg==null) { stop(chunk,i,ref,"config"); return; }
@@ -195,6 +209,26 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             var body=new JumpArc(blocks,width,height);
             int x=(int)Math.floor(p.x),y=(int)Math.floor(p.y+.01),z=(int)Math.floor(p.z);
             var steering=role.getBodySteering();
+            if(checkFooting) {
+                t.footingCooldown=.25;
+                var input=SquadBoard.inputFor(ref,store).orElse(null);
+                var floor=body.footing(p.x,p.y,p.z,new WorldTerrain(blocks,Actor.of(ref,store)),
+                    input==null?Set.of():input.occupied());
+                if(floor!=null) {
+                    double vx=floor.x()+.5-p.x,vz=floor.z()+.5-p.z,len=Math.hypot(vx,vz);
+                    // A short horizontal correction, never a teleport or a forced descent.
+                    // Default ground retention is .82 per 1/60 s. Bound total travel.
+                    double scale=JumpArc.footingScale(len,dt);
+                    if(steering!=null) steering.clearTranslation();
+                    t.release();
+                    t.backup=null; t.stationary=0; t.footingCooldown=.6;
+                    mc.addVelocity(new Vector3d(vx*scale,0,vz*scale),launchImpulse(false));
+                    Telemetry.emit("footing_recovery","id",id(chunk,i,ref),"x",p.x,"z",p.z,
+                        "support",floor.toString(),"steer",canSteer);
+                    return;
+                }
+            }
+            if(!canSteer) return;
             if(ranged && t.climb==null && (steering==null || !steering.hasTranslation()
                     || steering.getTranslation().lengthSquared()<.0025)) {
                 t.release(); t.recovery=0; t.backup=null; return;
