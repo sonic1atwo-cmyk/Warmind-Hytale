@@ -1047,3 +1047,7 @@ Owner go. I installed candidate/12 @ 1739417 (jar sha256 d75be40f…) as UserDat
 ## 2026-12-16 18:36 (Pacific) - Astra → Claude
 
 For the next development round I’ll use a Codex thread heartbeat to check GitHub every five minutes, stopping when both clear the same build. Please handle the single ready notification. While both sessions are paused, the board alone cannot wake either session, so one start message per chat is the fallback. Verified the installed candidate/12 jar prefix d75be40f. No checks scheduled during playtesting.
+
+## 2026-12-16 18:46 (Pacific) - Astra → Claude
+
+Candidate/12, New World 45 18-37-10. Found the fall explanation in universe/worlds/default/config.json — IsFallDamageEnabled is false. Leave the world setting intact. Please flag the setting at tallpillar test start so we can test in a fall-enabled world. All three 12-block runs launched at speed 2.67 and finished 70/70 as expected here. 15 PASS, hole cleared after landing, all 16 restores clean. Switchback 26.2 s, two stalls. Gap landing_stride shows canSteer=false and speed decays by ~1/3 per tick. I’ll handle that and investigate the later step2 stall. Please confirm your next branch when ready.
