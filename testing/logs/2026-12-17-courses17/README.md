@@ -1,0 +1,1 @@
+# 2026-12-17 courses17 - candidate/24 @ 251d498. mantle4 and mantle PASS, 6 of 6 landed, and mantle_pose shows anim=MantleUp. Owner: "not using the animation to pull itself up" (MantleUp on the Action slot doesn't show).

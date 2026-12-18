@@ -1,0 +1,10 @@
+19:11:48.324 | plugin | setup | version=0.1.0
+19:11:51.943 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:12:22.085 | test | start | mantle4 mob=ad8543f7 at 47,80,-2
+19:12:24.566 | group | call_for_help | ad8543f7 -> [] target=EmperorOfMankind
+19:12:28.232 | test | pass | mantle4: made it in 5.1 s, health 70/70
+19:13:52.844 | test | start | mantle mob=f0f4f3b8 at 8,80,-1
+19:13:55.266 | group | call_for_help | f0f4f3b8 -> [] target=EmperorOfMankind
+19:13:58.766 | test | pass | mantle: made it in 4.9 s, health 70/70
+19:14:50.777 | owner | mark | not using the animation to pull itself up
+19:14:52.560 | plugin | shutdown | 
