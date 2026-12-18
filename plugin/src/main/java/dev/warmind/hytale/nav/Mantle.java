@@ -48,19 +48,35 @@ public final class Mantle {
     public static Plan find(BlockSource blocks, JumpArc body,double width,double height,
                             double x,double y,double z,double tx,double ty,double tz,
                             double lift,double gravity,Set<Cell> occupied) {
+        return find(blocks,body,width,height,x,y,z,tx,ty,tz,lift,gravity,occupied,0,0);
+    }
+
+    public static Plan find(BlockSource blocks,JumpArc body,double width,double height,
+                            double x,double y,double z,double tx,double ty,double tz,
+                            double lift,double gravity,Set<Cell> occupied,double halfX,double halfZ) {
         int base=(int)Math.round(y);
         if(!(width>0 && width<=.94 && height>=1 && height<=2.65 && gravity>0 && lift>0)
             || Math.abs(y-base)>.06 || ty-base<2.8) return null;
         double vx=tx-x,vz=tz-z;
-        for(int pass=0;pass<2;pass++) {
-            boolean alongX=(Math.abs(vx)>=Math.abs(vz))==(pass==0);
-            int dx=alongX?(int)Math.signum(vx):0,dz=alongX?0:(int)Math.signum(vz);
+        for(int pass=0;pass<4;pass++) {
+            boolean alongX=(Math.abs(vx)>=Math.abs(vz))==(pass%2==0);
+            int sign=(alongX?vx:vz)<0?-1:1;
+            // A narrow chaser can even be closer to the wall than the target's centre.
+            if(pass>=2) sign=-sign;
+            int dx=alongX?sign:0,dz=alongX?0:sign;
             double toward=dx*vx+dz*vz;
-            if(toward<=0) continue;
+            double radius=Math.min(.5,alongX?halfX:halfZ);
+            if(!(toward+radius>0)) continue;
             for(int i=1;i<=5;i++) {
                 int a=(int)Math.floor(x)+i*dx,b=(int)Math.floor(z)+i*dz;
                 // A target anywhere above the wall may be almost parallel to its face.
-                if((a+.5-x)*dx+(b+.5-z)*dz>toward+.5) break;
+                double outside=(a+.5-tx)*dx+(b+.5-tz)*dz-.5;
+                if(outside>0) {
+                    // Only extend the plane when the footprint overlaps actual rim support.
+                    if(outside>=radius || Math.abs(ty-Math.round(ty))>.06) break;
+                    int sx=alongX?a:(int)Math.floor(tx),sz=alongX?(int)Math.floor(tz):b;
+                    if(!solid(blocks.at(sx,(int)Math.round(ty)-1,sz))) break;
+                }
                 Block face=blocks.at(a,base,b);
                 if(empty(face)) continue;
                 if(!solid(face)) break;
@@ -87,6 +103,11 @@ public final class Mantle {
     public static double alignScale(double distance,double dt) {
         if(distance<=.13 || distance>.65) return 0;
         return Math.min(1.8/distance,JumpArc.footingScale(distance,dt));
+    }
+
+    /** C21 landed at 1.00 s from launch. Cover the pull without replacing an active attack. */
+    public static double attackPause(double age,boolean busy) {
+        return busy ? 0 : Math.max(.10,1.05-age);
     }
 
     public enum Phase { JUMP, PULL, OVER, LANDED, ABORT }

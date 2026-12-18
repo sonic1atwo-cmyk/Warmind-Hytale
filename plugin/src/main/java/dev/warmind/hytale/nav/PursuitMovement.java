@@ -220,6 +220,16 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     gripping.add(ref);
                     Telemetry.emit("mantle_grab","id",id(chunk,i,ref),"reach",plan.top().y()-p.y,"seconds",t.age);
                 }
+                // ActionAttack.canExecute consults CombatSupport.isExecutingAttack().
+                // Use its native timer only when no chain or existing cooldown is active.
+                var combat=chunk.getComponent(i,com.hypixel.hytale.server.npc.role.support.CombatSupport.getComponentType());
+                if(combat!=null) {
+                    double pause=Mantle.attackPause(t.age,combat.isExecutingAttack());
+                    if(pause>0) {
+                        combat.setExecutingAttack(null,combat.isDealingFriendlyDamage(),pause);
+                        Telemetry.emit("mantle_attack_pause","id",id(chunk,i,ref),"seconds",pause);
+                    }
+                }
                 t.phase=motion.phase();
                 float yaw=com.hypixel.hytale.math.vector.Rotation3f.lookAt(plan.dx(),0,plan.dz()).yaw();
                 transform.getRotation().setYaw(yaw);
@@ -365,8 +375,12 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(humanoid && t.mantleCooldown<=0 && t.drop==null && t.backup==null &&
                q.y-p.y>=2.8 && distance<10 && !mc.isForcePushed()) {
                 var input=SquadBoard.inputFor(ref,store).orElse(null);
+                var bounds=store.getComponent(target,com.hypixel.hytale.server.core.modules.entity.component.BoundingBox.getComponentType());
+                var footprint=bounds==null?null:bounds.getBoundingBox();
+                double halfX=footprint==null?0:footprint.width()*.5;
+                double halfZ=footprint==null?0:footprint.depth()*.5;
                 var plan=Mantle.find(blocks,body,width,height,p.x,p.y,p.z,q.x,q.y,q.z,lift,g,
-                    input==null?Set.of():input.occupied());
+                    input==null?Set.of():input.occupied(),halfX,halfZ);
                 if(plan!=null) {
                     double vx=plan.lipX()-p.x,vz=plan.lipZ()-p.z,d=Math.hypot(vx,vz);
                     if(d>.13) {
