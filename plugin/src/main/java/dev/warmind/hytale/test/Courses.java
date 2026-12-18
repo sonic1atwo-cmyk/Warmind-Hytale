@@ -78,5 +78,7 @@ public final class Courses {
                 rim.solids,rim.ladders,new double[]{4.5,0,4.5},new double[]{10.5,rise,4.5},
                 new Area(8,13,1,7,rise),35,null));
         }
+        add(RooftopFork.course(false));
+        add(RooftopFork.course(true));
     }
 }
