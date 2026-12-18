@@ -41,6 +41,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
 
     private static final Set<Ref<EntityStore>> gripping=Collections.synchronizedSet(
         Collections.newSetFromMap(new WeakHashMap<>()));
+    private static final Set<Ref<EntityStore>> descendingSteps=Collections.synchronizedSet(
+        Collections.newSetFromMap(new WeakHashMap<>()));
+    public static boolean steppingDown(Ref<EntityStore> ref) { return descendingSteps.contains(ref); }
     public static boolean mantling(Ref<EntityStore> ref) { return gripping.contains(ref); }
 
     private static final class Track {
@@ -49,7 +52,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         ChaseChoice choice;
         Terrace terrace;
         int face;
-        double terraceTime;
+        double terraceTime,probeWait;
         boolean chain;
         double scanWait,avoidGap;
         double mantleCooldown;
@@ -161,7 +164,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
 
     /** An ordinary downward stair keeps horizontal speed, never an upward launch.
      * Line up off-centre feet before leaving the lip. Reuse the swept walk-off test. */
-    private static boolean stepDown(Track t,MotionControllerWalk mc,
+    private static boolean stepDown(Ref<EntityStore> ref,Track t,MotionControllerWalk mc,
             com.hypixel.hytale.server.npc.movement.Steering steering,Vector3d p,Step step,Cell goal,
             JumpArc body,Terrain live,Set<Cell> busy,double width,double gravity,double run,double dt,String mob) {
         Cell a=step.from(),b=step.to();
@@ -191,12 +194,14 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         steering.clearTranslation();
         t.launchY=t.peakY=p.y; t.launchX=p.x; t.launchZ=p.z;
         t.age=t.wait=t.carry=0; t.flight=t.walkingDown=t.leavingLip=true;
+        descendingSteps.add(ref);
         t.impulse=launchImpulse(true);
         mc.setVelocity(new Vector3d(stride.vx(),0,stride.vz()),t.impulse,false);
         Telemetry.emit("step_down","id",mob,"speed",Math.hypot(stride.vx(),stride.vz()),"lift",0,"target",stride.target().toString());
         return true;
     }
     private void stop(ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,String reason) {
+        descendingSteps.remove(ref);
         gripping.remove(ref);
         Track old=tracks.remove(ref);
         if(old!=null && old.mantle!=null)
@@ -252,6 +257,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double distance=Math.hypot(q.x-p.x,q.z-p.z);
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
+            t.probeWait-=dt;
             t.scanWait-=dt; t.avoidGap-=dt;
             t.gate.tick();
             t.mantleCooldown-=dt;
@@ -276,6 +282,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     t.leavingLip=false;
                     if(mc.onGround() && Math.abs(p.y-t.launchY)<.1) {
                         t.releaseImpulse(false);
+                        descendingSteps.remove(ref);
                         t.walkingDown=t.flight=t.dropFlight=false;
                         Telemetry.emit("drop_abort","id",id(chunk,i,ref),"reason","still_grounded");
                         return;
@@ -288,6 +295,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                                "external",mc.getCombinedExternalVelocityLength());
                 t.releaseImpulse(false);
                 t.landed();
+                descendingSteps.remove(ref);
                 t.walkingDown=t.flight=t.dropFlight=false;
                 if(observeOnly) { stop(chunk,i,ref,"state"); return; }
             }
@@ -304,7 +312,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     t.mantle=null; t.mantleCooldown=landed?.4:1.2;
                     if(landed) t.landed();
                     if(t.terrace!=null) {
-                        if(landed && plan.equals(t.terrace.lower())) t.mantleCooldown=0;
+                        if(landed && t.terrace.upper()!=null && plan.equals(t.terrace.lower())) t.mantleCooldown=0;
                         else t.terrace=null;
                     }
                     Telemetry.emit("mantle_end","id",id(chunk,i,ref),"reason",landed?"landed":safe?"miss":"blocked",
@@ -528,7 +536,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             Step next=c.steps().get(c.step);
                             Cell end=next.to();
                             if(here.equals(next.from()) && end.y()==y-1 &&
-                               stepDown(t,mc,steering,p,next,goal,body,live,busy,width,g,run,dt,id(chunk,i,ref))) return;
+                               stepDown(ref,t,mc,steering,p,next,goal,body,live,busy,width,g,run,dt,id(chunk,i,ref))) return;
                             if((here.equals(next.from()) || here.equals(end)) && live.floor(end)
                                 && live.clear(next.from(),end,Move.WALK) && !busy.contains(end) && t.stationary<1.5) {
                                 double sx=end.x()+.5-p.x,sz=end.z()+.5-p.z,length=Math.hypot(sx,sz);
@@ -580,27 +588,43 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 double halfZ=footprint==null?0:footprint.depth()*.5;
                 var plan=Mantle.find(blocks,body,width,height,p.x,p.y,p.z,q.x,q.y,q.z,lift,g,
                     input==null?Set.of():input.occupied(),halfX,halfZ);
-                var pursued=planning && plan==null && t.terrace==null && q.y-p.y>=5.9 && q.y-p.y<=8.1
+                var pursued=planning && plan==null && t.terrace==null && t.probeWait<=0 && q.y-p.y>=2.9 && q.y-p.y<=8.1
                     ? store.getComponent(target,PlayerRef.getComponentType()) : null;
                 if(pursued!=null && NpcRecorder.BLOCKED.blockedOn(ref,"player:"+pursued.getUsername())) {
                     var budget=choiceBudgets.computeIfAbsent(world,key->new ChoiceBudget());
                     if(budget.claim(world.getTick(),false)) {
                         long started=System.nanoTime();
-                        t.terrace=Terrace.probe(blocks,body,width,height,p.x,p.y,p.z,
-                            new Cell((int)Math.floor(q.x),(int)Math.floor(q.y+.01),(int)Math.floor(q.z)),lift,g,
-                            input==null?Set.of():input.occupied(),t.face++ & 3);
+                        Cell finish=new Cell((int)Math.floor(q.x),(int)Math.floor(q.y+.01),(int)Math.floor(q.z));
+                        Set<Cell> taken=input==null?Set.of():input.occupied();
+                        int paired=finish.y()-y>=6?4:0;
+                        int lane=t.face++ % (paired+Terrace.LANES);
+                        if(lane<paired)
+                            t.terrace=Terrace.probe(blocks,body,width,height,p.x,p.y,p.z,finish,lift,g,taken,lane);
+                        else
+                            t.terrace=Terrace.side(blocks,body,new WorldTerrain(blocks,Actor.of(ref,store)),
+                                width,height,p.x,p.y,p.z,finish,lift,g,taken,lane-paired);
+                        if(lane==paired+Terrace.LANES-1 && t.terrace==null) {
+                            t.probeWait=1;
+                            Telemetry.emit("terrace_reject","id",id(chunk,i,ref),"reason","no_clear_approach_or_exit",
+                                "rise",finish.y()-y,"target",finish.toString(),"lanes",paired+Terrace.LANES);
+                        }
                         Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",budget.charge(started)/1000.0,"nodes",1);
                         if(t.terrace!=null) {
                             t.terraceTime=6;
-                            Telemetry.emit("route_choice","id",id(chunk,i,ref),"chosen","TERRACE","rejected","MANTLE:too_high",
-                                "lower",t.terrace.lower().top().toString(),"upper",t.terrace.upper().top().toString());
+                            Telemetry.emit("route_choice","id",id(chunk,i,ref),"chosen","TERRACE","rejected","MANTLE:no_direct_path",
+                                "lower",t.terrace.lower().top().toString(),"upper",t.terrace.upper()==null?"walk":t.terrace.upper().top().toString());
                         }
                     }
                 }
                 if(t.terrace!=null) {
                     var stage=y==t.terrace.lower().base()?t.terrace.lower():t.terrace.upper();
                     if(Terrace.valid(stage,blocks,body,input==null?Set.of():input.occupied(),p.x,p.y,p.z)) plan=stage;
-                    else t.terrace=null;
+                    else {
+                        Telemetry.emit("terrace_reject","id",id(chunk,i,ref),"reason","approach_changed",
+                            "target",t.terrace.target().toString());
+                        t.terrace=null;
+                        t.probeWait=1;
+                    }
                 }
                 if(plan!=null) {
                     if(t.chain && t.resumePending && t.carry>0) {
@@ -615,6 +639,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     }
                     if(d>.13) {
                         double scale=Mantle.alignScale(d,dt);
+                        // A paused native chase ignores steering toward an indirect face.
+                        // The complete straight approach was checked again this tick.
+                        if(t.terrace!=null && d>.65) scale=Math.min(run/d,JumpArc.footingScale(d,dt));
                         if(scale>0) {
                             // Face-on correction independent of vanilla target-facing steering.
                             steering.clearTranslation();
@@ -642,7 +669,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     return;
                 }
                 t.chain=false;
-                t.mantleCooldown=.10;
+                t.mantleCooldown=pursued!=null && t.probeWait<=0 ? 0 : .10;
             }
             if(!undead) return;
             // A clear stair directly along the chase takes priority over gap detection.
@@ -651,7 +678,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 Cell from=new Cell(x,y,z),to=new Cell(x+(int)Math.round(dx),y-1,z+(int)Math.round(dz));
                 if(blocks.at(to.x(),y-2,to.z()).support() && !blocks.at(to.x(),y-1,to.z()).support()) {
                     var group=SquadBoard.inputFor(ref,store).orElse(null);
-                    if(stepDown(t,mc,steering,p,new Step(from,to,Move.WALK,0),
+                    if(stepDown(ref,t,mc,steering,p,new Step(from,to,Move.WALK,0),
                         new Cell((int)Math.floor(q.x),(int)Math.floor(q.y),(int)Math.floor(q.z)),
                         body,new WorldTerrain(blocks,Actor.of(ref,store)),group==null?Set.of():group.occupied(),
                         width,g,run,dt,id(chunk,i,ref))) return;
@@ -762,7 +789,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             return;
                         }
                         if(step.move()==Move.WALK && to.y()==y-1 &&
-                           stepDown(t,mc,steering,p,step,goal,body,live,occupied,width,g,run,dt,id(chunk,i,ref))) return;
+                           stepDown(ref,t,mc,steering,p,step,goal,body,live,occupied,width,g,run,dt,id(chunk,i,ref))) return;
                         if(step.move()==Move.DROP) {
                             // Keep approaching the lip. Never push to a staging point and
                             // wait for that external velocity to decay before the real launch.

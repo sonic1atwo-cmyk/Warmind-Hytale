@@ -95,6 +95,14 @@ public final class RooftopForkTest {
             j=new Judge(course);
             j.judge(at(1,7.5,4,7.5,true));
             check("stairs".equals(j.checkpoint()) && finish(j).result()==Result.PASS,"stairs always viable");
+            j=new Judge(course);
+            if(!closed) j.judge(at(.8,9.5,3,1.5,true));
+            j.judge(at(1,7.5,4,7.5,true));
+            check((closed?"stairs":"landing").equals(j.forkRoute()),"retain first route");
+            check(j.judge(at(2,7,1,1,false)).result()==Result.PENDING,"checkpoint alone is insufficient");
+            j.judge(at(4,13.5,6,1.5,true));
+            j.judge(at(4.6,13.5,6,1.5,true));
+            check(j.judge(at(4.7,7,1,1,false)).result()==Result.PASS,"follow off roof");
             check(new Judge(course).judge(at(2,7,2,1,false)).result()==Result.FAIL,"pit fall");
         }
         System.out.println("PASS "+checks+" rooftop fork checks");
