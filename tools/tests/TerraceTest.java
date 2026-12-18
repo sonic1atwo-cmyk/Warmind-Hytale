@@ -6,7 +6,36 @@ import java.util.*;
 public class TerraceTest {
     static int checks;
     static void check(boolean ok,String label){ if(!ok) throw new AssertionError(label); checks++; }
+    static void replay(boolean blocked,int ox,int oz,double x,double y,double z,Cell goal,int rise) {
+        var keys=RooftopForkTest.cells(blocked?RooftopForkTest.blocked:RooftopForkTest.open);
+        BlockSource map=(a,b,c)->keys.contains(new Cell(a-ox,b-80,c-oz))?RooftopForkTest.stone:RooftopForkTest.air;
+        var live=new WorldTerrain(map,new Actor("Walk",.6,1.8,1.3,3,32,70,70,0,true));
+        var body=new JumpArc(map,.6,1.8);
+        Terrace route=null;
+        for(int i=0;i<Terrace.LANES && route==null;i++)
+            route=Terrace.side(map,body,live,.6,1.8,x,y,z,goal,11.28,32,Set.of(),i);
+        check(route!=null && route.upper()==null && route.lower().rise()==rise,"lost C28 route "+goal);
+        var plan=route.lower();
+        check(!Terrace.valid(plan,map,body,Set.of(plan.top()),x,y,z),"landing occupied");
+        for(int fps:new int[]{20,30,60}) {
+            double a=x,b=z,dt=1.0/fps;
+            for(int tick=0;tick<14;tick++) {
+                check(Terrace.valid(plan,map,body,Set.of(),a,y,b),"approach obstructed "+a+","+b);
+                double vx=plan.lipX()-a,vz=plan.lipZ()-b,d=Math.hypot(vx,vz);
+                if(d<=.13) break;
+                double scale=d>.65?Math.min(5.5/d,JumpArc.footingScale(d,dt)):Mantle.alignScale(d,dt);
+                // Simulate grounded impulse decay between steering opportunities.
+                for(int frame=0;frame<fps*.4;frame++) {
+                    a+=vx*scale*dt; b+=vz*scale*dt;
+                    scale*=Math.pow(.82,60*dt);
+                }
+            }
+            check(Math.hypot(a-plan.lipX(),b-plan.lipZ())<=.13,"did not reach lip");
+        }
+    }
     public static void main(String[] args) {
+        replay(false,28,23,39.62,83,26.5,new Cell(38,86,30),3);
+        replay(true,40,26,50.37,80,31.83,new Cell(51,86,31),4);
         var cells=RooftopForkTest.cells(RooftopForkTest.open);
         BlockSource map=(x,y,z)->cells.contains(new Cell(x-2,y-80,z+4))?RooftopForkTest.stone:RooftopForkTest.air;
         var body=new JumpArc(map,.6,1.8);

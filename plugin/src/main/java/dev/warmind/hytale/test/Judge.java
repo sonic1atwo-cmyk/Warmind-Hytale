@@ -39,7 +39,8 @@ public final class Judge {
         if (!s.alive()) return Verdict.fail("the mob died or despawned after " + secs(s.t()));
         if (!Double.isNaN(s.health()) && !(s.health() > 0)) return Verdict.fail("the mob died after " + secs(s.t()));
         if (s.t() >= course.limit()) return Verdict.fail("didn't make it within " + (int) course.limit() + " s" + where(s));
-        String fail = course.failFast() == null ? null : course.failFast().apply(s);
+        // Once the fork checkpoint is earned, use the normal roof and follow-off rules.
+        String fail = forkRoute != null || course.failFast() == null ? null : course.failFast().apply(s);
         if (fail != null) return Verdict.fail(fail + " after " + secs(s.t()));
         if(progress!=null) {
             checkpoint=progress.sample(s);
@@ -47,7 +48,7 @@ public final class Judge {
         }
         if(RooftopFork.matches(course.name())) {
             String point=RooftopFork.contact(s,"fork-blocked".equals(course.name()));
-            if(point!=null && !point.equals(forkRoute)) checkpoint=forkRoute=point;
+            if(point!=null && forkRoute==null) checkpoint=forkRoute=point;
             if(forkRoute==null) return Verdict.PENDING;
         }
         boolean in = s.grounded() && course.landing().contains(s.x(), s.y(), s.z());
