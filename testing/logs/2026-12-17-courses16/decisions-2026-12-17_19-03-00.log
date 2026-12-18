@@ -1,0 +1,13 @@
+19:03:00.220 | plugin | setup | version=0.1.0
+19:03:06.813 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:03:24.113 | test | start | mantle mob=bfb4c259 at 21,80,-2
+19:03:26.381 | group | call_for_help | bfb4c259 -> [] target=EmperorOfMankind
+19:03:29.850 | test | pass | mantle: made it in 4.7 s, health 70/70
+19:04:12.149 | perceive | memory | bfb4c259 -> EmperorOfMankind (still, 24.0 blocks)
+19:04:18.051 | owner | mark | I noticed the textures for my viewmodel are gonwe
+19:04:52.561 | test | start | mantle4 mob=a0d36577 at 34,80,1
+19:04:53.582 | perceive | heard | a0d36577 -> EmperorOfMankind (run, 7.2 blocks)
+19:04:54.781 | group | call_for_help | a0d36577 -> [] target=EmperorOfMankind
+19:04:58.449 | test | pass | mantle4: made it in 4.9 s, health 70/70
+19:06:00.104 | owner | mark | is there a way to use the player animation for climbing up a ledge block
+19:06:02.187 | plugin | shutdown | 
