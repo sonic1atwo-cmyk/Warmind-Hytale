@@ -56,25 +56,37 @@ public final class Mantle {
             boolean alongX=(Math.abs(vx)>=Math.abs(vz))==(pass==0);
             int dx=alongX?(int)Math.signum(vx):0,dz=alongX?0:(int)Math.signum(vz);
             double toward=dx*vx+dz*vz;
-            if(toward<.4 || toward<.35*Math.hypot(vx,vz)) continue;
+            if(toward<=0) continue;
             for(int i=1;i<=5;i++) {
                 int a=(int)Math.floor(x)+i*dx,b=(int)Math.floor(z)+i*dz;
-                if((a+.5-x)*dx+(b+.5-z)*dz>toward+.51) break;
+                // A target anywhere above the wall may be almost parallel to its face.
+                if((a+.5-x)*dx+(b+.5-z)*dz>toward+.5) break;
                 Block face=blocks.at(a,base,b);
                 if(empty(face)) continue;
                 if(!solid(face)) break;
-                int top=base;
-                while(top<=base+4 && solid(blocks.at(a,top,b))) top++;
-                if(top-base<3 || top-base>4 || top>ty+.25) break;
-                Plan p=new Plan(new Cell(a,top,b),base,dx,dz,width/2,height);
-                if(p.rise()>p.reach()+lift*lift/(2*gravity) || !p.clear(blocks,occupied)) break;
-                // A body resting flush against the wall may touch the solid
-                // cell at its exact boundary. Test a millimetre toward the free side.
-                if(body.walkLine(x-dx*.001,y,z-dz*.001,p.lipX(),p.lipZ())) return p;
+                int side=(dx!=0?vz:vx)>=0?1:-1;
+                for(int lane=0;lane<3;lane++) {
+                    int offset=lane==0?0:lane==1?side:-side;
+                    int cx=a+offset*Math.abs(dz),cz=b+offset*Math.abs(dx);
+                    int top=base;
+                    while(top<=base+4 && solid(blocks.at(cx,top,cz))) top++;
+                    if(top-base<3 || top-base>4 || top>ty+.25) continue;
+                    Plan p=new Plan(new Cell(cx,top,cz),base,dx,dz,width/2,height);
+                    if(p.rise()>p.reach()+lift*lift/(2*gravity) || !p.clear(blocks,occupied)) continue;
+                    // Never approach through another actor in the adjacent takeoff lane.
+                    if(offset!=0 && occupied.contains(new Cell(cx-dx,base,cz-dz))) continue;
+                    if(body.walkLine(x-dx*.001,y,z-dz*.001,p.lipX(),p.lipZ())) return p;
+                }
                 break;
             }
         }
         return null;
+    }
+
+    /** Bound the final correction even if no further input arrives. */
+    public static double alignScale(double distance,double dt) {
+        if(distance<=.13 || distance>.65) return 0;
+        return Math.min(1.8/distance,JumpArc.footingScale(distance,dt));
     }
 
     public enum Phase { JUMP, PULL, OVER, LANDED, ABORT }

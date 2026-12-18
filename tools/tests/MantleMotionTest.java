@@ -40,6 +40,20 @@ public final class MantleMotionTest {
         }
         throw new AssertionError("never landed "+fps);
     }
+    static void approach(int edge,int sign,int rise,double x,double z,double tx,double tz,int fps) {
+        BlockSource b=(a,y,c)->y<0 || (a*sign>=edge*sign && y<rise)?floor:air;
+        var body=new JumpArc(b,.6,1.8);
+        for(int i=0;i<fps;i++) {
+            var plan=Mantle.find(b,body,.6,1.8,x,0,z,tx,rise,tz,11.28,32,Set.of());
+            check(plan!=null,"lost off-axis target");
+            double vx=plan.lipX()-x,vz=plan.lipZ()-z,d=Math.hypot(vx,vz);
+            if(d<=.13) {check(plan.inReach(x,rise-1,z),"aligned");return;}
+            double scale=Mantle.alignScale(d,1.0/fps);
+            check(scale>0 && scale*d<=1.801,"bounded correction");
+            x+=vx*scale/fps; z+=vz*scale/fps;
+        }
+        throw new AssertionError("stalled on approach");
+    }
     public static void main(String[] args) {
         for(String s:new String[]{"Skeleton_Fighter","Zombie","Outlander_Berserker","Trork_Hunter","Goblin_Miner"})
             check(Mantle.eligibleRole(s),s);
@@ -51,7 +65,18 @@ public final class MantleMotionTest {
             for(int fps:new int[]{20,30,60}) { replay(plan,fps,true); replay(plan,fps,false); }
         }
         for(int h:new int[]{1,2,5,6}) check(find(wall(1,0,h),1,0,h)==null,"wrong rise "+h);
+        for(int fps:new int[]{20,30,60}) {
+            approach(63,1,3,62.52,-6.69,63.45,-9.14,fps);
+            approach(15,-1,4,16.47,1.72,15.85,3.22,fps);
+        }
         var b=wall(1,0,4);
+        var body=new JumpArc(b,.6,1.8);
+        var center=new Cell(3,4,0);
+        var beside=Mantle.find(b,body,.6,1.8,2.5,0,.5,3.02,4,3.4,11.28,32,Set.of(center));
+        check(beside!=null && beside.top().equals(new Cell(3,4,1)),"occupied lip sidestep");
+        check(Mantle.find(b,body,.6,1.8,2.5,0,.5,3.02,4,3.4,11.28,32,
+            Set.of(center,new Cell(3,4,-1),new Cell(2,0,1)))==null,"blocked alternatives");
+        check(Mantle.find(b,body,.6,1.8,2.5,0,.5,2.9,4,3.4,11.28,32,Set.of())==null,"target before wall");
         var p=find(b,1,0,4);
         check(Mantle.find(b,new JumpArc(b,.6,1.8),.6,1.8,2.70,0,.5,4.5,4,.5,11.28,32,Set.of())!=null,"flush contact");
         check(Mantle.find(b,new JumpArc(b,.6,1.8),.6,1.8,.5,0,.5,4.5,4,.5,8,32,Set.of())==null,"insufficient lift");
