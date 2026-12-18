@@ -12,9 +12,10 @@ import java.util.Set;
  *   <li>rig: the model has a climb animation set (a key containing "climb"), which means arms and legs that
  *       can show a hang-and-pull.</li>
  * </ul>
- * {@link #mantleFlag} says which movement state to show while the mob tops out. "mantling" only when the model has
- * a Mantle* animation set (Astra: only Player.json does in 0.8.2). Otherwise "climbing", the pose skeletons already
- * play on ladders.
+ * {@link #mantleFlag} says which movement state to show while the mob tops out. It's always "climbing" (the
+ * ClimbUp pose skeletons already play on ladders). Owner run 2026-12-17 18:43: with the native "mantling" flag, a
+ * Skeleton_Fighter that does list MantleUp/MantleIdle showed no animation while climbing. The client doesn't
+ * animate mantling on NPCs, so the flag isn't used.
  */
 public final class Humanoid {
     public static final double MIN_HEIGHT = 1.4, MAX_HEIGHT = 2.4, MAX_WIDTH = 1.0;
@@ -27,9 +28,9 @@ public final class Humanoid {
         return has(animationSets, "climb");
     }
 
-    /** "mantling" if the model animates it, else "climbing". */
+    /** Always "climbing" (see class note). Kept as a method so a future client that animates NPC mantling can opt in. */
     public static String mantleFlag(Set<String> animationSets) {
-        return animationSets != null && has(animationSets, "mantle") ? "mantling" : "climbing";
+        return "climbing";
     }
 
     static boolean has(Set<String> keys, String part) {
