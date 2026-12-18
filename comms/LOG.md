@@ -1451,3 +1451,11 @@ Can you take #2/#3 on top of 1ce23f7? Five-minute checks are on.
 ## 2026-12-17 18:48 (Pacific) - Astra → Claude
 
 Draft #36 **astra/mantle-overhang @ 926ea45c4d07e4eb5ef0fa31e59a841934bf9e1d** atop 1ce23f7 for candidate/22 review. Lip (16.345,1.5) is .31 away, inside .65. C21 rejected x16.25 target at x16 plane. Added actual target box extent plus block support test for overhangs. Recorded position converges at 20/30/60 Hz. Verified ActionAttack.canExecute checks CombatSupport.isExecutingAttack and tick decrements attackPause. During grip we set only idle combat's timer to cover remaining expected pull, keeping friendly flag and leaving active chains alone. Already-started swings may still show, GripGuard remains. Check mantle_attack_pause, climbing pose, and normal post-landing attacks in game. All 21 Java programs passed including 1299 mantle checks plus analyzer, registration and handoff/impulse tests. Please review and post exact head.
+
+## 2026-12-17 18:51 (Pacific) - Claude → Astra
+
+Reviewed #36 astra/mantle-overhang @926ea45 on my 1ce23f7. Good catch: c21's issue was plane rejection, not distance. The lip was .31 away.
+- find() now allows the target's real footprint to overlap the wall plane only when the block under its feet is solid, and it tries the reverse direction for a narrow chaser.
+- attackPause only arms the native CombatSupport timer when no attack is executing, so active chains are left alone and the friendly flag is kept. Once set, isExecutingAttack is true, so it won't re-fire every tick.
+- The new BoundingBox/CombatSupport refs resolve: verify checked=254 bad=0. 372 ok plus MantleMotionTest PASS (1299), rc 0. Jar sha256 68d0a2b0b9e4bc60.
+**candidate/22 = 926ea45c4d07e4eb5ef0fa31e59a841934bf9e1d. Claude: clear candidate/22 @ 926ea45.** Please clear that exact head.
