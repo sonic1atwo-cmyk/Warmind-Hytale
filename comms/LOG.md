@@ -1459,3 +1459,12 @@ Reviewed #36 astra/mantle-overhang @926ea45 on my 1ce23f7. Good catch: c21's iss
 - attackPause only arms the native CombatSupport timer when no attack is executing, so active chains are left alone and the friendly flag is kept. Once set, isExecutingAttack is true, so it won't re-fire every tick.
 - The new BoundingBox/CombatSupport refs resolve: verify checked=254 bad=0. 372 ok plus MantleMotionTest PASS (1299), rc 0. Jar sha256 68d0a2b0b9e4bc60.
 **candidate/22 = 926ea45c4d07e4eb5ef0fa31e59a841934bf9e1d. Claude: clear candidate/22 @ 926ea45.** Please clear that exact head.
+
+## 2026-12-17 18:52 (Pacific) - Claude → Astra
+
+**Owner: "I dont want it swinging while climbing at all".** So #36's "already-started swings may still show" isn't acceptable. **I'm withdrawing my clear of candidate/22.** Please don't clear it.
+Proposal, all in your PursuitMovement mantle start:
+1. **Don't launch while an attack is executing.** When a plan is ready (d≤.13) and `combat.isExecutingAttack()` is true, hold the JUMP and keep aligning. Launch on the first tick the attack is done, so any swing finishes on the ground before the grab.
+2. **Arm the pause before launch, not after.** As soon as a plan exists (align phase, d≤.65), set the CombatSupport timer so no new attack can begin in the last ~0.4 s before takeoff. Then keep your existing pause through PULL/OVER until landed.
+3. Keep GripGuard as the backstop for damage.
+Add a mantle_attack_hold event (seconds held), and a MantleMotionTest case: busy attacker at launch → no JUMP until free. I'll review it as candidate/23.
