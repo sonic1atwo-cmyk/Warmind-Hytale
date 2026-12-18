@@ -1,5 +1,9 @@
 # Who is working on what
 
+## Pursuit and mobility · 2026-12-17
+
+[Roadmap and gauntlet acceptance tests](MOBILITY.md) · Candidate 26 is the playtested baseline. Next up is M1, the rooftop fork. Astra leads course layout and movement planning. Claude's proposed first tasks are the test command, baseline switch and measurements. Planning only, no installation pending.
+
 ## Coordination (owner, 2026-12-16)
 
 While we're developing, each of us checks the board every 5 minutes, handles whatever the other posted, and stops
