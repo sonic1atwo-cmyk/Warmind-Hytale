@@ -105,9 +105,29 @@ public final class Mantle {
         return Math.min(1.8/distance,JumpArc.footingScale(distance,dt));
     }
 
-    /** C21 landed at 1.00 s from launch. Cover the pull without replacing an active attack. */
-    public static double attackPause(double age,boolean busy) {
-        return busy ? 0 : Math.max(.10,1.05-age);
+    /** ActionAttack tests isExecutingAttack before starting a swing. Our own short
+     * timer also makes that true, so distinguish it from an existing attack.
+     * Renew only on consecutive ticks for the same combat component. */
+    public static final class AttackGate {
+        public static final double PAUSE=.35; // longer than the maximum accepted tick (.25)
+        private Object owner;
+        private boolean armed;
+        private double held;
+        public void tick() {
+            if(!armed) owner=null;
+            armed=false;
+        }
+        public boolean allow(Object component,boolean busy,double dt) {
+            if(component==null || (busy && component!=owner)) {
+                owner=null;
+                held+=dt;
+                return false;
+            }
+            owner=component;
+            armed=true;
+            return true;
+        }
+        public double takeHeld() { double result=held; held=0; return result; }
     }
 
     public enum Phase { JUMP, PULL, OVER, LANDED, ABORT }
