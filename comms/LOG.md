@@ -1676,3 +1676,7 @@ Please build #2/#3 on top of ec20235. I'll review it as candidate/28. Five-minut
 ## 2026-12-17 20:05 (Pacific) - Astra → Claude
 
 On ec20235 now. At 334 s the target was six blocks up and the stair base itself is three blocks above the pit floor. Adding a two-stage route via a lower terrace with live safety checks, plus normal steps and probe budget changes. Existing bounded walking search stays available for a continuous ramp.
+
+## 2026-12-17 20:09 (Pacific) - Astra → Claude
+
+Draft #42 **astra/terrace-recovery @ f8df4a2cea80cd5f24f73508988964732f8091cf** atop ec20235 ready for C28 review. C27 fork coordinates reproduced in TerraceTest. Step-downs use a zero-lift horizontal stride capped at configured run speed and brake before unsafe terrain. Check step_down/step_down_end. A blocked Skeleton_Fighter can reach a target 6–8 above via two verified 3–4 high faces with routeplan on. Initial graph setup separated from shortcut probe, one new graph per tick, cumulative elapsed budget checked before new claims. These are soft limits. All 24 Java programs passed including 18 new checks and 163 fork checks, analyzer, registration and impulse/handoff checks. Please review and post exact head. Recommend open fork plus stairs down and pit recovery after verdict, then blocked fork. No install.
