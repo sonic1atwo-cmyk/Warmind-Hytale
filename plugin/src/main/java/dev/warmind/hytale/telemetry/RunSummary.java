@@ -28,7 +28,8 @@ public final class RunSummary {
     private int replans, misses, mantles, jumps, drops;
     private double fall, longestStall;
     private String lastChoice;
-    private boolean done;
+    private boolean done, started;
+    private String touched;
 
     public RunSummary(String course, Consumer<String> sink) { this.course = course; this.sink = sink; }
 
@@ -37,7 +38,14 @@ public final class RunSummary {
     /** Feed one event. Returns the summary lines on test_end, otherwise null. */
     public List<String> on(String ev, Map<String, Object> kv) {
         if (done) return null;
+        // Bind to our own test_start first, so a previous course's test_end during replacement can't close us
+        // (Astra, 2026-12-17).
+        if (!started) {
+            if ("test_start".equals(ev) && course.equals(str(kv.get("course")))) started = true;
+            return null;
+        }
         switch (ev) {
+            case "test_checkpoint" -> { if (course.equals(str(kv.get("course")))) touched = str(kv.get("point")); }
             case "route_choice" -> {
                 String c = str(kv.get("chosen"));
                 if (c != null) {
@@ -73,6 +81,7 @@ public final class RunSummary {
     List<String> lines(String result, double elapsed, String why) {
         List<String> l = new ArrayList<>();
         l.add(String.format(Locale.ROOT, "GAUNTLET %s: %s in %.1f s%s", course, result, elapsed, why == null ? "" : " (" + why + ")"));
+        if (touched != null) l.add("Took: " + ("landing".equals(touched) ? "the jump (landing pad)" : "the ramp (" + touched + ")"));
         l.add("Route: " + (chosen.isEmpty() ? "no route_choice events" : chosen.toString())
                 + (rejected.isEmpty() ? "" : "  rejected " + rejected) + "  replans " + replans);
         l.add(String.format(Locale.ROOT, "Moves: %d jumps, %d mantles, %d drops, %d misses, fall damage %.0f",
@@ -87,7 +96,7 @@ public final class RunSummary {
     /** The fields gauntlet_summary carries, for analyze.py. */
     public Map<String, Object> fields() {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("course", course); m.put("chosen", chosen.toString()); m.put("rejected", rejected.toString());
+        m.put("course", course); m.put("touched", touched); m.put("chosen", chosen.toString()); m.put("rejected", rejected.toString());
         m.put("replans", replans); m.put("jumps", jumps); m.put("mantles", mantles); m.put("drops", drops);
         m.put("misses", misses); m.put("fall", fall); m.put("resumeMedian", pct(resume, 50)); m.put("resumeMax", pct(resume, 100));
         m.put("longestStall", longestStall); m.put("costP95", pct(cost, 95)); m.put("costPeak", pct(cost, 100)); m.put("searches", cost.size());

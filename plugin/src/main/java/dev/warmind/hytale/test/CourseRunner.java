@@ -64,7 +64,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
     private static final class Run {
         int courseStone;
         Course course; Judge judge; String role, worldName; Ref<EntityStore> mob;
-        int ox, oy, oz; double start; boolean done, warned; String mobId;
+        int ox, oy, oz; double start; boolean done, warned; String mobId, forkSeen;
     }
 
     private static final Map<UUID, Run> RUNS = new ConcurrentHashMap<>();
@@ -217,6 +217,13 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                 if (h != null) { hp = h.get(); max = h.getMax(); }
             }
             Course.Verdict v = r.judge.judge(new Course.Sample(t, alive, grounded, x, y, z, hp, max));
+            // Rooftop fork (MOBILITY.md M1): report the route the mob actually touched, once per change.
+            String forkPoint=r.judge.forkRoute();
+            if(forkPoint!=null && !forkPoint.equals(r.forkSeen)) {
+                r.forkSeen=forkPoint;
+                Telemetry.emit("test_checkpoint","mob",r.mobId,"course",r.course.name(),"point",forkPoint,"elapsed",t);
+                pr.sendMessage(Message.raw("Fork / "+("landing".equals(forkPoint)?"took the jump":"took the ramp")+" ("+Judge.secs(t)+")"));
+            }
             var progress=r.judge.progress();
             if(progress!=null) {
                 String point=r.judge.checkpoint();

@@ -14,6 +14,13 @@ public class RunSummaryTest {
     public static void main(String[] a) {
         List<String> printed = new ArrayList<>();
         RunSummary r = new RunSummary("fork", printed::add);
+        check("events before our test_start are ignored (old course's test_end)",
+                r.on("test_end", kv("course", "fork", "result", "INTERRUPTED")) == null && !r.done());
+        r.on("jump", kv());
+        r.on("test_start", kv("course", "gap"));
+        r.on("jump", kv());
+        r.on("test_start", kv("course", "fork"));
+        r.on("test_checkpoint", kv("course", "fork", "point", "landing"));
         r.on("route_choice", kv("chosen", "JUMP", "rejected", "RAMP:slower|MANTLE:no_runup"));
         r.on("route_cost", kv("us", 120));
         r.on("jump", kv());
@@ -41,9 +48,11 @@ public class RunSummaryTest {
         check("longest stall 1.6", all.contains("Longest stall 1.6 s"));
         check("search cost p95 and peak", all.contains("p95 300 us, peak 300 us over 3 searches"));
         Map<String, Object> f = r.fields();
+        check("route actually taken is reported", all.contains("Took: the jump"));
         check("fields for analyze.py", f.get("replans").equals(1) && f.get("misses").equals(1) && f.get("searches").equals(3));
         check("events after test_end are ignored", r.on("jump", kv()) == null && r.fields().get("jumps").equals(1));
         RunSummary empty = new RunSummary("fork", null);
+        empty.on("test_start", kv("course", "fork"));
         List<String> e = empty.on("test_end", kv("course", "fork", "result", "FAIL", "elapsed", 35));
         check("an empty run still summarises without errors", e != null && String.join(" ", e).contains("no route_choice events")
                 && String.join(" ", e).contains("median n/a"));
