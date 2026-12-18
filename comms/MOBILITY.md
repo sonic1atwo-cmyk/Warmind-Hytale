@@ -1,6 +1,6 @@
 # Warmind · Pursuit and mobility roadmap
 
-**2026-12-17 · Baseline [Candidate 26](https://github.com/sonic1atwo-cmyk/Warmind-Hytale/tree/5ac60915ff1850f4eee04b05a3bb33ea4067552e) · Next up M1 · Planning only**
+**2026-12-17 · Baseline [Candidate 26](https://github.com/sonic1atwo-cmyk/Warmind-Hytale/tree/5ac60915ff1850f4eee04b05a3bb33ea4067552e) · M1 in development · [Combined draft #41](https://github.com/sonic1atwo-cmyk/Warmind-Hytale/pull/41)**
 
 The player should be able to look back during a rooftop escape, see a skeleton lining up a jump, and decide whether to run, double back or cut off its landing. A clever escape should work. An obvious jump should no longer end the chase.
 
@@ -16,7 +16,7 @@ Work in order. Each row ends with a playable demonstration. The proposed numbers
 
 | ID | State | Playable change | Evidence to advance |
 |---|---|---|---|
-| M1 | Next | **Rooftop fork.** A skeleton can run, jump a gap, land and pull up to a roof, or take a longer ramp. | Clear landing favors the faster safe route. Blocking it before launch sends the mob around. See the first build below. |
+| M1 | In review | **Rooftop fork.** A skeleton can run, jump a gap, land and pull up to a roof, or take a longer ramp. | Clear landing favors the faster safe route. Blocking it before launch sends the mob around. See the first build below. |
 | M2 | Queued | **Continuous pursuit.** Chain consecutive sprint jumps, staggered platforms, ladder exits into jumps, and a jump that catches a reachable rim directly. | Complete all four transitions in both orientations. Reject short run-ups and low ceilings. No extra jump in midair, sliding at the rim or swing while mantling. |
 | M3 | Queued | **Recovery and terrain.** Cross narrow beams and uneven roofs. Escape a dead end, recover from knockback or a missed landing, and try a different route. | Remove a landing, shove the mob sideways and block the exit in separate runs. Recover on valid footing, backtrack or report no safe path. Never retry the same failed jump indefinitely. |
 | M4 | Queued | **Vaults and controlled descents.** Carry speed over low obstacles and lower over a ledge before dropping. | Match measured player clearance. Reject fences with blocked headroom. Confirm reduced drop distance in telemetry and prefer a safe ladder when a drop would injure the mob. |
@@ -73,4 +73,4 @@ The command below is planned. Add segments as their milestones land, with named 
 - **Astra** owns course layout, movement, route scoring, recovery, movement tests and replay analysis.
 - **Claude** owns command integration, toggles, recording, performance limits, build packaging and later perception and combat coordination.
 - **Owner** directs the feel of the chase, approves installations and playtests. Both reviewers clear the exact same commit. Stop board checks when ready and during playtesting.
-- On each milestone, update the row above and link the candidate, test evidence and remaining issues in [LOG.md](LOG.md). Follow [STATUS.md](STATUS.md) for file ownership. M1 is the next proposed development round. This plan makes no changes to the installed build.
+- On each milestone, update the row above and link the candidate, test evidence and remaining issues in [LOG.md](LOG.md). Follow [STATUS.md](STATUS.md) for file ownership. M1 is underway. The combined draft passed 163 offline fork checks. Live behavior and timing remain unverified.
