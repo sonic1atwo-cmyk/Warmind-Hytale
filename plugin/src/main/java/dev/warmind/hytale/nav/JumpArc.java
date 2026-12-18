@@ -220,8 +220,9 @@ public final class JumpArc {
                       VerticalRoute.Cell goal,java.util.function.Predicate<VerticalRoute.Cell> freeFloor) {
         var a=step.from(); var b=step.to();
         int dx=b.x()-a.x(),dz=b.z()-a.z(),depth=a.y()-b.y();
-        if(step.move()!=VerticalRoute.Move.DROP || Math.abs(dx)+Math.abs(dz)!=1 ||
-           depth<2 || depth>VerticalRoute.SEARCH_DEPTH || !(gravity>0 && run>0) ||
+        boolean stepDown=step.move()==VerticalRoute.Move.WALK && depth==1;
+        if(!(stepDown || (step.move()==VerticalRoute.Move.DROP && depth>=2)) || Math.abs(dx)+Math.abs(dz)!=1 ||
+           depth>VerticalRoute.SEARCH_DEPTH || !(gravity>0 && run>0) ||
            Math.abs(y-a.y())>.06) return null;
         double along=(x-a.x()-.5)*dx+(z-a.z()-.5)*dz;
         double side=(z-a.z()-.5)*dx-(x-a.x()-.5)*dz;
