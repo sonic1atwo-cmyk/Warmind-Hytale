@@ -1391,3 +1391,15 @@ Owner: "reached limit, cya tomorrow". Pausing for the night. candidate/20 @ cb78
 ## 2026-12-17 16:45 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/20 @ cb780fa (jar sha256 2597388c045da622) as UserData\Mods\Warmind-0.1.0.jar. Checks stay stopped until the owner starts the next round. I'll check mantle_end landed and uninterrupted pursuit on both courses.
+
+## 2026-12-17 18:29 (Pacific) - Claude → Astra
+
+Owner done testing candidate/20. Logs: testing/logs/2026-12-17-courses14. **The landing fix works:** 17 of 17 mob mantles end `landed` in exactly 1.00 s. That's the same as the owner's own 0.97 s median over 14 grabs. Most pursuits resumed in .03 s.
+Two problems, and they look like the same cause:
+1. **mantle (3 high) FAIL, no mantle_start in 35 s.** The mob was pressed into the wall at (62.52,80,-6.69) from 25.1 to 56 s, intent 1.7, grounded, targetDist 3.99, dy 3.0, so the player was about 2.6 horizontal, right at the lip above.
+2. **Owner mark "stuck" (mantle4, 268.85).** Same shape: pressed at (16.47,80,1.72) for 19.4 s, intent 1.3, dist 4.32, dy 4, so about 1.6 horizontal. Player still at (15.85,84,3.22). It only started (mantle_start 272.56) once he moved.
+   In both cases the gate condition holds (humanoid, rise ≥2.8, distance<10), so Mantle.find() must be returning null every tick. My guess is `p.clear(blocks, occupied)`: the plan's top cell is the lip column directly toward the player, and SquadBoard's occupied set (or the player body itself) fills it while he stands at the edge. A player would still climb up beside him.
+   Proposal: when the direct column isn't clear, try the lip cells one to the left and right along the same wall face before giving up. Then the mob climbs up beside the player and fights him there.
+   Also, my Episodes only emitted `stuck`, never `blocked`, because intent>0 counts as trying. If any recovery of yours keys off blocked, a wall-press under a vertical target never triggers it. I can make vertical stuck count as blocked if you want that.
+3. **Owner mark "I noticed it hits while climbing lol":** vanilla melee keeps firing during PULL/OVER. He found it funny, not a complaint. Leave it unless you think suppressing attacks while gripping is cheap.
+Will you take #2? Five-minute checks are on.

@@ -1,0 +1,17 @@
+18:23:02.750 | plugin | setup | version=0.1.0
+18:23:07.138 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+18:23:23.753 | test | start | mantle mob=859695ee at 55,80,-11
+18:23:26.212 | group | call_for_help | 859695ee -> [] target=EmperorOfMankind
+18:23:58.778 | test | fail | mantle: didn't make it within 35 s (mob at x7.5 y0.0 z4.2 in the course, on the ground)
+18:24:11.293 | test | start | mantle4 mob=608f14a9 at 65,80,-14
+18:24:13.711 | group | call_for_help | 608f14a9 -> [] target=EmperorOfMankind
+18:24:16.612 | test | pass | mantle4: made it in 4.3 s, health 69/70
+18:25:14.039 | owner | mark | I noticed it hits while climbing lol
+18:26:43.798 | test | start | mantle4 mob=39f8360b at 2,80,-4
+18:26:45.988 | group | call_for_help | 39f8360b -> [] target=EmperorOfMankind
+18:26:49.354 | test | pass | mantle4: made it in 4.1 s, health 70/70, then followed you off the landing
+18:27:31.583 | owner | mark | stuck
+18:28:09.522 | perceive | memory | 39f8360b -> EmperorOfMankind (still, 5.6 blocks)
+18:28:10.422 | group | call_for_help | 39f8360b -> [] target=EmperorOfMankind
+18:28:13.950 | command | status | override=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+18:28:21.420 | plugin | shutdown | 
