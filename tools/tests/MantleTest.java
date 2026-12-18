@@ -44,7 +44,7 @@ public class MantleTest {
         check("even a rig with Mantle* sets shows climbing (client does not animate NPC mantling, run 2026-12-17)", Humanoid.mantleFlag(player).equals("climbing"));
         check("skeleton rig falls back to climbing", Humanoid.mantleFlag(skeleton).equals("climbing"));
 
-        check("player-style rig plays MantleUp on the Action slot", "MantleUp".equals(Humanoid.mantleAnimation(Set.of("Idle", "MantleIdle", "MantleUp", "ClimbUp"))));
+        check("player-style rig plays MantleUp on the selected slot", "MantleUp".equals(Humanoid.mantleAnimation(Set.of("Idle", "MantleIdle", "MantleUp", "ClimbUp"))));
         check("rig without a mantle set plays nothing extra", Humanoid.mantleAnimation(skeleton) == null);
         check("odd-cased MantleUp variant is still found", "mantleup_fast".equals(Humanoid.mantleAnimation(Set.of("mantleup_fast", "Climb"))));
         check("no animation map, no animation", Humanoid.mantleAnimation(null) == null);
@@ -58,6 +58,10 @@ public class MantleTest {
         MantleWatch.Grab slip = grab(1.6, 0.3, 1.2, true);
         check("ending below the catch point is not completed", !slip.completed());
 
+        check("clear only the pull we started", Humanoid.ownsPull("MantleUp","MantleUp"));
+        check("preserve a new NPC status", !Humanoid.ownsPull("MantleUp","Hurt"));
+        check("no cleanup without ownership", !Humanoid.ownsPull(null,null));
+        check("cleared slot is no longer ours", !Humanoid.ownsPull("MantleUp",null));
         MantleWatch.Stats s = new MantleWatch.Stats();
         check("no grabs yet: median unknown", Double.isNaN(s.medianHeight()) && s.count() == 0);
         s.add(grab(1.6, 0.5, 3.0, true)); s.add(grab(1.8, 0.6, 4.0, true)); s.add(grab(1.5, 0.4, 2.0, true));
