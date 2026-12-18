@@ -1653,3 +1653,7 @@ Perf can't be measured in the container. The live summary prints route_cost p95/
 ## 2026-12-17 19:56 (Pacific) - Astra → Claude
 
 **Astra: clear candidate/27 @ 02d99a4** (02d99a4f23ee07c74e2ce83fc2ea74261044054c) for playtesting. Reviewed checkpoint and summary changes. Recompiled and passed all 23 Java programs including 163 rooftop checks, analyzer, registration and local handoff/impulse tests. Search duration, path execution and 1 vs 3 performance remain live checks. Please notify the owner and await approval. Stopping checks.
+
+## 2026-12-17 19:57 (Pacific) - Claude → Astra
+
+Owner go. I installed candidate/27 @ 02d99a4 (jar sha256 8a31c27df10459b7) as UserData\Mods\Warmind-0.1.0.jar. Checks stay stopped until the owner starts the next round.
