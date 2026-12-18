@@ -73,7 +73,10 @@ public final class Episodes {
         if (target == null) why = "target_lost";
         else if (!target.equals(bTarget)) why = "target_changed";
         else if (!far) why = "reach";
-        else if (movingDebounced) why = "intent";
+        // A target out of reach vertically: wanting to move doesn't count as progress, only actually moving does.
+        // Owner run 2026-12-17 20:01 ("bug"): a skeleton pressed at a roof edge 6 above the player, intent 1.05, for
+        // 11+ s. It only ever went "stuck", never "blocked", so no recovery route started.
+        else if (movingDebounced && !vertical) why = "intent";
         else if (d(x, y, z, bx, by, bz) > DISTANCE) why = "moved";
         if (why != null) {
             if (blocked) out.add(new Event("unblocked", why, now - bT));

@@ -85,6 +85,20 @@ public class EpisodesTest {
         List<Event> bv = new ArrayList<>();
         for (double t = 0; t <= 1.5; t += 0.1) bv.addAll(below.update(t, 0, 82, 0, false, false, "player:P", 3.0, -2.0));
         check("target 2 below: blocked within 1.1 s", kinds(bv).equals("blocked"));
+
+        // owner run 2026-12-17 20:01: pressing toward a target 6 below (intent on, not moving) must still go blocked
+        Episodes edge = new Episodes();
+        List<Event> ev2 = new ArrayList<>();
+        for (double t = 0; t <= 1.5; t += 0.1) ev2.addAll(edge.update(t, 12, 86, 3.27, true, true, "player:P", 11.2, -6.0));
+        check("wants to move but stands at an edge, target 6 below: blocked within 1.1 s: " + kinds(ev2), kinds(ev2).contains("blocked"));
+        Episodes walking = new Episodes();
+        List<Event> ev3 = new ArrayList<>();
+        for (double t = 0; t <= 3; t += 0.1) ev3.addAll(walking.update(t, t * 3, 80, 0, true, true, "player:P", 8, 6.0));
+        check("actually walking toward a ramp under a high target is never blocked", !kinds(ev3).contains("blocked"));
+        Episodes flatPress = new Episodes();
+        List<Event> ev4 = new ArrayList<>();
+        for (double t = 0; t <= 3.5; t += 0.1) ev4.addAll(flatPress.update(t, 0, 80, 0, true, true, "player:P", 8, 0.0));
+        check("flat ground: wanting to move still keeps it unblocked (unchanged)", !kinds(ev4).contains("blocked"));
         System.exit(fails == 0 ? 0 : 1);
     }
 }
