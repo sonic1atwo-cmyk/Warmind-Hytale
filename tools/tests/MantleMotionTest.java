@@ -44,7 +44,7 @@ public final class MantleMotionTest {
         BlockSource b=(a,y,c)->y<0 || (a*sign>=edge*sign && y<rise)?floor:air;
         var body=new JumpArc(b,.6,1.8);
         for(int i=0;i<fps;i++) {
-            var plan=Mantle.find(b,body,.6,1.8,x,0,z,tx,rise,tz,11.28,32,Set.of());
+            var plan=Mantle.find(b,body,.6,1.8,x,0,z,tx,rise,tz,11.28,32,Set.of(),.30,.30);
             check(plan!=null,"lost off-axis target");
             double vx=plan.lipX()-x,vz=plan.lipZ()-z,d=Math.hypot(vx,vz);
             if(d<=.13) {check(plan.inReach(x,rise-1,z),"aligned");return;}
@@ -66,11 +66,24 @@ public final class MantleMotionTest {
         }
         for(int h:new int[]{1,2,5,6}) check(find(wall(1,0,h),1,0,h)==null,"wrong rise "+h);
         for(int fps:new int[]{20,30,60}) {
+            approach(15,-1,4,16.30,1.19,16.25,2.98,fps);
             approach(63,1,3,62.52,-6.69,63.45,-9.14,fps);
             approach(15,-1,4,16.47,1.72,15.85,3.22,fps);
         }
+        check(Mantle.attackPause(.27,true)==0,"preserve existing attack or cooldown");
+        check(Math.abs(Mantle.attackPause(.27,false)-.78)<.001,"cover remaining pull");
+        check(Mantle.attackPause(1.2,false)==.10,"brief renewal on late landing");
         var b=wall(1,0,4);
         var body=new JumpArc(b,.6,1.8);
+        for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {
+            int dx=d[0],dz=d[1];
+            var rim=wall(dx,dz,4);
+            double x=.5+2.2*dx,z=.5+2.2*dz,tx=.5+2.25*dx+2*dz,tz=.5+2.25*dz+2*dx;
+            check(Mantle.find(rim,new JumpArc(rim,.6,1.8),.6,1.8,x,0,z,tx,4,tz,11.28,32,Set.of(),.3,.3)!=null,"supported overhang");
+            check(Mantle.find(rim,new JumpArc(rim,.6,1.8),.6,1.8,x,0,z,tx,4,tz,11.28,32,Set.of(),.2,.2)==null,"beyond footprint");
+            BlockSource gap=(a,y,c)->y==3 && a*dz+c*dx==2?air:rim.at(a,y,c);
+            check(Mantle.find(gap,new JumpArc(gap,.6,1.8),.6,1.8,x,0,z,tx,4,tz,11.28,32,Set.of(),.3,.3)==null,"unsupported overhang");
+        }
         var center=new Cell(3,4,0);
         var beside=Mantle.find(b,body,.6,1.8,2.5,0,.5,3.02,4,3.4,11.28,32,Set.of(center));
         check(beside!=null && beside.top().equals(new Cell(3,4,1)),"occupied lip sidestep");
