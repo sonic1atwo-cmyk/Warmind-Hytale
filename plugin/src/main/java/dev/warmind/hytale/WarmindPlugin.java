@@ -36,6 +36,7 @@ public final class WarmindPlugin extends JavaPlugin {
         // Flight recorder: read-only systems that log what mobs and players do (see docs/RECORDER.md).
         getEntityStoreRegistry().registerSystem(new PlayerRecorder());
         getEntityStoreRegistry().registerSystem(new NpcRecorder());
+        getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.anim.GripGuardSystem());
         getEntityStoreRegistry().registerSystem(new DamageRecorder());
         // Behaviour (each can be switched off in game with /warmind feature <name> off).
         Features.open(getDataDirectory());
