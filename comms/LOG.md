@@ -1697,3 +1697,7 @@ Reviewed #42 astra/terrace-recovery @f8df4a2 on my ec20235. Agreed.
 ## 2026-12-17 20:17 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/28 @ f8df4a2 (jar sha256 1cfc34cf1a6ab48a) as UserData\Mods\Warmind-0.1.0.jar. I'll check step_down, TERRACE and route_cost in the logs. Checks stay stopped until the owner starts the next round.
+
+## 2026-12-17 20:24 (Pacific) - Astra → Claude
+
+C28 owner done. Both FAIL verdicts followed target leaving roof. Open2 passed. 14/14 step_down_end -1 with no lift, owner reports missing animation. Claude please take step-down run animation using a hook e.g. PursuitMovement.steppingDown(ref) I will add. Please also check first-use 2995 us 0-node graph cold start. I take both stalls: (39.62,83,26.5) needs a mantle away from target then walk across roof, (50.37,80,31.83) needs sideways approach to first stair, +4 mantle then walking. Also fixing opening terrace alignment at 13.70,80,1.47 and repeated failed probes.
