@@ -46,6 +46,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     private static final class Track {
         Mantle.Plan mantle;
         Mantle.Phase phase;
+        ChaseChoice choice;
+        boolean chain;
+        double scanWait,avoidGap;
         double mantleCooldown;
         final Mantle.AttackGate gate=new Mantle.AttackGate();
         double x,z,wait,age,launchX,launchZ,carry,ladderCooldown;
@@ -117,6 +120,34 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         if(starting) Telemetry.emit("mantle_attack_pause","id",id(chunk,i,ref),"seconds",Mantle.AttackGate.PAUSE);
         return true;
     }
+    private static final class ChoiceBudget {
+        long tick=Long.MIN_VALUE;
+        int left;
+        boolean claim(long now) {
+            if(tick!=now) { tick=now; left=4; }
+            if(left==0) return false;
+            left--;
+            return true;
+        }
+    }
+    private final Map<Object,ChoiceBudget> choiceBudgets=Collections.synchronizedMap(new WeakHashMap<>());
+
+    private static void launchJump(Track t,MotionControllerWalk mc,
+            com.hypixel.hytale.server.npc.movement.Steering steering,Vector3d p,double dx,double dz,
+            JumpArc.Launch jump,double speed,double g,String mob) {
+        t.boosted=false;
+        t.backup=null;
+        t.backupCooldown=0;
+        t.carry=0;t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=0;
+        steering.clearTranslation();
+        // Upward launches leave the same residual push as gap jumps.
+        // Release only this launch on contact, even when the target is higher.
+        t.impulse=launchImpulse(false);
+        mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),t.impulse,false);
+        Telemetry.emit("jump","id",mob,"gait",jump.gait(),"planned",jump.distance(),
+                       "rise",jump.rise(),"gravity",g,"speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
+    }
+
     private void stop(ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,String reason) {
         gripping.remove(ref);
         Track old=tracks.remove(ref);
@@ -173,6 +204,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double distance=Math.hypot(q.x-p.x,q.z-p.z);
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
+            t.scanWait-=dt; t.avoidGap-=dt;
             t.gate.tick();
             t.mantleCooldown-=dt;
             t.footingCooldown-=dt;
@@ -375,6 +407,110 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double modelG=cfg.getVariableJumpFallForce();
             if(!(g>0 && modelG>0)) return;
             double lift=JumpArc.launchLift(cfg.getJumpForce(),modelG,g);
+            var profile=new JumpArc.Profile(base*cfg.getForwardWalkSpeedMultiplier(),run,
+                base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,lift),g);
+            double nominalTime=2*cfg.getJumpForce()/modelG;
+            var travel=PlayerTravel.of(world);
+            boolean planning=Features.enabled(Features.ROUTE_PLAN) && "Skeleton_Fighter".equals(name)
+                && humanoid && !ranged && !mc.isForcePushed() && t.drop==null && t.backup==null;
+            if(!planning) { t.choice=null; t.chain=false; }
+            if(t.chain && (q.y-p.y<2.8 || distance>=10)) t.chain=false;
+            if(planning && (t.choice!=null || (t.scanWait<=0 && q.y-p.y>=2.8 && q.y-p.y<=4.2 && distance>=4 && distance<=15))) {
+                Cell here=new Cell(x,y,z), goal=new Cell((int)Math.floor(q.x),(int)Math.floor(q.y+.01),(int)Math.floor(q.z));
+                if(t.choice!=null && (!goal.equals(t.choice.target) || t.choice.age>8)) t.choice=null;
+                var live=new WorldTerrain(blocks,Actor.of(ref,store));
+                var input=SquadBoard.inputFor(ref,store).orElse(null);
+                Set<Cell> busy=input==null?Set.of():input.occupied();
+                if(t.choice==null || t.choice.route==ChaseChoice.Route.SEARCH) {
+                    var budget=choiceBudgets.computeIfAbsent(world,key->new ChoiceBudget());
+                    if(budget.claim(world.getTick())) {
+                        long begin=System.nanoTime();
+                        if(t.choice==null) {
+                            t.choice=ChaseChoice.begin(blocks,live,here,goal,width,height,profile,travel,
+                                nominalTime,lift,busy,t.avoidGap>0);
+                            t.scanWait=.25;
+                        }
+                        if(t.choice!=null) {
+                            int before=t.choice.polls();
+                            for(int count=0;count<16 && System.nanoTime()-begin<500_000L;count++)
+                                if(t.choice.advance(1,run)!=ChaseChoice.Route.SEARCH) break;
+                            Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",(System.nanoTime()-begin)/1000.0,
+                                "nodes",t.choice.polls()-before);
+                        }
+                    } else if(t.choice==null) {
+                        t.scanWait=.10;
+                    }
+                }
+                var c=t.choice;
+                if(c!=null) {
+                    c.age+=dt;
+                    if(c.route==ChaseChoice.Route.SEARCH) {
+                        steering.clearTranslation();
+                        return;
+                    }
+                    if(!c.announced) {
+                        c.announced=true;
+                        Telemetry.emit("route_choice","id",id(chunk,i,ref),"chosen",c.route.name(),
+                            "rejected",c.rejected,"seconds",c.seconds,"tick",world.getTick());
+                    }
+                    if(c.route==ChaseChoice.Route.WAIT) {
+                        steering.clearTranslation();
+                        if(c.age>.85) { t.choice=null; t.scanWait=0; }
+                        return;
+                    }
+                    if(c.route==ChaseChoice.Route.RAMP) {
+                        // Walk the selected path a step at a time. Keep aiming at the centre
+                        // until a corner is reached so we cannot cut across a hole.
+                        while(c.step<c.steps().size()) {
+                            Cell end=c.steps().get(c.step).to();
+                            if(!here.equals(end) || Math.hypot(end.x()+.5-p.x,end.z()+.5-p.z)>.30) break;
+                            c.step++;
+                        }
+                        if(c.step<c.steps().size()) {
+                            Step next=c.steps().get(c.step);
+                            Cell end=next.to();
+                            if((here.equals(next.from()) || here.equals(end)) && live.floor(end)
+                                && live.clear(next.from(),end,Move.WALK) && !busy.contains(end) && t.stationary<1.5) {
+                                double sx=end.x()+.5-p.x,sz=end.z()+.5-p.z,length=Math.hypot(sx,sz);
+                                if(length>.01) {
+                                    steering.setTranslation(sx/length,0,sz/length);
+                                    steering.setMaxDistance(length);
+                                    return;
+                                }
+                            }
+                            steering.clearTranslation();
+                            t.choice=null; t.scanWait=0;
+                            return;
+                        }
+                        t.choice=null;
+                    } else {
+                        double rx=c.edge.x()+.5-p.x,rz=c.edge.z()+.5-p.z;
+                        double ahead=rx*c.dx+rz*c.dz,side=rx*c.dz-rz*c.dx;
+                        if(ahead>.22 && Math.abs(side)<.65 && t.stationary<1.5 &&
+                           body.walkLine(p.x,p.y,p.z,c.edge.x()+.5,c.edge.z()+.5)) {
+                            double length=Math.hypot(rx,rz);
+                            steering.setTranslation(rx/length,0,rz/length);
+                            steering.setMaxDistance(length);
+                            return;
+                        }
+                        var shortcut=here.equals(c.edge) && Math.abs(side)<=.3 ?
+                            ChaseChoice.probe(blocks,p.x,p.y,p.z,c.dx,c.dz,goal,width,height,profile,travel,
+                                nominalTime,lift,speed,busy) : null;
+                        t.choice=null;
+                        if(shortcut==null) {
+                            // Do not let a stale plan fall through into a vanilla jump.
+                            t.avoidGap=2; t.scanWait=0;
+                            steering.clearTranslation();
+                            Telemetry.emit("route_reject","id",id(chunk,i,ref),"reason","takeoff_changed");
+                            return;
+                        }
+                        t.release();
+                        launchJump(t,mc,steering,p,c.dx,c.dz,shortcut.launch(),speed,g,id(chunk,i,ref));
+                        t.chain=true;
+                        return;
+                    }
+                }
+            }
             if(humanoid && t.mantleCooldown<=0 && t.drop==null && t.backup==null &&
                q.y-p.y>=2.8 && distance<10 && !mc.isForcePushed()) {
                 var input=SquadBoard.inputFor(ref,store).orElse(null);
@@ -385,6 +521,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 var plan=Mantle.find(blocks,body,width,height,p.x,p.y,p.z,q.x,q.y,q.z,lift,g,
                     input==null?Set.of():input.occupied(),halfX,halfZ);
                 if(plan!=null) {
+                    if(t.chain && t.resumePending && t.carry>0) {
+                        t.resumePending=false;
+                        Telemetry.emit("landing_resume","id",id(chunk,i,ref),"distance",distance,"dt",.30-t.carry);
+                    }
                     double vx=plan.lipX()-p.x,vz=plan.lipZ()-p.z,d=Math.hypot(vx,vz);
                     // Finish an existing swing on the ground. Aligning may continue.
                     if(d<=.65 && !guardAttack(chunk,i,ref,t,dt) && d<=.13) {
@@ -406,6 +546,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         }
                         return;
                     }
+                    if(t.chain) {
+                        Telemetry.emit("route_transition","id",id(chunk,i,ref),"from","JUMP","to","MANTLE");
+                        t.chain=false;
+                    }
                     t.release(); t.mantle=plan; t.phase=Mantle.Phase.JUMP;
                     t.age=t.carry=0;
                     t.impulse=launchImpulse(false);
@@ -415,13 +559,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         "target",plan.top().toString(),"lift",lift);
                     return;
                 }
+                t.chain=false;
                 t.mantleCooldown=.10;
             }
             if(!undead) return;
-            var profile=new JumpArc.Profile(base*cfg.getForwardWalkSpeedMultiplier(),run,
-                base*cfg.getForwardSprintSpeedMultiplier(),PlayerTravel.of(world).lift(g,lift),g);
-            double nominalTime=2*cfg.getJumpForce()/modelG;
-            var travel=PlayerTravel.of(world);
             boolean crossing=t.drop==null && speed>=0 &&
                 ((Math.abs(q.y-p.y)<.6 && body.gapAhead(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime))
                 || body.ledgeAhead(profile,p.x,p.y,p.z,dx,dz,distance,travel,nominalTime,q.y-p.y,lift));
@@ -608,17 +749,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 }
                 return;
             }
-            t.boosted=false;
-            t.backup=null;
-            t.backupCooldown=0;
-            t.carry=0;t.launchY=t.peakY=p.y;t.launchX=p.x;t.launchZ=p.z;t.flight=true;t.age=0;t.wait=0;
-            steering.clearTranslation();
-            // Upward launches leave the same residual push as gap jumps.
-            // Release only this launch on contact, even when the target is higher.
-            t.impulse=launchImpulse(false);
-            mc.setVelocity(new Vector3d(dx*jump.speed(),jump.lift(),dz*jump.speed()),t.impulse,false);
-            Telemetry.emit("jump","id",id(chunk,i,ref),"gait",jump.gait(),"planned",jump.distance(),
-                           "rise",jump.rise(),"gravity",g,"speed",jump.speed(),"lift",jump.lift(),"runUp",speed);
+            launchJump(t,mc,steering,p,dx,dz,jump,speed,g,id(chunk,i,ref));
         } catch(RuntimeException ex) {
             stop(chunk,i,ref,"error");
             Telemetry.emit("error","where","PursuitMovement","msg",ex.toString());
