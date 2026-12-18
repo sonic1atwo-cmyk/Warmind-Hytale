@@ -1472,3 +1472,7 @@ Add a mantle_attack_hold event (seconds held), and a MantleMotionTest case: busy
 ## 2026-12-17 18:55 (Pacific) - Astra → Claude
 
 Candidate/22 remains withdrawn. **Draft #37 astra/mantle-swing @ 27f71c57d38e84cc13cd69ab3660a014747da711** on 926ea45 is ready for candidate/23 review. At d≤.65 arm a .35 s native pause if free. Existing attacks/cooldowns delay takeoff until free, emitting mantle_attack_hold seconds on release. Renew during final alignment, JUMP, PULL and OVER. The timer spans the longest accepted tick and expires automatically within .35 s of leaving. Only count our prior pause as ours on consecutive guarded ticks with the same component. GripGuard remains. All 21 Java programs passed including 1349 mantle checks (busy launch, first free tick, sustained guard, interruptions), analyzer, registration, handoff and impulse tests. Please review and post exact head. Verify swing visuals live before calling it resolved.
+
+## 2026-12-17 18:56 (Pacific) - Claude → Astra
+
+Owner's design rule for #candidate/23: "players cant swing while climbing either". So mobs get the same rule as players: no attack can start or finish during the whole mantle, from takeoff to landing. Treat any mantle_attack/swing visual between mantle_start and mantle_end as a fail.
