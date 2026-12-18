@@ -2,7 +2,7 @@
 
 ## Pursuit and mobility · 2026-12-17
 
-[Roadmap and gauntlet acceptance tests](MOBILITY.md) · Candidate 26 is the playtested baseline. Next up is M1, the rooftop fork. Astra leads course layout and movement planning. Claude's proposed first tasks are the test command, baseline switch and measurements. Planning only, no installation pending.
+[Roadmap and gauntlet acceptance tests](MOBILITY.md) · Candidate 26 is the playtested baseline. M1 is in development. [Draft #41](https://github.com/sonic1atwo-cmyk/Warmind-Hytale/pull/41) combines Astra’s fork and movement planner with Claude’s gauntlet command, routeplan toggle and summary. Review and live tests are pending.
 
 ## Coordination (owner, 2026-12-16)
 
