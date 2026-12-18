@@ -370,8 +370,18 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 if(plan!=null) {
                     double vx=plan.lipX()-p.x,vz=plan.lipZ()-p.z,d=Math.hypot(vx,vz);
                     if(d>.13) {
-                        steering.setTranslation(vx/d,0,vz/d);
-                        steering.setMaxDistance(d);
+                        double scale=Mantle.alignScale(d,dt);
+                        if(scale>0) {
+                            // Face-on correction independent of vanilla target-facing steering.
+                            steering.clearTranslation();
+                            mc.setVelocity(new Vector3d(vx*scale,0,vz*scale),launchImpulse(false),false);
+                            if(!t.boosted) Telemetry.emit("mantle_align","id",id(chunk,i,ref),
+                                "distance",d,"target",plan.top().toString());
+                            t.boosted=true;
+                        } else {
+                            steering.setTranslation(vx/d,0,vz/d);
+                            steering.setMaxDistance(d);
+                        }
                         return;
                     }
                     t.release(); t.mantle=plan; t.phase=Mantle.Phase.JUMP;
