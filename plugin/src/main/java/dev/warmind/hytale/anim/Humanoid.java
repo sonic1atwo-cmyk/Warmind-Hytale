@@ -33,6 +33,11 @@ public final class Humanoid {
         return "climbing";
     }
 
+    // AnimationUtils validates model keys case-sensitively. Don't substitute MantleIdle or first-person clips.
+    public static boolean hasPull(Set<String> keys) {
+        return keys != null && keys.contains("MantleUp");
+    }
+
     static boolean has(Set<String> keys, String part) {
         for (String k : keys) if (k != null && k.toLowerCase(Locale.ROOT).contains(part)) return true;
         return false;

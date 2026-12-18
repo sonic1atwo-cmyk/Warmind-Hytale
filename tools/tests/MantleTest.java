@@ -42,6 +42,10 @@ public class MantleTest {
         check("missing animation map does not", !Humanoid.of(null, 1.8, 0.6, 0.6));
         check("climb key match ignores case", Humanoid.of(Set.of("CLIMBING_UP"), 1.8, 0.6, 0.6));
         check("even a rig with Mantle* sets shows climbing (client does not animate NPC mantling, run 2026-12-17)", Humanoid.mantleFlag(player).equals("climbing"));
+        check("exact third-person pull", Humanoid.hasPull(Set.of("ClimbUp","MantleUp")));
+        check("idle alone keeps ladder pose", !Humanoid.hasPull(Set.of("ClimbUp","MantleIdle")));
+        check("no first-person or mismatched keys", !Humanoid.hasPull(Set.of("MantleUp_FPS","mantleup")));
+        check("missing rig keeps fallback", !Humanoid.hasPull(null));
         check("skeleton rig falls back to climbing", Humanoid.mantleFlag(skeleton).equals("climbing"));
 
         MantleWatch.Grab g = grab(1.6, 0.5, 3.0, true);

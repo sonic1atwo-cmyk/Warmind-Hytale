@@ -10,6 +10,9 @@ import com.hypixel.hytale.component.dependency.SystemDependency;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.protocol.MovementStates;
+import com.hypixel.hytale.protocol.AnimationSlot;
+import com.hypixel.hytale.server.core.entity.AnimationUtils;
+import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -28,16 +31,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * Ladder animation for NPCs (feature "ladderanim"). Runs right after the game's own NPC MovementStatesSystem has
  * written this tick's movement states, and before they are sent to clients. When {@link ClimbPose} says the NPC is
  * on a ladder, it sets climbing=true and clears jumping/falling (flyers are skipped), which is the state the client animates as
- * climbing (the same flag the walk controller uses for its "Climb" ascent animation). Only movement *states* are
- * touched: no position, velocity or AI change. If a model has no climb animation, the client shows its fallback.
+ * climbing (the same flag the walk controller uses for its "Climb" ascent animation). During ledge grabs, play the model's
+ * MantleUp clip over the climbing fallback. This system leaves position, velocity and AI unchanged.
  */
 public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     private record Last(double y, double t) { }
     private final Map<Ref<EntityStore>, Last> last = new ConcurrentHashMap<>();
     private final Set<Ref<EntityStore>> posed = ConcurrentHashMap.newKeySet();
     private final Set<Ref<EntityStore>> mantlePosed = ConcurrentHashMap.newKeySet();
-    private final Set<Ref<EntityStore>> nativeMantles = ConcurrentHashMap.newKeySet();
-    private record Rig(boolean humanoid, String flag) { }
+    private final Set<Ref<EntityStore>> playingPull = ConcurrentHashMap.newKeySet();
+    private record Rig(boolean humanoid, String flag, boolean hasPull) { }
     private static final Map<String, Rig> RIGS = new ConcurrentHashMap<>();
 
     /**
@@ -53,14 +56,14 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
 
     private static Rig rig(com.hypixel.hytale.server.core.modules.entity.component.ModelComponent mc) {
         var model = mc == null ? null : mc.getModel();
-        if (model == null) return new Rig(false, "climbing");
+        if (model == null) return new Rig(false, "climbing", false);
         String key = model.getModelAssetId() + "@" + model.getScale();
         return RIGS.computeIfAbsent(key, k -> {
             var anims = model.getAnimationSetMap() == null ? Set.<String>of() : model.getAnimationSetMap().keySet();
             var box = model.getBoundingBox();
             double h = box == null ? 0 : box.height(), w = box == null ? 0 : box.width(), d = box == null ? 0 : box.depth();
             boolean hum = Humanoid.of(anims, h, w, d);
-            Rig r = new Rig(hum, Humanoid.mantleFlag(anims));
+            Rig r = new Rig(hum, Humanoid.mantleFlag(anims), Humanoid.hasPull(anims));
             Telemetry.emit("model_info", "model", model.getModelAssetId(), "scale", model.getScale(), "height", h,
                     "width", w, "depth", d, "humanoid", hum, "mantleFlag", r.flag(), "anims", String.join("|", new java.util.TreeSet<>(anims)));
             return r;
@@ -88,25 +91,32 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
         try {
             TransformComponent tf = chunk.getComponent(index, TransformComponent.getComponentType());
             MovementStatesComponent msc = chunk.getComponent(index, MovementStatesComponent.getComponentType());
-            if (tf == null || msc == null) return;
-            MovementStates ms = msc.getMovementStates();
-            if (ms == null) return;
-            // Walk controllers refresh climbing, but do not reset the client mantle flag.
-            if (nativeMantles.remove(ref)) ms.mantling = false;
-            if (!Features.enabled(Features.LADDER_ANIM)) { last.remove(ref); posed.remove(ref); mantlePosed.remove(ref); return; }
+            MovementStates ms = msc == null ? null : msc.getMovementStates();
+            boolean enabled = Features.enabled(Features.LADDER_ANIM) && tf != null && ms != null;
+            boolean grip = enabled && !ms.flying && MANTLING.test(ref);
+            Rig active = grip ? rig(chunk.getComponent(index, com.hypixel.hytale.server.core.modules.entity.component.ModelComponent.getComponentType())) : null;
+            boolean climbing = grip && active.humanoid();
+            boolean pull = climbing && active.hasPull() && chunk.getComponent(index, NetworkId.getComponentType()) != null;
+            if (!pull && playingPull.remove(ref) && chunk.getComponent(index, NetworkId.getComponentType()) != null) {
+                AnimationUtils.stopAnimation(ref, AnimationSlot.ServerAction, buffer);
+            }
+            if (!climbing && mantlePosed.remove(ref))
+                Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", false, "y", tf == null ? null : tf.getPosition().y);
+            if (!enabled) { last.remove(ref); posed.remove(ref); return; }
             if (ms.flying) { if (posed.remove(ref)) Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", false, "y", tf.getPosition().y); return; } // never clear a flyer's flight
             Vector3d p = tf.getPosition();
-            if (MANTLING.test(ref)) {
-                Rig rig = rig(chunk.getComponent(index, com.hypixel.hytale.server.core.modules.entity.component.ModelComponent.getComponentType()));
-                if (rig.humanoid()) {
-                    if ("mantling".equals(rig.flag())) { ms.mantling = true; nativeMantles.add(ref); } else ms.climbing = true;
-                    ms.jumping = false; ms.falling = false; ms.fallingFar = false; ms.idle = false;
-                    if (mantlePosed.add(ref)) Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", true, "flag", rig.flag(), "y", p.y);
-                    last.put(ref, new Last(p.y, Telemetry.now()));
-                    return;
+            if (climbing) {
+                // Keep the ladder movement state underneath the one-shot third-person pull.
+                ms.climbing = true;
+                ms.jumping = false; ms.falling = false; ms.fallingFar = false; ms.idle = false;
+                if (pull && playingPull.add(ref)) {
+                    AnimationUtils.playAnimation(ref, AnimationSlot.ServerAction, "MantleUp", false, buffer);
                 }
+                if (mantlePosed.add(ref)) Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", true,
+                        "flag", active.flag(), "clip", pull ? "MantleUp" : "ClimbUp", "y", p.y);
+                last.put(ref, new Last(p.y, Telemetry.now()));
+                return;
             }
-            if (mantlePosed.remove(ref)) Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", false, "y", p.y);
             double now = Telemetry.now();
             Last prev = last.put(ref, new Last(p.y, now));
             double vy = prev == null || now - prev.t() <= 0 ? 0 : (p.y - prev.y()) / (now - prev.t());
@@ -147,7 +157,7 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     }
 
     /** Drop entries for refs that no longer exist (despawned, killed, unloaded). Runs even while the feature is off. */
-    void sweep() { ClimbPose.prune(last, posed, Ref::isValid); mantlePosed.removeIf(r -> !r.isValid()); nativeMantles.removeIf(r -> !r.isValid()); }
+    void sweep() { ClimbPose.prune(last, posed, Ref::isValid); mantlePosed.removeIf(r -> !r.isValid()); playingPull.removeIf(r -> !r.isValid()); }
 
     int tracked() { return last.size() + posed.size(); }
 
