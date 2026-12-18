@@ -20,11 +20,12 @@ public final class ChaseChoice {
     public static boolean faster(double next,double current) {
         return Double.isFinite(next) && (next<=.85*current || next+.5<=current);
     }
-    private final Shortcut shortcut;
+    private Shortcut shortcut;
+    private java.util.function.Supplier<Shortcut> pending;
 
-    private ChaseChoice(Cell start,Cell target,Cell edge,int dx,int dz,Terrain terrain,Shortcut shortcut) {
+    private ChaseChoice(Cell start,Cell target,Cell edge,int dx,int dz,Terrain terrain,java.util.function.Supplier<Shortcut> probe) {
         this.start=start; this.target=target; this.edge=edge; this.dx=dx; this.dz=dz;
-        this.shortcut=shortcut;
+        this.pending=probe;
         Cell goal=new Cell(target.x()-dx,target.y(),target.z()-dz);
         // The existing controller owns ladders and damaging drops. Only price walkable detours here.
         Terrain walking=new Terrain() {
@@ -50,7 +51,7 @@ public final class ChaseChoice {
             var below=map.at(c.x(),c.y()-1,c.z());
             if(!below.loaded() || !below.bodySafe() || below.support() || below.climbable() || !map.at(c.x(),c.y(),c.z()).bodySafe()) return null;
             Cell edge=new Cell(c.x()-dx,c.y(),c.z()-dz);
-            Shortcut s=avoidJump || i<2?null:probe(map,edge.x()+.5,edge.y(),edge.z()+.5,dx,dz,target,
+            java.util.function.Supplier<Shortcut> s=avoidJump || i<2?null:()->probe(map,edge.x()+.5,edge.y(),edge.z()+.5,dx,dz,target,
                 width,height,profile,travel,nominal,lift,profile.run(),occupied);
             return new ChaseChoice(start,target,edge,dx,dz,terrain,s);
         }
@@ -78,6 +79,12 @@ public final class ChaseChoice {
     public List<Step> steps(){return walk.steps();}
     public Route advance(int count,double run) {
         if(route!=Route.SEARCH) return route;
+        if(count<=0) return route;
+        if(pending!=null) {
+            shortcut=pending.get();
+            pending=null;
+            if(--count==0) return route;
+        }
         var result=walk.advance(count);
         if(result==Result.SEARCHING) return route;
         double ramp=result==Result.FOUND?(walk.steps().size()+1)/run:Double.POSITIVE_INFINITY;
