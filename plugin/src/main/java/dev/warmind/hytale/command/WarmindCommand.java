@@ -12,7 +12,7 @@ import dev.warmind.hytale.telemetry.Telemetry;
 /** /warmind status: version, where the decision log is, and whether our vanilla-role override is the one in use. */
 public final class WarmindCommand extends CommandBase {
     public WarmindCommand() {
-        super("warmind", "Warmind. Usage: /warmind status | /warmind mark <note> | /warmind feature [<name> on|off] | /warmind test [<course> [role]|clear|ladderyaw <deg>|mantleanim <slot> [climb|noclimb] [once|replay]]");
+        super("warmind", "Warmind. Usage: /warmind status | /warmind mark <note> | /warmind feature [<name> on|off] | /warmind test [<course> [role]|clear|ladderyaw <deg>|mantleanim <slot> [climb|noclimb] [once|replay]|gauntlet [checkpoint] [open|blocked]]");
         setAllowsExtraArguments(true);
     }
 
@@ -66,6 +66,25 @@ public final class WarmindCommand extends CommandBase {
             var ref = ctx.senderAsPlayerRef();
             var pr = ctx.senderAs(com.hypixel.hytale.server.core.universe.PlayerRef.class);
             if (ref == null || !ref.isValid()) { ctx.sendMessage(Message.raw("Couldn't find you in the world.")); return; }
+            if (t[0].equalsIgnoreCase("gauntlet")) {
+                // MOBILITY.md: /warmind test gauntlet [checkpoint] [open|blocked]. Course "<checkpoint>" or "<checkpoint>-blocked".
+                String cp = "fork", variant = "open";
+                for (int k = 1; k < t.length; k++) {
+                    if (t[k].equalsIgnoreCase("open") || t[k].equalsIgnoreCase("blocked")) variant = t[k].toLowerCase();
+                    else cp = t[k].toLowerCase();
+                }
+                String course = variant.equals("blocked") ? cp + "-blocked" : cp;
+                if (!dev.warmind.hytale.test.Courses.ALL.containsKey(course)) {
+                    ctx.sendMessage(Message.raw("No gauntlet checkpoint " + course + " in this build yet."));
+                    return;
+                }
+                ctx.sendMessage(Message.raw("Gauntlet " + cp + " (" + variant + "), routeplan "
+                        + (Features.enabled(Features.ROUTE_PLAN) ? "on" : "off") + ". A summary prints when it ends."));
+                Telemetry.watch(new dev.warmind.hytale.telemetry.RunSummary(course, line -> pr.sendMessage(Message.raw(line))));
+                dev.warmind.hytale.test.CourseRunner.start(pr, ref, course, null);
+                Telemetry.emit("mark", "note", "test " + a[2].trim(), "routeplan", Features.enabled(Features.ROUTE_PLAN));
+                return;
+            }
             if (t[0].equalsIgnoreCase("clear")) dev.warmind.hytale.test.CourseRunner.clear(pr, ref);
             else dev.warmind.hytale.test.CourseRunner.start(pr, ref, t[0].toLowerCase(), t.length > 1 ? t[1] : null);
             Telemetry.emit("mark", "note", "test " + a[2].trim());

@@ -19,9 +19,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Features {
     public static final String CALL_FOR_HELP = "callforhelp";
     public static final String PURSUIT = "pursuit", BOOST = "pursuitboost", LADDER_ANIM = "ladderanim",
-            HEARING = "hearing", MEMORY = "memory", SQUAD = "squad", JUMP_ANIM = "jumpanim", FALL_DAMAGE = "falldamage";
-    static final Map<String, Boolean> DEFAULTS = Map.of(CALL_FOR_HELP, true, PURSUIT, true, BOOST, false, LADDER_ANIM, true,
-            HEARING, true, MEMORY, true, SQUAD, true, JUMP_ANIM, true, FALL_DAMAGE, true);
+            HEARING = "hearing", MEMORY = "memory", SQUAD = "squad", JUMP_ANIM = "jumpanim", FALL_DAMAGE = "falldamage",
+            /** MOBILITY.md M1: jump and mantle transitions in route choice. Off reproduces candidate/26. */
+            ROUTE_PLAN = "routeplan";
+    static final Map<String, Boolean> DEFAULTS = Map.ofEntries(Map.entry(CALL_FOR_HELP, true), Map.entry(PURSUIT, true),
+            Map.entry(BOOST, false), Map.entry(LADDER_ANIM, true), Map.entry(HEARING, true), Map.entry(MEMORY, true),
+            Map.entry(SQUAD, true), Map.entry(JUMP_ANIM, true), Map.entry(FALL_DAMAGE, true), Map.entry(ROUTE_PLAN, true));
 
     private static final Map<String, Boolean> on = new ConcurrentHashMap<>(DEFAULTS);
     private static Path file;

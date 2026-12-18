@@ -42,8 +42,29 @@ public final class Telemetry {
 
     public static double now() { return (System.nanoTime() - startNanos) / 1e9; }
 
+    /** The gauntlet run being summarised, if any (see {@link RunSummary}). Fed every event until test_end. */
+    private static RunSummary run;
+
+    public static synchronized void watch(RunSummary r) { run = r; }
+
+    private static void feed(String ev, Object[] kv) {
+        RunSummary r = run;
+        if (r == null || "gauntlet_summary".equals(ev)) return;
+        java.util.Map<String, Object> m = new java.util.HashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) m.put(String.valueOf(kv[i]), kv[i + 1]);
+        try {
+            if (r.on(ev, m) != null) {
+                run = null;
+                java.util.List<Object> f = new java.util.ArrayList<>();
+                r.fields().forEach((k, v) -> { f.add(k); f.add(v); });
+                emit("gauntlet_summary", f.toArray());
+            }
+        } catch (RuntimeException e) { run = null; }
+    }
+
     /** Write one line. kv = alternating key, value; values may be String, Number, Boolean or null. */
     public static synchronized void emit(String ev, Object... kv) {
+        feed(ev, kv);
         if (out == null || bytes > MAX_BYTES) return;
         if ("error".equals(ev) && repeatedError(kv)) return;
         StringBuilder sb = new StringBuilder(160);
