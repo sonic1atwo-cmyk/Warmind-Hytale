@@ -1,0 +1,18 @@
+20:18:11.952 | plugin | setup | version=0.1.0
+20:18:15.730 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:18:19.829 | group | call_for_help | 444ab7e8 -> [] target=EmperorOfMankind
+20:19:25.309 | test | start | fork mob=32779cb9 at 23,80,26
+20:19:27.526 | group | call_for_help | 32779cb9 -> [] target=EmperorOfMankind
+20:19:32.028 | test | fail | fork: fell below the fork after 6.7 s
+20:20:58.206 | test | start | fork mob=9f964293 at 28,80,23
+20:21:00.426 | group | call_for_help | 9f964293 -> [] target=EmperorOfMankind
+20:21:06.093 | test | pass | fork: made it in 5.8 s, health 70/70, then followed you off the landing
+20:21:46.795 | perceive | memory | 9f964293 -> EmperorOfMankind (still, 5.2 blocks)
+20:21:56.295 | owner | mark | stuck? Also theres no animations when the mob is going down 1 block
+20:22:11.561 | perceive | memory | 9f964293 -> EmperorOfMankind (still, 5.2 blocks)
+20:22:12.327 | group | call_for_help | 9f964293 -> [] target=EmperorOfMankind
+20:22:41.571 | test | start | fork-blocked mob=fb8ce8e7 at 40,80,26
+20:22:43.994 | group | call_for_help | fb8ce8e7 -> [] target=EmperorOfMankind
+20:22:52.928 | test | fail | fork-blocked: fell below the fork after 11.4 s
+20:23:48.167 | owner | mark | stuck again
+20:23:58.700 | plugin | shutdown | 
