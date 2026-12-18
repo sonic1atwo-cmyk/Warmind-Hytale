@@ -1,0 +1,1 @@
+# 2026-12-17 courses18 - candidate/26 @ 5ac6091. mantle4 PASS 5.4 s. 3 of 3 grips played MantleUp on ServerAction (the default, once, no climb flag) and landed in 1.0 s with no interruptions. Owner: "test complete, it works".

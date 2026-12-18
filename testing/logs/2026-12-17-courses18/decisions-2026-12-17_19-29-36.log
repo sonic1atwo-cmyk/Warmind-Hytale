@@ -1,0 +1,6 @@
+19:29:36.661 | plugin | setup | version=0.1.0
+19:29:40.817 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:31:24.374 | test | start | mantle4 mob=5d18d0ac at 21,80,-2
+19:31:26.791 | group | call_for_help | 5d18d0ac -> [] target=EmperorOfMankind
+19:31:30.761 | test | pass | mantle4: made it in 5.4 s, health 70/70
+19:31:54.855 | plugin | shutdown | 
