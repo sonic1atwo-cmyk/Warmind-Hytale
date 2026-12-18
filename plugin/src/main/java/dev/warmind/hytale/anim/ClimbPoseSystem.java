@@ -37,6 +37,15 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     private final Set<Ref<EntityStore>> posed = ConcurrentHashMap.newKeySet();
     private final Set<Ref<EntityStore>> mantlePosed = ConcurrentHashMap.newKeySet();
     private final Set<Ref<EntityStore>> mantleAnimated = ConcurrentHashMap.newKeySet();
+    private final java.util.Map<Ref<EntityStore>, com.hypixel.hytale.protocol.AnimationSlot> animSlot = new ConcurrentHashMap<>();
+
+    /**
+     * Live-tunable while we find which slot the client actually animates for NPCs (owner run 2026-12-17 19:11:
+     * MantleUp on Action didn't show). Set with /warmind test mantleanim <slot> [climb|noclimb].
+     */
+    public static volatile com.hypixel.hytale.protocol.AnimationSlot MANTLE_SLOT = com.hypixel.hytale.protocol.AnimationSlot.ServerAction;
+    public static volatile boolean MANTLE_CLIMB_FLAG = false;
+    public static volatile boolean MANTLE_REPLAY = false;
     private final Set<Ref<EntityStore>> nativeMantles = ConcurrentHashMap.newKeySet();
     private record Rig(boolean humanoid, String flag, String anim) { }
     private static final Map<String, Rig> RIGS = new ConcurrentHashMap<>();
@@ -100,23 +109,34 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
             if (MANTLING.test(ref)) {
                 Rig rig = rig(chunk.getComponent(index, com.hypixel.hytale.server.core.modules.entity.component.ModelComponent.getComponentType()));
                 if (rig.humanoid()) {
-                    if ("mantling".equals(rig.flag())) { ms.mantling = true; nativeMantles.add(ref); } else ms.climbing = true;
+                    boolean anim = rig.anim() != null;
+                    if (!anim || MANTLE_CLIMB_FLAG) {
+                        if ("mantling".equals(rig.flag())) { ms.mantling = true; nativeMantles.add(ref); } else ms.climbing = true;
+                    }
                     ms.jumping = false; ms.falling = false; ms.fallingFar = false; ms.idle = false;
                     if (mantlePosed.add(ref)) {
                         Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", true, "flag", rig.flag(), "anim", rig.anim(), "y", p.y);
                         NPCComponent npc = chunk.getComponent(index, NPCComponent.getComponentType());
                         if (rig.anim() != null && npc != null) {
-                            npc.playAnimation(ref, com.hypixel.hytale.protocol.AnimationSlot.Action, rig.anim(), buffer);
-                            mantleAnimated.add(ref);
+                            var slot = MANTLE_SLOT;
+                            npc.playAnimation(ref, slot, rig.anim(), buffer);
+                            mantleAnimated.add(ref); animSlot.put(ref, slot);
+                            Telemetry.emit("mantle_anim", "id", id(chunk, index, ref), "anim", rig.anim(), "slot", String.valueOf(slot),
+                                    "climbFlag", MANTLE_CLIMB_FLAG, "replay", MANTLE_REPLAY);
                         }
+                    } else if (MANTLE_REPLAY && mantleAnimated.contains(ref)) {
+                        NPCComponent npc = chunk.getComponent(index, NPCComponent.getComponentType());
+                        if (npc != null) npc.playAnimation(ref, animSlot.getOrDefault(ref, MANTLE_SLOT), rig.anim(), buffer);
                     }
                     last.put(ref, new Last(p.y, Telemetry.now()));
                     return;
                 }
             }
             if (mantlePosed.remove(ref)) Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", false, "y", p.y);
-            if (mantleAnimated.remove(ref))
-                com.hypixel.hytale.server.core.entity.AnimationUtils.stopAnimation(ref, com.hypixel.hytale.protocol.AnimationSlot.Action, buffer);
+            if (mantleAnimated.remove(ref)) {
+                var slot = animSlot.remove(ref);
+                com.hypixel.hytale.server.core.entity.AnimationUtils.stopAnimation(ref, slot == null ? MANTLE_SLOT : slot, buffer);
+            }
             double now = Telemetry.now();
             Last prev = last.put(ref, new Last(p.y, now));
             double vy = prev == null || now - prev.t() <= 0 ? 0 : (p.y - prev.y()) / (now - prev.t());

@@ -12,7 +12,7 @@ import dev.warmind.hytale.telemetry.Telemetry;
 /** /warmind status: version, where the decision log is, and whether our vanilla-role override is the one in use. */
 public final class WarmindCommand extends CommandBase {
     public WarmindCommand() {
-        super("warmind", "Warmind. Usage: /warmind status | /warmind mark <note> | /warmind feature [<name> on|off] | /warmind test [<course> [role]|clear|ladderyaw <deg>]");
+        super("warmind", "Warmind. Usage: /warmind status | /warmind mark <note> | /warmind feature [<name> on|off] | /warmind test [<course> [role]|clear|ladderyaw <deg>|mantleanim <slot> [climb|noclimb] [once|replay]]");
         setAllowsExtraArguments(true);
     }
 
@@ -33,6 +33,26 @@ public final class WarmindCommand extends CommandBase {
                 dev.warmind.hytale.test.Courses.ALL.values().forEach(c ->
                         ctx.sendMessage(Message.raw("  /warmind test " + c.name() + "  - " + c.title())));
                 ctx.sendMessage(Message.raw("  /warmind test clear  - put the area back"));
+                return;
+            }
+            if (t[0].equalsIgnoreCase("mantleanim")) {
+                if (t.length >= 2) {
+                    com.hypixel.hytale.protocol.AnimationSlot slot = null;
+                    for (var v : com.hypixel.hytale.protocol.AnimationSlot.VALUES) if (String.valueOf(v).equalsIgnoreCase(t[1])) slot = v;
+                    if (slot == null) { ctx.sendMessage(Message.raw("Slots: action, serveraction, movement, status, emote, face")); return; }
+                    dev.warmind.hytale.anim.ClimbPoseSystem.MANTLE_SLOT = slot;
+                    for (int k = 2; k < t.length; k++) {
+                        if (t[k].equalsIgnoreCase("climb")) dev.warmind.hytale.anim.ClimbPoseSystem.MANTLE_CLIMB_FLAG = true;
+                        if (t[k].equalsIgnoreCase("noclimb")) dev.warmind.hytale.anim.ClimbPoseSystem.MANTLE_CLIMB_FLAG = false;
+                        if (t[k].equalsIgnoreCase("replay")) dev.warmind.hytale.anim.ClimbPoseSystem.MANTLE_REPLAY = true;
+                        if (t[k].equalsIgnoreCase("once")) dev.warmind.hytale.anim.ClimbPoseSystem.MANTLE_REPLAY = false;
+                    }
+                }
+                String now = "Mob ledge pull-up animation: slot " + String.valueOf(dev.warmind.hytale.anim.ClimbPoseSystem.MANTLE_SLOT)
+                        + (dev.warmind.hytale.anim.ClimbPoseSystem.MANTLE_CLIMB_FLAG ? ", climb pose underneath" : ", no climb pose")
+                        + (dev.warmind.hytale.anim.ClimbPoseSystem.MANTLE_REPLAY ? ", replayed every tick" : ", played once");
+                ctx.sendMessage(Message.raw(now));
+                Telemetry.emit("mark", "note", "mantleanim " + (a.length > 2 ? a[2].trim() : ""));
                 return;
             }
             if (t[0].equalsIgnoreCase("ladderyaw") && t.length == 2) {
