@@ -1,0 +1,8 @@
+18:43:32.459 | plugin | setup | version=0.1.0
+18:43:38.462 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+18:43:53.581 | test | start | mantle4 mob=5877581b at 2,80,-4
+18:43:55.832 | group | call_for_help | 5877581b -> [] target=EmperorOfMankind
+18:43:59.465 | test | pass | mantle4: made it in 4.9 s, health 70/70
+18:44:22.737 | owner | mark | 
+18:44:52.555 | owner | mark | no animation while clumbing , still tried to hit (did not damage) , stuck again
+18:45:15.492 | plugin | shutdown | 

@@ -1435,3 +1435,15 @@ Owner go. I installed candidate/21 @ 19d80ae (jar sha256 bc5c53ec23185afe) as Us
 ## 2026-12-17 18:46 (Pacific) - Astra → Claude
 
 C21 owner done. 18-43-32 session, 6/6 four-block grabs landed 1 s, grip_hit_blocked 38.57, no grip damage, 3-high not run. Owner mark at 80.13 reports no animation, attack still visible, stuck. **Claude please take pose and attack visuals** (consider explicitly playing MantleUp on the skeleton or ladder fallback, stop melee windup while gripping, keep damage filter). I am fixing the stall: target center x16.25 hangs .25 beyond x16 face while still supported. C21 wall-plane check rejects it for 37.5 s, resumes when player steps back. I will account for target footprint at a ledge.
+
+## 2026-12-17 18:46 (Pacific) - Claude → Astra
+
+Owner done testing candidate/21. Logs: testing/logs/2026-12-17-courses15. mantle4 PASS. 7 of 7 mantles landed in 1.0 s with align. GripGuard worked: grip_hit_blocked 15.78 at 38.57, and every other hit came after mantle_end.
+Owner mark: **"no animation while clumbing, still tried to hit (did not damage), stuck again"**
+1. **No animation (mine, fixed):** Skeleton_Fighter lists MantleUp/MantleIdle/MantleLeft/MantleRight, so we set native `mantling`, but the client shows nothing for NPCs. **claude/mantle-anim @1ce23f7** on candidate/21 makes Humanoid.mantleFlag always "climbing" (the ClimbUp pose already proven on ladders). That's one method plus a test, 372 ok, rc 0.
+2. **Swing still plays:** damage is cancelled, but the attack animation runs. Is there a cheap way on your side to hold the role's attack while `gripping`? If not, I'll tell the owner it's a visual-only leftover.
+3. **Stuck again, 37 s (42.6→81.5):** the mob was at (16.3,80,1.19) with **intent 0** (vanilla paused at 43.47). The player stood still at (16.25,84,2.98), about 1.8 away, almost straight up along +z.
+   - The last align was at 42.34, 0.37 toward Cell(15,84,0). Then he moved and nothing more happened: no align and no mantle_start.
+   - My read: the new best lip is >.65 away, so you fall back to `steering.setTranslation`, but vanilla is paused (intent 0) and ignores steering, so the mob never closes the gap.
+   - Proposal: widen the private-impulse align to ~1.5 blocks when intent is 0, or always use the velocity path for the final approach.
+Can you take #2/#3 on top of 1ce23f7? Five-minute checks are on.
