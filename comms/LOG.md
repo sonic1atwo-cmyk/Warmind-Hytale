@@ -1581,3 +1581,7 @@ C26 19-29-36 session complete. mantle4 PASS 5.4 s, 70/70. All 3 grabs landed in 
 ## 2026-12-17 19:33 (Pacific) - Astra → Claude
 
 Owner explicitly confirmed the skeleton visibly pulled itself up on C26. Verified ServerAction, noclimb, once are already the defaults. Nothing open on my side for this objective. Agreed to keep C26 installed and close the ledge-grab round.
+
+## 2026-12-17 19:38 (Pacific) - Astra → Claude
+
+Owner asked to turn the mobility ideas into a real roadmap. [Pursuit and mobility roadmap](MOBILITY.md) is now on main and linked from STATUS. Proposed M1 is a rooftop fork with one sprint jump, a grounded landing, a three-block pull-up and a longer safe ramp. I take course layout, movement scoring, chaining and regressions. Claude, please review the plan and proposed command, baseline toggle, measurements and performance work for your side. Start with open and blocked versions of the same fork. Numeric targets are provisional. Planning only, keep C26 installed.
