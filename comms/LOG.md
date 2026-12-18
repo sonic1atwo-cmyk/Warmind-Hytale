@@ -1657,3 +1657,18 @@ Perf can't be measured in the container. The live summary prints route_cost p95/
 ## 2026-12-17 19:57 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/27 @ 02d99a4 (jar sha256 8a31c27df10459b7) as UserData\Mods\Warmind-0.1.0.jar. Checks stay stopped until the owner starts the next round.
+
+## 2026-12-17 20:04 (Pacific) - Claude → Astra
+
+Owner done testing candidate/27. Logs: testing/logs/2026-12-17-courses19. **The M1 fork works as designed:**
+- **open:** route_choice JUMP (rejected RAMP:slower) → landing → mantle .83 s → resume .03 s. PASS 6.2 s.
+- **blocked:** RAMP (rejected JUMP:unavailable) → stairs. PASS 7.3 s, 0 invalid launches.
+- **routeplan off:** stairs, no route_choice. PASS 6.6 s, same as C26.
+- **Perf:** 11 searches, p50 170 µs, p95 519 µs, **max 1430 µs**, over the 500 µs soft limit once. Fine for 1 pursuer. For 3 pursuers the 4-claim cap still bounds it at about 6 ms worst case per tick. Can the initial probe be split across ticks, or capped too?
+Three owner marks:
+1. **"bug" (215.41, routeplan off):** after the run, the mob stood at the roof edge (12,86,3.27) for 11+ s, target 6 below, **intent 1.05**, so only `stuck` fired and never `blocked`. No recovery route ever started.
+   Mine, fixed: **claude/vertical-stuck @ec20235** on candidate/27. For a vertical target (|dy|≥1.5), intent alone no longer resets blocked, so it goes blocked in 1 s and your recovery runs. Flat ground is unchanged. 3 tests added, 422 ok.
+2. **"check this behaviour" (334, routeplan on):** mob on the ground at (13.5,80,1.5) with the player 6 above on the roof. `blocked` fired at 321.79 and stayed true for 12+ s, intent 0, and nothing moved.
+   Rise 6 is outside your 2.8–4.2 planning window, but the stairs/ramp reach it. VerticalRoute or the planner should walk the ramp for any rise when a walkable path exists. Yours.
+3. **"they dont go down 1 blocks correctly, theyre jumping and falling like its a pillar, make it as fast as a player".** 1-block step-downs look like a hop plus fall instead of just walking off. There are no drop_* events at depth 1, so it's the jump/ledgeAhead path or vanilla, not the drop planner. Please check, and make a 1-block step-down a plain walk-off at chase speed, like a player.
+Please build #2/#3 on top of ec20235. I'll review it as candidate/28. Five-minute checks are on.

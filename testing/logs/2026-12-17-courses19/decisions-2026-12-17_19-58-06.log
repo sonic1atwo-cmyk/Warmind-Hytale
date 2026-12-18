@@ -1,0 +1,18 @@
+19:58:06.095 | plugin | setup | version=0.1.0
+19:58:10.154 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+19:58:17.666 | test | start | fork mob=46d9a4c7 at 35,80,-7
+19:58:19.858 | group | call_for_help | 46d9a4c7 -> [] target=EmperorOfMankind
+19:58:24.864 | test | pass | fork: made it in 6.2 s, health 69/70
+20:00:00.138 | test | start | fork-blocked mob=a0a943b1 at 2,80,-4
+20:00:02.393 | group | call_for_help | a0a943b1 -> [] target=EmperorOfMankind
+20:00:08.393 | test | pass | fork-blocked: made it in 7.3 s, health 70/70
+20:00:57.172 | owner | feature | routeplan=false
+20:01:07.906 | test | start | fork mob=444ab7e8 at 2,80,-4
+20:01:09.994 | group | call_for_help | 444ab7e8 -> [] target=EmperorOfMankind
+20:01:15.561 | test | pass | fork: made it in 6.6 s, health 70/70
+20:01:41.481 | owner | mark | bug
+20:02:18.863 | owner | mark | I also notice they dont go down 1 blocks correctly , theyre jumping and falling like its a pillar , make it as fast as a player
+20:02:30.401 | owner | feature | routeplan=true
+20:02:53.262 | group | call_for_help | 444ab7e8 -> [] target=EmperorOfMankind
+20:03:40.150 | owner | mark | check this behaviour
+20:03:51.809 | plugin | shutdown | 
