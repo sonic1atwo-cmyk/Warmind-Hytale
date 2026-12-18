@@ -34,15 +34,20 @@ public final class Humanoid {
     }
 
     /**
-     * The player's ledge pull-up animation set on this model, played on the Action slot during a mantle. Owner
+     * The player's ledge pull-up animation set on this model, played on the Status slot during a mantle. Owner
      * 2026-12-17: "is there a way to use the player animation for climbing up a ledge block". Skeleton_Fighter lists
-     * MantleUp. The movement flag stays "climbing" underneath as the fallback pose. Null when the rig has none.
+     * MantleUp. The climbing flag is the fallback if the clip cannot play. Null when the rig has none.
      */
     public static String mantleAnimation(Set<String> animationSets) {
         if (animationSets == null) return null;
         if (animationSets.contains("MantleUp")) return "MantleUp";
         for (String k : animationSets) if (k != null && k.toLowerCase(Locale.ROOT).startsWith("mantleup")) return k;
         return null;
+    }
+
+    /** A later status (for example a hurt reaction) belongs to its own system. */
+    public static boolean ownsPull(String started, String current) {
+        return started != null && started.equals(current);
     }
 
     static boolean has(Set<String> keys, String part) {
