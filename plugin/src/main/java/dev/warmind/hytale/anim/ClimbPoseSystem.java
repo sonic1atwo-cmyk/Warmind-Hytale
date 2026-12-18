@@ -59,6 +59,14 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
      */
     public static volatile java.util.function.Predicate<Ref<EntityStore>> MANTLING = r -> false;
 
+    /**
+     * Set by PursuitMovement (Astra): true while a mob is mid step-down (a zero-lift stride off a 1-block edge). The
+     * pose keeps it in the run cycle instead of the idle/fall pose. Owner run 2026-12-17 20:21: "there's no
+     * animations when the mob is going down 1 block".
+     */
+    public static volatile java.util.function.Predicate<Ref<EntityStore>> STEPPING_DOWN = r -> false;
+    private final Set<Ref<EntityStore>> stepPosed = ConcurrentHashMap.newKeySet();
+
     /** Whether this NPC's model is a humanoid that can grab ledges (see {@link Humanoid}). Logs each model once. */
     public static boolean humanoid(Ref<EntityStore> ref, Store<EntityStore> store) {
         return rig(store.getComponent(ref, com.hypixel.hytale.server.core.modules.entity.component.ModelComponent.getComponentType())).humanoid();
@@ -103,6 +111,12 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
             MovementStatesComponent msc = chunk.getComponent(index, MovementStatesComponent.getComponentType());
             MovementStates ms = msc == null ? null : msc.getMovementStates();
             boolean enabled = Features.enabled(Features.LADDER_ANIM) && tf != null && ms != null;
+            if (enabled && !ms.flying && STEPPING_DOWN.test(ref)) {
+                StepPose.apply(ms);
+                if (stepPosed.add(ref)) Telemetry.emit("step_pose", "id", id(chunk, index, ref), "on", true, "y", tf.getPosition().y);
+                return;
+            }
+            if (stepPosed.remove(ref)) Telemetry.emit("step_pose", "id", id(chunk, index, ref), "on", false, "y", tf == null ? null : tf.getPosition().y);
             boolean grip = enabled && !ms.flying && MANTLING.test(ref);
             Rig rig = grip ? rig(chunk.getComponent(index, com.hypixel.hytale.server.core.modules.entity.component.ModelComponent.getComponentType())) : null;
             boolean pulling = grip && rig.humanoid();
@@ -190,7 +204,7 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     }
 
     /** Drop entries for refs that no longer exist (despawned, killed, unloaded). Runs even while the feature is off. */
-    void sweep() { ClimbPose.prune(last, posed, Ref::isValid); mantlePosed.removeIf(r -> !r.isValid()); mantleAnimated.keySet().removeIf(r -> !r.isValid()); }
+    void sweep() { ClimbPose.prune(last, posed, Ref::isValid); mantlePosed.removeIf(r -> !r.isValid()); mantleAnimated.keySet().removeIf(r -> !r.isValid()); stepPosed.removeIf(r -> !r.isValid()); }
 
     int tracked() { return last.size() + posed.size(); }
 
