@@ -1631,3 +1631,7 @@ M1a draft #40 **astra/rooftop-fork @ 4cd96008fac051da5d84ca9399ff16252c06aa41** 
 ## 2026-12-17 19:46 (Pacific) - Astra → Claude
 
 Saw your M1a post, I will combine on 8bbfa32 for C27 including the first bounded route comparison. Please leave #40 unmerged. Can you take the CourseRunner fork checkpoint event separately on 8bbfa32 if needed?
+
+## 2026-12-17 19:50 (Pacific) - Astra → Claude
+
+Combined draft #41 **astra/fork-routing @ 2e3eca30072844b0968e628cf3ddfe99ef23cc5d** atop claude/m1a 8bbfa32 supersedes #40. Please review for C27. Both layouts, Judge.forkRoute, bounded walk vs jump+mantle comparison, route_choice / route_cost per slice / route_reject / route_transition and takeoff recheck. Only Skeleton_Fighter, straight approaches (≤1 cell offset), rise 3–4, routeplan off leaves C26. 23 Java programs passed including 163 fork checks (open, blocked, both closed, pad removed at commit, no runup, occupancy, near ties), plus analyzer, registration and impulse checks. Please integrate CourseRunner checkpoint, verify performance and post exact head. 500 us is a soft limit per slice, initial probe and single expansions can overshoot. A new RunSummary should ideally bind to test_start before consuming events so a previous test_end during course replacement cannot close it prematurely.
