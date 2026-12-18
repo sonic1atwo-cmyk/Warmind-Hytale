@@ -36,8 +36,9 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
     private final Map<Ref<EntityStore>, Last> last = new ConcurrentHashMap<>();
     private final Set<Ref<EntityStore>> posed = ConcurrentHashMap.newKeySet();
     private final Set<Ref<EntityStore>> mantlePosed = ConcurrentHashMap.newKeySet();
+    private final Set<Ref<EntityStore>> mantleAnimated = ConcurrentHashMap.newKeySet();
     private final Set<Ref<EntityStore>> nativeMantles = ConcurrentHashMap.newKeySet();
-    private record Rig(boolean humanoid, String flag) { }
+    private record Rig(boolean humanoid, String flag, String anim) { }
     private static final Map<String, Rig> RIGS = new ConcurrentHashMap<>();
 
     /**
@@ -53,16 +54,16 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
 
     private static Rig rig(com.hypixel.hytale.server.core.modules.entity.component.ModelComponent mc) {
         var model = mc == null ? null : mc.getModel();
-        if (model == null) return new Rig(false, "climbing");
+        if (model == null) return new Rig(false, "climbing", null);
         String key = model.getModelAssetId() + "@" + model.getScale();
         return RIGS.computeIfAbsent(key, k -> {
             var anims = model.getAnimationSetMap() == null ? Set.<String>of() : model.getAnimationSetMap().keySet();
             var box = model.getBoundingBox();
             double h = box == null ? 0 : box.height(), w = box == null ? 0 : box.width(), d = box == null ? 0 : box.depth();
             boolean hum = Humanoid.of(anims, h, w, d);
-            Rig r = new Rig(hum, Humanoid.mantleFlag(anims));
+            Rig r = new Rig(hum, Humanoid.mantleFlag(anims), hum ? Humanoid.mantleAnimation(anims) : null);
             Telemetry.emit("model_info", "model", model.getModelAssetId(), "scale", model.getScale(), "height", h,
-                    "width", w, "depth", d, "humanoid", hum, "mantleFlag", r.flag(), "anims", String.join("|", new java.util.TreeSet<>(anims)));
+                    "width", w, "depth", d, "humanoid", hum, "mantleFlag", r.flag(), "mantleAnim", r.anim(), "anims", String.join("|", new java.util.TreeSet<>(anims)));
             return r;
         });
     }
@@ -93,7 +94,7 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
             if (ms == null) return;
             // Walk controllers refresh climbing, but do not reset the client mantle flag.
             if (nativeMantles.remove(ref)) ms.mantling = false;
-            if (!Features.enabled(Features.LADDER_ANIM)) { last.remove(ref); posed.remove(ref); mantlePosed.remove(ref); return; }
+            if (!Features.enabled(Features.LADDER_ANIM)) { last.remove(ref); posed.remove(ref); mantlePosed.remove(ref); mantleAnimated.remove(ref); return; }
             if (ms.flying) { if (posed.remove(ref)) Telemetry.emit("climb_pose", "id", id(chunk, index, ref), "on", false, "y", tf.getPosition().y); return; } // never clear a flyer's flight
             Vector3d p = tf.getPosition();
             if (MANTLING.test(ref)) {
@@ -101,12 +102,21 @@ public final class ClimbPoseSystem extends EntityTickingSystem<EntityStore> {
                 if (rig.humanoid()) {
                     if ("mantling".equals(rig.flag())) { ms.mantling = true; nativeMantles.add(ref); } else ms.climbing = true;
                     ms.jumping = false; ms.falling = false; ms.fallingFar = false; ms.idle = false;
-                    if (mantlePosed.add(ref)) Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", true, "flag", rig.flag(), "y", p.y);
+                    if (mantlePosed.add(ref)) {
+                        Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", true, "flag", rig.flag(), "anim", rig.anim(), "y", p.y);
+                        NPCComponent npc = chunk.getComponent(index, NPCComponent.getComponentType());
+                        if (rig.anim() != null && npc != null) {
+                            npc.playAnimation(ref, com.hypixel.hytale.protocol.AnimationSlot.Action, rig.anim(), buffer);
+                            mantleAnimated.add(ref);
+                        }
+                    }
                     last.put(ref, new Last(p.y, Telemetry.now()));
                     return;
                 }
             }
             if (mantlePosed.remove(ref)) Telemetry.emit("mantle_pose", "id", id(chunk, index, ref), "on", false, "y", p.y);
+            if (mantleAnimated.remove(ref))
+                com.hypixel.hytale.server.core.entity.AnimationUtils.stopAnimation(ref, com.hypixel.hytale.protocol.AnimationSlot.Action, buffer);
             double now = Telemetry.now();
             Last prev = last.put(ref, new Last(p.y, now));
             double vy = prev == null || now - prev.t() <= 0 ? 0 : (p.y - prev.y()) / (now - prev.t());

@@ -44,6 +44,10 @@ public class MantleTest {
         check("even a rig with Mantle* sets shows climbing (client does not animate NPC mantling, run 2026-12-17)", Humanoid.mantleFlag(player).equals("climbing"));
         check("skeleton rig falls back to climbing", Humanoid.mantleFlag(skeleton).equals("climbing"));
 
+        check("player-style rig plays MantleUp on the Action slot", "MantleUp".equals(Humanoid.mantleAnimation(Set.of("Idle", "MantleIdle", "MantleUp", "ClimbUp"))));
+        check("rig without a mantle set plays nothing extra", Humanoid.mantleAnimation(skeleton) == null);
+        check("odd-cased MantleUp variant is still found", "mantleup_fast".equals(Humanoid.mantleAnimation(Set.of("mantleup_fast", "Climb"))));
+        check("no animation map, no animation", Humanoid.mantleAnimation(null) == null);
         MantleWatch.Grab g = grab(1.6, 0.5, 3.0, true);
         check("3-block ledge: height 3.0 (" + g.height() + ")", Math.abs(g.height() - 3.0) < 0.02);
         check("caught at reach 1.6 (" + g.reach() + ")", Math.abs(g.reach() - 1.6) < 0.05);
