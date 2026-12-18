@@ -70,9 +70,27 @@ public final class MantleMotionTest {
             approach(63,1,3,62.52,-6.69,63.45,-9.14,fps);
             approach(15,-1,4,16.47,1.72,15.85,3.22,fps);
         }
-        check(Mantle.attackPause(.27,true)==0,"preserve existing attack or cooldown");
-        check(Math.abs(Mantle.attackPause(.27,false)-.78)<.001,"cover remaining pull");
-        check(Mantle.attackPause(1.2,false)==.10,"brief renewal on late landing");
+        var gate=new Mantle.AttackGate();
+        Object fighter=new Object();
+        for(int i=0;i<6;i++) {
+            gate.tick();
+            check(!gate.allow(fighter,true,.05),"busy attacker must stay grounded");
+        }
+        gate.tick();
+        check(gate.allow(fighter,false,.05),"launch on first free tick");
+        check(Math.abs(gate.takeHeld()-.30)<.001 && gate.takeHeld()==0,"report hold once");
+        for(int i=0;i<40;i++) {
+            gate.tick();
+            check(gate.allow(fighter,true,.05),"own pause should permit alignment and ascent");
+        }
+        gate.tick(); gate.tick();
+        check(!gate.allow(fighter,true,.05),"skipped guard cannot claim another attack");
+        gate.tick();
+        check(gate.allow(fighter,false,.05),"rearm after break");
+        gate.tick();
+        check(!gate.allow(new Object(),true,.05),"replacement component is not ours");
+        check(!gate.allow(null,false,.05),"no unguarded launch");
+        check(Mantle.AttackGate.PAUSE>.25,"guard spans longest accepted tick");
         var b=wall(1,0,4);
         var body=new JumpArc(b,.6,1.8);
         for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {

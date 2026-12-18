@@ -47,6 +47,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         Mantle.Plan mantle;
         Mantle.Phase phase;
         double mantleCooldown;
+        final Mantle.AttackGate gate=new Mantle.AttackGate();
         double x,z,wait,age,launchX,launchZ,carry,ladderCooldown;
         boolean resumePending;
         double stationary,footingCooldown;
@@ -106,6 +107,16 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         Telemetry.emit("ladder_end","id",id(chunk,i,ref),"landed","landed".equals(reason),
                        "reason",reason,"seconds",t.age);
     }
+    private static boolean guardAttack(ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,Track t,double dt) {
+        var combat=chunk.getComponent(i,com.hypixel.hytale.server.npc.role.support.CombatSupport.getComponentType());
+        if(!t.gate.allow(combat,combat!=null && combat.isExecutingAttack(),dt)) return false;
+        double held=t.gate.takeHeld();
+        if(held>0) Telemetry.emit("mantle_attack_hold","id",id(chunk,i,ref),"seconds",held);
+        boolean starting=!combat.isExecutingAttack();
+        combat.setExecutingAttack(null,combat.isDealingFriendlyDamage(),Mantle.AttackGate.PAUSE);
+        if(starting) Telemetry.emit("mantle_attack_pause","id",id(chunk,i,ref),"seconds",Mantle.AttackGate.PAUSE);
+        return true;
+    }
     private void stop(ArchetypeChunk<EntityStore> chunk,int i,Ref<EntityStore> ref,String reason) {
         gripping.remove(ref);
         Track old=tracks.remove(ref);
@@ -162,6 +173,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double distance=Math.hypot(q.x-p.x,q.z-p.z);
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
+            t.gate.tick();
             t.mantleCooldown-=dt;
             t.footingCooldown-=dt;
             t.stationary=t.sample && Math.hypot(p.x-t.x,p.z-t.z)<.12*dt ? t.stationary+dt : 0;
@@ -215,20 +227,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     return;
                 }
                 if(role.getBodySteering()!=null) role.getBodySteering().clearTranslation();
+                guardAttack(chunk,i,ref,t,dt);
                 if(motion.phase()==Mantle.Phase.JUMP) return;
                 if(t.phase==Mantle.Phase.JUMP) {
                     gripping.add(ref);
                     Telemetry.emit("mantle_grab","id",id(chunk,i,ref),"reach",plan.top().y()-p.y,"seconds",t.age);
-                }
-                // ActionAttack.canExecute consults CombatSupport.isExecutingAttack().
-                // Use its native timer only when no chain or existing cooldown is active.
-                var combat=chunk.getComponent(i,com.hypixel.hytale.server.npc.role.support.CombatSupport.getComponentType());
-                if(combat!=null) {
-                    double pause=Mantle.attackPause(t.age,combat.isExecutingAttack());
-                    if(pause>0) {
-                        combat.setExecutingAttack(null,combat.isDealingFriendlyDamage(),pause);
-                        Telemetry.emit("mantle_attack_pause","id",id(chunk,i,ref),"seconds",pause);
-                    }
                 }
                 t.phase=motion.phase();
                 float yaw=com.hypixel.hytale.math.vector.Rotation3f.lookAt(plan.dx(),0,plan.dz()).yaw();
@@ -383,6 +386,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     input==null?Set.of():input.occupied(),halfX,halfZ);
                 if(plan!=null) {
                     double vx=plan.lipX()-p.x,vz=plan.lipZ()-p.z,d=Math.hypot(vx,vz);
+                    // Finish an existing swing on the ground. Aligning may continue.
+                    if(d<=.65 && !guardAttack(chunk,i,ref,t,dt) && d<=.13) {
+                        steering.clearTranslation();
+                        return;
+                    }
                     if(d>.13) {
                         double scale=Mantle.alignScale(d,dt);
                         if(scale>0) {
