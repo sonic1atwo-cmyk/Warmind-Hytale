@@ -25,6 +25,8 @@ public final class Judge {
 
     private final Switchback.Progress progress;
     private String checkpoint;
+    private String forkRoute;
+    public String forkRoute() { return forkRoute; }
     public Judge(Course course) {
         this.course=course;
         progress=Switchback.NAME.equals(course.name()) ? new Switchback.Progress() : null;
@@ -42,6 +44,11 @@ public final class Judge {
         if(progress!=null) {
             checkpoint=progress.sample(s);
             if(!progress.done()) return Verdict.PENDING;
+        }
+        if(RooftopFork.matches(course.name())) {
+            String point=RooftopFork.contact(s,"fork-blocked".equals(course.name()));
+            if(point!=null && !point.equals(forkRoute)) checkpoint=forkRoute=point;
+            if(forkRoute==null) return Verdict.PENDING;
         }
         boolean in = s.grounded() && course.landing().contains(s.x(), s.y(), s.z());
         if (!in) {

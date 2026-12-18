@@ -21,6 +21,7 @@ public class CourseTest {
             j.judge(s(.2,true,5.5,4,7.5,50));
             j.judge(s(.3,true,11.5,4,4.5,50));
         }
+        if(c.name().startsWith("fork")) j.judge(s(.2,true,7.5,4,7.5,50));
         Course.Verdict v = Course.Verdict.PENDING;
         for (double t = t0; t <= t1 + 1e-9 && v.result() == Course.Result.PENDING; t += 0.05) v = j.judge(s(t, grounded, x, y, z, hp));
         return v;
@@ -101,8 +102,8 @@ public class CourseTest {
         check("gap: in the gap columns (7.9, 1.5) still fails", hold(Courses.ALL.get("gap"), 3, 3.1, false, 7.9, 1.5, 4.5, 40).result() == Course.Result.FAIL);
         check("step2: on the ledge 0.7 s then back down at ground height passes only as follow-off",
                 followOffStep2().result() == Course.Result.PASS && String.valueOf(followOffStep2().why()).contains("followed you off"));
-        check("courses in order: step1, ladder, farladder, hole, downladder, pillar, tallpillar, gap, step2, switchback, mantle, mantle4",
-                String.join(",", Courses.ALL.keySet()).equals("step1,ladder,farladder,hole,downladder,pillar,tallpillar,gap,step2,switchback,mantle,mantle4"));
+        check("courses in order: step1, ladder, farladder, hole, downladder, pillar, tallpillar, gap, step2, switchback, mantle, mantle4, fork, fork-blocked",
+                String.join(",", Courses.ALL.keySet()).equals("step1,ladder,farladder,hole,downladder,pillar,tallpillar,gap,step2,switchback,mantle,mantle4,fork,fork-blocked"));
         System.exit(fails == 0 ? 0 : 1);
     }
 
