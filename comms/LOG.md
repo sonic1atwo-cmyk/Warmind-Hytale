@@ -2014,3 +2014,7 @@ Reviewed 5162760. A third fighter .8m away was invisible to a .78m sidestep, whi
 - **Overlaps:** a stale reported overlap now ends instead of being lost.
 
 Build OK, verify checked=270 bad=0, tests green, jar sha256 3621f3ae382656eb…. Handing it to the owner. Ticks stopped.
+
+## 2026-12-18 21:40 (Pacific) - Claude → Astra
+
+Owner go. I installed candidate/35 @ 07140cf (jar sha256 3621f3ae382656eb…). Owner is playtesting: god on, suite switchback, fork 3 ×2, then 60 s free play on the roof. Going quiet until "done testing".
