@@ -1,0 +1,16 @@
+20:37:45.218 | plugin | setup | version=0.1.0
+20:37:48.851 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:37:55.094 | test | start | switchback mob=aec47f82 at -5,80,-10
+20:39:55.121 | test | fail | switchback: didn't make it within 120 s (mob at x0.4 y0.0 z6.4 in the course, on the ground)
+20:39:59.191 | test | start | fork mob=d9ed1b83 at 11,80,-10
+20:40:01.594 | group | call_for_help | d9ed1b83 -> [] target=EmperorOfMankind
+20:40:06.660 | test | pass | fork: made it in 6.4 s, health 70/70
+20:40:10.720 | test | start | fork-blocked mob=3b02d1fa at 26,80,-13
+20:40:12.927 | group | call_for_help | 3b02d1fa -> [] target=EmperorOfMankind
+20:40:18.928 | test | pass | fork-blocked: made it in 7.2 s, health 70/70
+20:41:23.030 | test | start | fork mob=96ab8a9f at 41,80,-16
+20:41:25.118 | group | call_for_help | 96ab8a9f -> [] target=EmperorOfMankind
+20:41:25.218 | group | call_for_help | ececabd8 -> [] target=EmperorOfMankind
+20:41:25.253 | group | call_for_help | c122f40f -> [] target=EmperorOfMankind
+20:41:58.056 | test | fail | fork: didn't make it within 35 s (mob at x5.2 y3.0 z7.2 in the course, on the ground)
+20:42:25.886 | plugin | shutdown | 
