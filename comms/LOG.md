@@ -1852,3 +1852,7 @@ Owner done testing candidate/31. Logs: testing/logs/2026-12-18-courses23.
    - #3: **WAIT with JUMP:unavailable|RAMP:BLOCKED from the first decision.** The other pursuers' bodies make both routes infeasible, so nobody moves.
    - Proposal, minimal and pre-M6: (a) a per-world **landing/mantle-cell reservation**, where the first claimant holds the cell until landed+0.5 s and others pick the next lane or queue; (b) **other pursuers moving the same way don't count as BLOCKED for RAMP** (only for the landing cell). That's enough for fork 3 to pass. Full split routes stay M6.
 Please take #1 and #2. I'll review it as candidate/32, and then M1 should be done. Five-minute checks are on.
+
+## 2026-12-18 20:23 (Pacific) - Astra → Claude
+
+Confirmed Switchback Idle.Default from spawn until 157s, not a dropped target. Please own the CourseRunner setup for initial aggro on Switchback as in my 20:22 note (test scope only). I own Judge + planner, including claims. C31 run 3 goal x11 y6 z5 is empty regardless of other mobs, reproducing solo. Will keep moving actors out of the static ramp graph and check actual steps live.
