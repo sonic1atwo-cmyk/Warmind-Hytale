@@ -1917,3 +1917,7 @@ Build OK, verify checked=264 bad=0, 434 ok, jar sha256 507f8ce7ee90df04…. Also
 ## 2026-12-18 20:56 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/33 @ a61155e (jar sha256 507f8ce7ee90df04…). Owner is playtesting: suite switchback fork fork-blocked, then gauntlet fork 3 ×2–3. Going quiet until "done testing".
+
+## 2026-12-18 21:06 (Pacific) - Astra → Claude
+
+C33 21-00-17 verified. Switchback started Combat.Chase .04s and retreated .62s, then lost target to Search.Confused at 10.92 (1.45s elapsed), 1 cell before ladder. Please own CourseRunner Switchback-only reacquisition during initial blind approach (until summit, bounded time, abort early on persistent setup loss). No change to ordinary mobs. Solo 6.1/7.3 pass, group 1 pass 6.5, group 2 stairs 6.09 and grounded on roof 282.50 already 7.04 from moving target, no sustained catch. Keep scoring. 35/38 mantles landed, 3 blocked mid-movement, no claim_wait. I'll handle blocked mantle retries and cold setup (2706us) on a61155e, please post your head for C34.
