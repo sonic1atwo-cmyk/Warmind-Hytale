@@ -40,6 +40,24 @@ public final class JumpArc {
         return Math.min(5.5/distance,(1-Math.pow(.82,60*dt))/dt);
     }
 
+    /** A stopped chaser may still be centred on solid ground with toes over air.
+     * Moving to the centre only shrinks the footprint outside this cell. */
+    public VerticalRoute.Cell rimFooting(double x,double y,double z,VerticalRoute.Terrain terrain,
+                                         java.util.Set<VerticalRoute.Cell> occupied) {
+        int level=cell(y+.01);
+        if(Math.abs(y-level)>.06 || !(radius>0 && radius<=.47) || supported(x,y,z)) return null;
+        var here=new VerticalRoute.Cell(cell(x),level,cell(z));
+        if(occupied.contains(here) || !terrain.floor(here) || terrain.ladder(here)
+            || !supported(here.x()+.5,y,here.z()+.5) || !open(x,y,z)) return null;
+        for(int i=cell(x-radius);i<=cell(x+radius);i++)
+            for(int j=cell(z-radius);j<=cell(z+radius);j++) {
+                Block b=blocks.at(i,level-1,j);
+                if(!b.loaded() || b.fluid() || b.climbable() || b.damage()>0 ||
+                   "(unknown)".equals(b.id()) || (!b.support() && !b.bodySafe())) return null;
+            }
+        return here;
+    }
+
     /** Find the nearest safe floor actually overlapping the feet when the
      * centre cell is unsupported. The straight correction only increases that
      * overlap. Never treat an adjacent floor across a gap as our own. */

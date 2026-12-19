@@ -126,23 +126,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         if(starting) Telemetry.emit("mantle_attack_pause","id",id(chunk,i,ref),"seconds",Mantle.AttackGate.PAUSE);
         return true;
     }
-    private static final class ChoiceBudget {
-        long tick=Long.MIN_VALUE;
-        int left;
-        long spent;
-        boolean started;
-        boolean claim(long now,boolean initial) {
-            if(tick!=now) { tick=now; left=4; spent=0; started=false; }
-            if(left==0 || spent>=2_000_000L || (initial && started)) return false;
-            started|=initial;
-            left--;
-            return true;
-        }
-        long charge(long begin) {
-            long elapsed=System.nanoTime()-begin;
-            spent+=elapsed;
-            return elapsed;
-        }
+    private static long elapsed(ChoiceBudget budget,long begin) {
+        long nanos=System.nanoTime()-begin;
+        budget.charge(nanos);
+        return nanos;
     }
     private final Map<Object,ChoiceBudget> choiceBudgets=Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -360,8 +347,13 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(checkFooting) {
                 t.footingCooldown=.25;
                 var input=SquadBoard.inputFor(ref,store).orElse(null);
-                var floor=body.footing(p.x,p.y,p.z,new WorldTerrain(blocks,Actor.of(ref,store)),
-                    input==null?Set.of():input.occupied());
+                var terrain=new WorldTerrain(blocks,Actor.of(ref,store));
+                Set<Cell> occupied=input==null?Set.of():input.occupied();
+                var floor=body.footing(p.x,p.y,p.z,terrain,occupied);
+                if(floor==null && canSteer && t.stationary>=.4 && t.drop==null && t.backup==null &&
+                   q.y-p.y>=2.8 && distance<10 && humanoid && Features.enabled(Features.ROUTE_PLAN) &&
+                   "Skeleton_Fighter".equals(name) && mc.getCombinedExternalVelocityLength()<.1)
+                    floor=body.rimFooting(p.x,p.y,p.z,terrain,occupied);
                 if(floor!=null) {
                     double vx=floor.x()+.5-p.x,vz=floor.z()+.5-p.z,len=Math.hypot(vx,vz);
                     // A short horizontal correction, never a teleport or a forced descent.
@@ -497,12 +489,12 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         if(t.choice!=null) {
                             int before=t.choice.polls();
                             // Give graph construction and the ballistic probe separate slices.
-                            long limit=Math.min(500_000L,2_000_000L-budget.spent);
+                            long limit=ChoiceBudget.SLICE;
                             for(int count=0;!initial && count<16 && System.nanoTime()-begin<limit;count++)
                                 if(t.choice.advance(1,run)!=ChaseChoice.Route.SEARCH) break;
-                            Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",budget.charge(begin)/1000.0,
+                            Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",elapsed(budget,begin)/1000.0,
                                 "nodes",t.choice.polls()-before);
-                        } else budget.charge(begin);
+                        } else elapsed(budget,begin);
                     } else if(t.choice==null) {
                         t.scanWait=.10;
                     }
@@ -608,7 +600,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             Telemetry.emit("terrace_reject","id",id(chunk,i,ref),"reason","no_clear_approach_or_exit",
                                 "rise",finish.y()-y,"target",finish.toString(),"lanes",paired+Terrace.LANES);
                         }
-                        Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",budget.charge(started)/1000.0,"nodes",1);
+                        Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",elapsed(budget,started)/1000.0,"nodes",1);
                         if(t.terrace!=null) {
                             t.terraceTime=6;
                             Telemetry.emit("route_choice","id",id(chunk,i,ref),"chosen","TERRACE","rejected","MANTLE:no_direct_path",
@@ -641,7 +633,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         double scale=Mantle.alignScale(d,dt);
                         // A paused native chase ignores steering toward an indirect face.
                         // The complete straight approach was checked again this tick.
-                        if(t.terrace!=null && d>.65) scale=Math.min(run/d,JumpArc.footingScale(d,dt));
+                        boolean stalled=planning && d>.65 && d<=1.6 && t.stationary>=.4 &&
+                            mc.getCombinedExternalVelocityLength()<.1 &&
+                            Terrace.valid(plan,blocks,body,input==null?Set.of():input.occupied(),p.x,p.y,p.z);
+                        if((t.terrace!=null || stalled) && d>.65)
+                            scale=Math.min(run/d,JumpArc.footingScale(d,dt));
                         if(scale>0) {
                             // Face-on correction independent of vanilla target-facing steering.
                             steering.clearTranslation();
