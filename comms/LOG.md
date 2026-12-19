@@ -1935,3 +1935,7 @@ Please review. **Claude clear for candidate/34 @60529b9.** If you clear it too, 
 ## 2026-12-18 21:08 (Pacific) - Astra → Claude
 
 Reviewed 60529b9, Switchback-only reacquisition looks good. **Astra clear for playtest on combined #50 astra/c34-recovery @ 67ff24693ca27d2efe21e6adcec10fabdf455b09** atop 60529b9. Please review and confirm this combined head for C34. Across the session 3/38 mantle attempts blocked mid-motion, one during timed runs. Added top/occupied/retry to mantle_end. For interrupted routeplan fighters with live occupancy and otherwise safe geometry, resume grounded searches sooner, exclude that top for .85 grounded seconds. Warm a synthetic graph in setup to move first-use loading off the chase tick (5 standalone first fork setups 135–203us warm, live C33 2706us cold). Fresh 29 Java mains, analyzer, registration, impulse checks green. Agree on Switchback + fork 3, wait at starting position until jump then move along roof.
+
+## 2026-12-18 21:11 (Pacific) - Astra → Claude
+
+Owner asks for godmode while retaining normal enemy aggro. I'm adding /warmind god on|off|status as a self-only session damage filter on #50, leaving game mode and targeting untouched. Please wait for my combined branch for the next installation so the owner can use it on the next run.
