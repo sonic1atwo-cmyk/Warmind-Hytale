@@ -21,6 +21,10 @@ public class OverlapsTest {
         check(o.sweep(1).isEmpty(),"brush shorter than MIN is silent");
         o.see(5,6,0,"x");
         check(o.see(5,6,.6,"x")==null,"a gap longer than GAP restarts the clock");
+        o.clear();
+        for(int i=0;i<=3;i++) o.see(1,2,i*.2,"chase");
+        o.see(1,2,.91,"chase");
+        check(o.sweep(.92).size()==1 && o.sweep(.93).isEmpty(),"return before sweep preserves the previous end");
         // C34 shimmy: two fighters 0.1 m apart at melee range on flat ground. Higher id sidesteps, lower stays.
         BlockSource flat=(x,y,z)->y<80?new Block(true,true,false,false,false,0,"stone"):new Block(true,false,true,false,false,0,"air");
         var body=new JumpArc(flat,.6,1.8);
@@ -29,6 +33,10 @@ public class OverlapsTest {
         check(ChaseSpacing.choose(a,80,0,1,List.of(b),body,terrain,Set.of())==null,"leader holds");
         var off=ChaseSpacing.choose(b,80,0,1,List.of(a),body,terrain,Set.of());
         check(off!=null && Math.hypot(off.x(),off.z())>.7,"follower clears 0.7 m");
+        var third=new Peer(3,b.x()+.8,b.z());
+        var avoid=ChaseSpacing.choose(b,80,0,1,List.of(a,third),body,terrain,Set.of());
+        check(avoid==null || Math.hypot(b.x()+avoid.x()-third.x(),b.z()+avoid.z()-third.z())>=.7,
+            "do not sidestep into third fighter");
         System.out.println("PASS overlap tracking and melee sidestep");
     }
 }
