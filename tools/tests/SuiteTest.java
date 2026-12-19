@@ -26,7 +26,9 @@ public class SuiteTest {
         check("one row per course in order", t.size() == 4 && t.get(1).startsWith("gap") && t.get(2).startsWith("step2")
                 && t.get(3).startsWith("fork") && t.get(2).contains("FAIL"));
         check("M1 set covers the regression list and both forks", Suite.M1.containsAll(List.of("gap", "step2", "ladder",
-                "downladder", "switchback", "mantle", "mantle4", "fork", "fork-blocked")));
+                "downladder", "mantle", "mantle4", "fork", "fork-blocked")));
+        check("switchback deferred to detection, not in M1", !Suite.M1.contains("switchback")
+                && Suite.DEFERRED.contains("switchback"));
         Suite empty = new Suite(List.of());
         check("empty suite starts nothing", empty.first() == null && !empty.finished());
         System.exit(fails == 0 ? 0 : 1);

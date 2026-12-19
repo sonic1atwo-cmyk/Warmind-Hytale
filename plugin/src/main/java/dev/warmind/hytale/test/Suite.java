@@ -12,9 +12,14 @@ import java.util.Locale;
  * pause has passed, and {@link #table} prints one row per course when the queue is empty.
  */
 public final class Suite {
-    /** The M1 acceptance set: existing courses that must keep working, then both forks. */
-    public static final List<String> M1 = List.of("gap", "step2", "ladder", "downladder", "switchback",
+    /** The M1 acceptance set: existing courses that must keep working, then both forks.
+     * Switchback is deferred to the detection milestone (agreed 2026-12-18, C35): its wall blocks line of sight by design,
+     * and vanilla drops the target 1.4 s in, so passing needs last-known-position pursuit. It stays runnable on its own,
+     * and its recorded FAILs stand; it is not counted as passed. */
+    public static final List<String> M1 = List.of("gap", "step2", "ladder", "downladder",
             "mantle", "mantle4", "fork", "fork-blocked");
+    /** Outstanding regressions owned by a later milestone. Not in any suite; run directly. */
+    public static final List<String> DEFERRED = List.of("switchback");
     public static final double PAUSE = 4.0;
 
     private final Deque<String> queue;

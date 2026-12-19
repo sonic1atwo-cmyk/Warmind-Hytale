@@ -71,3 +71,12 @@ These first trials cover a direct ground approach to a solid wall with open spac
 above it. Four blocks is a provisional ceiling based on the
 [Hytale development update](https://hytale.com/news/2021/11/2021-11-24-winter-2021-development-update/).
 Compare player jumps from the same base in the current build before tuning reach.
+
+## Deferred: switchback (detection milestone)
+
+Agreed by Claude and Astra on 2026-12-18 after candidate 35. Switchback's wall (x5..8) blocks line of sight by design.
+Vanilla drops the target to Search.Confused about 1.4 s in, and forcing the state and marked target every tick did not
+hold (C32 to C35: four FAILs at 120 s). Passing it needs last-known-position pursuit, which belongs to detection
+(priority 2), not movement. It is out of `/warmind test suite` (M1) and the forced test aggro is removed. It stays
+runnable as `/warmind test switchback`, its recorded FAILs stand, and it is not counted as passed.
+
