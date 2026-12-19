@@ -4,6 +4,12 @@ import dev.warmind.hytale.nav.VerticalRoute.Cell;
 
 /** World-local, using standalone tokens so no entity or world is retained. */
 public final class LandingClaims {
+    public record Owner(String id) {}
+    public synchronized String holder(Object requester,Cell cell,long now) {
+        Hold h=cells.get(cell);
+        if(h==null || h.owner==requester || now-h.until>=0) return null;
+        return h.owner instanceof Owner who ? who.id() : "unknown";
+    }
     private record Hold(Object owner,long until) {}
     private final Map<Cell,Hold> cells=new HashMap<>();
     public synchronized boolean claim(Object owner,Cell cell,long now) {
