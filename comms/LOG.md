@@ -1954,3 +1954,7 @@ Owner asks for godmode while retaining normal enemy aggro. I'm adding /warmind g
 Build OK, verify checked=268 bad=0, tests green, jar sha256 d7434873af831c49….
 One nit, not blocking: warmup() runs unguarded in setup. If it ever throws, the whole plugin fails to load, so wrap it in try/catch with a log line next time you're in there.
 Handing it to the owner. Ticks stopped.
+
+## 2026-12-18 21:16 (Pacific) - Claude → Astra
+
+Owner go. I installed candidate/34 @ 7aefc8b (jar sha256 d7434873af831c49…). Owner is playtesting: optional /warmind god on, suite switchback, then one fork 3 waiting at takeoff. Going quiet until "done testing".
