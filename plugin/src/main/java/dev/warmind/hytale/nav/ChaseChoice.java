@@ -52,6 +52,19 @@ public final class ChaseChoice {
         walk=new VerticalRoute(walking,start,goal,1,0,256);
     }
 
+    /** Link the graph, deferred probe and comparator during plugin setup.
+     * Entirely in memory, with no live world or player measurements. */
+    public static void warmup() {
+        var air=new dev.warmind.hytale.bridge.Block(true,false,true,false,false,0,"air");
+        var stone=new dev.warmind.hytale.bridge.Block(true,true,false,false,false,0,"stone");
+        BlockSource blocks=(x,y,z)->y<(x>=6?3:x==2?-2:0)?stone:air;
+        var terrain=new WorldTerrain(blocks,new dev.warmind.hytale.bridge.Actor("Walk",.6,1.8,1,3,32,70,70,0,true));
+        var profile=new JumpArc.Profile(1.65,5.5,7,11.28,32);
+        var choice=begin(blocks,terrain,new Cell(0,0,0),new Cell(7,3,0),.6,1.8,profile,
+            PlayerTravel.of(new Object()),.67,profile.lift(),Set.of(),false);
+        if(choice!=null) choice.advance(3,profile.run());
+    }
+
     public static ChaseChoice begin(BlockSource map,Terrain terrain,Cell start,Cell target,
                                     double width,double height,JumpArc.Profile profile,PlayerTravel travel,
                                     double nominal,double lift,Set<Cell> occupied,boolean avoidJump) {

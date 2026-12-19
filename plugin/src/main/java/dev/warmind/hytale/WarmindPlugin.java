@@ -42,6 +42,7 @@ public final class WarmindPlugin extends JavaPlugin {
         Features.open(getDataDirectory());
         dev.warmind.hytale.test.CourseRunner.open(getDataDirectory());
         getEntityStoreRegistry().registerSystem(new CallForHelpSystem());
+        dev.warmind.hytale.nav.ChaseChoice.warmup();
         getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.nav.PursuitMovement());
         // SquadBoard declares BEFORE PursuitMovement, so PursuitMovement must already be registered.
         getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.group.SquadBoard());

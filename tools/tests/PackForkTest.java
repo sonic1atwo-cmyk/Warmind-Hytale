@@ -6,6 +6,7 @@ import java.util.*;
 public class PackForkTest {
     static void check(boolean ok,String msg) { if(!ok) throw new AssertionError(msg); }
     public static void main(String[] args) {
+        ChaseChoice.warmup();
         var cells=RooftopForkTest.cells(RooftopForkTest.open);
         BlockSource map=(x,y,z)->cells.contains(new Cell(x,y,z))?RooftopForkTest.stone:RooftopForkTest.air;
         var body=new JumpArc(map,.6,1.8);
@@ -40,6 +41,18 @@ public class PackForkTest {
         var a=new LandingClaims.Owner("leader"); var b=new LandingClaims.Owner("next");
         var grip=Mantle.find(map,body,.6,1.8,11.5,3,1.5,13.5,6,1.5,11.28,32,Set.of());
         Cell top=grip.top();
+        var retry=new Mantle.Retry();
+        retry.blocked(top);
+        for(int fps:new int[]{20,30,60}) {
+            retry.blocked(top);
+            for(int tick=0;tick<fps/2;tick++) retry.tick(1.0/fps);
+            var busy=Set.of(new Cell(12,6,0));
+            var alt=Mantle.find(map,body,.6,1.8,11.5,3,1.5,13.5,6,1.5,11.28,32,retry.avoid(busy));
+            check(alt!=null && alt.top().equals(new Cell(12,6,2)),"retry on free side");
+            check(!busy.contains(top),"no change to squad snapshot");
+            retry.tick(.36);
+            check(!retry.active() && retry.avoid(busy)==busy,"release temporary exclusion");
+        }
         check(holds.claim(a,top,0) && !holds.claim(b,top,1),"exclusive");
         check(!holds.busy(a,Set.of(),2).contains(top),"self");
         var other=Mantle.find(map,body,.6,1.8,11.5,3,1.5,13.5,6,1.5,11.28,32,holds.busy(b,Set.of(),2));

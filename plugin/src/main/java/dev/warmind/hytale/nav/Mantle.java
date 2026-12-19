@@ -44,6 +44,23 @@ public final class Mantle {
         }
     }
 
+    /** An actor entering the landing during a climb is transient. Keep the
+     * interrupted top out of the next grounded search, then allow it again. */
+    public static final class Retry {
+        private Cell top;
+        private double remaining;
+        public void blocked(Cell cell) { top=cell; remaining=.85; }
+        public void tick(double dt) { if(top!=null && (remaining-=dt)<=0) top=null; }
+        public void clear() { top=null; }
+        public boolean active() { return top!=null; }
+        public Set<Cell> avoid(Set<Cell> busy) {
+            if(top==null || busy.contains(top)) return busy;
+            var copy=new java.util.HashSet<>(busy);
+            copy.add(top);
+            return copy;
+        }
+    }
+
     /** Give ordinary jumps and ladders priority. Approach from a walkable floor only. */
     public static Plan find(BlockSource blocks, JumpArc body,double width,double height,
                             double x,double y,double z,double tx,double ty,double tz,
