@@ -44,6 +44,20 @@ public final class MeleeSpacingSystem extends EntityTickingSystem<EntityStore> {
     private static final Map<Ref<EntityStore>, Double> cooldown = new ConcurrentHashMap<>();
     private static final Map<String, Overlaps> overlaps = new ConcurrentHashMap<>();
     private static final Map<String, Long> swept = new ConcurrentHashMap<>();
+    /** When each mob first became crowded (continuously), and when it last reported a skip. */
+    private static final Map<Ref<EntityStore>, Double> crowdedSince = new ConcurrentHashMap<>();
+    private static final Map<Ref<EntityStore>, Double> skipReported = new ConcurrentHashMap<>();
+    /** C35 live: fighters attacking a standing player almost never leave isExecutingAttack, so a stack of three
+     * on the roof waited 15-36 s. After this long crowded, sidestep between swings regardless. */
+    static final double ATTACK_PATIENCE = 1.5;
+
+    private static void skip(Ref<EntityStore> ref, long id, double now, String reason) {
+        Double last = skipReported.get(ref);
+        if (last != null && now - last < 1) return;
+        skipReported.put(ref, now);
+        Telemetry.emit("melee_space_skip", "id", Long.toHexString(id), "reason", reason,
+                "crowded", Math.max(0, now - crowdedSince.getOrDefault(ref, now)));
+    }
 
     private static VelocityConfig nudge() {
         // Same ground retention as PursuitMovement's sidestep so the move is short and stops on the cell.
@@ -67,7 +81,9 @@ public final class MeleeSpacingSystem extends EntityTickingSystem<EntityStore> {
             var mark = chunk.getComponent(i, MarkedEntitySupport.getComponentType());
             var target = mark == null ? null : mark.getMarkedEntityRef(MarkedEntitySupport.DEFAULT_TARGET_SLOT);
             var transform = chunk.getComponent(i, TransformComponent.getComponentType());
-            if (target == null || !target.isValid() || transform == null) { snaps.remove(ref); cooldown.remove(ref); return; }
+            if (target == null || !target.isValid() || transform == null) {
+                snaps.remove(ref); cooldown.remove(ref); crowdedSince.remove(ref); skipReported.remove(ref); return;
+            }
             var world = store.getExternalData().getWorld();
             long tick = world.getTick();
             String worldName = world.getName();
@@ -107,25 +123,36 @@ public final class MeleeSpacingSystem extends EntityTickingSystem<EntityStore> {
                             "seconds", ev.seconds(), "state", ev.state());
                 snaps.values().removeIf(s -> s.world.equals(worldName) && tick - s.tick > 40);
                 cooldown.values().removeIf(until -> until <= now);
+                crowdedSince.keySet().removeIf(k -> !snaps.containsKey(k));
+                skipReported.keySet().removeIf(k -> !snaps.containsKey(k));
             }
 
             // Separation, Combat.Default only (Combat.Chase belongs to PursuitMovement).
-            if (!Features.enabled(Features.ROUTE_PLAN) || !"Combat.Default".equals(stateName) || !crowded) return;
+            if (!Features.enabled(Features.ROUTE_PLAN) || !"Combat.Default".equals(stateName) || !crowded) {
+                crowdedSince.remove(ref);
+                return;
+            }
+            crowdedSince.putIfAbsent(ref, now);
+            double waited = now - crowdedSince.get(ref);
             var npc = chunk.getComponent(i, NPCComponent.getComponentType());
-            if (npc == null || !"Skeleton_Fighter".equals(npc.getRoleName())) return;
-            if (PursuitMovement.mantling(ref) || PursuitMovement.steppingDown(ref)) return;
+            if (npc == null || !"Skeleton_Fighter".equals(npc.getRoleName())) { skip(ref, id, now, "role"); return; }
+            if (PursuitMovement.mantling(ref) || PursuitMovement.steppingDown(ref)) { skip(ref, id, now, "climbing"); return; }
             Double until = cooldown.get(ref);
             if (until != null && now < until) return;
             var role = npc.getRole();
             if (role == null || !(role.getActiveMotionController() instanceof MotionControllerWalk mc)) return;
-            if (!mc.onGround() || mc.isForcePushed() || mc.inWater() || mc.getCombinedExternalVelocityLength() >= .1 || !(dt > 0 && dt < .25)) return;
+            if (!mc.onGround() || mc.isForcePushed() || mc.inWater() || mc.getCombinedExternalVelocityLength() >= .1 || !(dt > 0 && dt < .25)) {
+                skip(ref, id, now, !mc.onGround() ? "airborne" : mc.inWater() ? "water" : "pushed");
+                return;
+            }
             var combat = chunk.getComponent(i, CombatSupport.getComponentType());
-            if (combat != null && combat.isExecutingAttack()) return;
+            boolean attacking = combat != null && combat.isExecutingAttack();
+            if (attacking && waited < ATTACK_PATIENCE) { skip(ref, id, now, "attacking"); return; }
             var other = store.getComponent(target, TransformComponent.getComponentType());
             if (other == null) return;
             var q = other.getPosition();
             double dist = Math.hypot(q.x - p.x, q.z - p.z);
-            if (dist < .05 || dist > 3.5) return;
+            if (dist < .05 || dist > 3.5) { skip(ref, id, now, "range"); return; }
             cooldown.put(ref, now + .25);
             var actor = Actor.of(ref, store);
             var blocks = new Blocks(world);
@@ -133,11 +160,13 @@ public final class MeleeSpacingSystem extends EntityTickingSystem<EntityStore> {
             var shift = ChaseSpacing.choose(new ChaseSpacing.Peer(id, p.x, p.z), p.y, (q.x - p.x) / dist, (q.z - p.z) / dist,
                     near, body, new WorldTerrain(blocks, actor), Set.of(new dev.warmind.hytale.nav.VerticalRoute.Cell(
                         (int)Math.floor(q.x), (int)Math.floor(q.y+.01), (int)Math.floor(q.z))));
-            if (shift == null) return;
+            if (shift == null) { skip(ref, id, now, "no_safe_step"); return; }
             double scale = JumpArc.footingScale(Math.hypot(shift.x(), shift.z()), dt);
             mc.setVelocity(new Vector3d(shift.x() * scale, 0, shift.z() * scale), nudge(), false);
             cooldown.put(ref, now + .6);
-            Telemetry.emit("melee_space", "id", Long.toHexString(id), "dx", shift.x(), "dz", shift.z(), "peers", near.size());
+            Telemetry.emit("melee_space", "id", Long.toHexString(id), "dx", shift.x(), "dz", shift.z(), "peers", near.size(),
+                    "waited", waited, "midAttack", attacking);
+            crowdedSince.remove(ref);
         } catch (RuntimeException e) {
             snaps.remove(ref);
         }
