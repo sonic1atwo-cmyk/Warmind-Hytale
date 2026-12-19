@@ -25,7 +25,8 @@ public final class RunSummary {
     private final Consumer<String> sink;
     private final Map<String, Integer> chosen = new TreeMap<>(), rejected = new TreeMap<>();
     private final List<Double> resume = new ArrayList<>(), cost = new ArrayList<>();
-    private int replans, misses, mantles, jumps, drops;
+    private int replans, misses, mantles, jumps, drops, overlaps, spacings;
+    private double overlapSeconds;
     private double fall, longestStall;
     private String lastChoice;
     private boolean done, started;
@@ -64,6 +65,9 @@ public final class RunSummary {
             case "drop_start" -> drops++;
             case "mantle_end" -> { if (!"landed".equals(str(kv.get("reason")))) misses++; }
             case "drop_abort" -> misses++;
+            case "overlap_start" -> overlaps++;
+            case "overlap_end" -> { double d = num(kv.get("seconds")); if (!Double.isNaN(d)) overlapSeconds += d; }
+            case "melee_space", "chase_space" -> spacings++;
             case "fall" -> { double d = num(kv.get("damage")); if (!Double.isNaN(d)) fall += d; }
             case "unstuck", "unblocked" -> { double a = num(kv.get("after")); if (!Double.isNaN(a)) longestStall = Math.max(longestStall, a); }
             case "test_end" -> {
@@ -86,6 +90,8 @@ public final class RunSummary {
                 + (rejected.isEmpty() ? "" : "  rejected " + rejected) + "  replans " + replans);
         l.add(String.format(Locale.ROOT, "Moves: %d jumps, %d mantles, %d drops, %d misses, fall damage %.0f",
                 jumps, mantles, drops, misses, fall));
+        l.add(String.format(Locale.ROOT, "Bodies inside each other: %d times, %.1f s ended; %d spacing sidesteps",
+                overlaps, overlapSeconds, spacings));
         l.add(String.format(Locale.ROOT, "Resume after landing: median %s, max %s. Longest stall %.1f s",
                 secs(pct(resume, 50)), secs(pct(resume, 100)), longestStall));
         l.add(cost.isEmpty() ? "Search cost: no route_cost events"
@@ -100,6 +106,7 @@ public final class RunSummary {
         m.put("replans", replans); m.put("jumps", jumps); m.put("mantles", mantles); m.put("drops", drops);
         m.put("misses", misses); m.put("fall", fall); m.put("resumeMedian", pct(resume, 50)); m.put("resumeMax", pct(resume, 100));
         m.put("longestStall", longestStall); m.put("costP95", pct(cost, 95)); m.put("costPeak", pct(cost, 100)); m.put("searches", cost.size());
+        m.put("overlaps", overlaps); m.put("overlapSeconds", overlapSeconds); m.put("spacings", spacings);
         return m;
     }
 

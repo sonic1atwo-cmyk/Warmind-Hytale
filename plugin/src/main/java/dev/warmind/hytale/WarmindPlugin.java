@@ -53,6 +53,8 @@ public final class WarmindPlugin extends JavaPlugin {
         getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.nav.PursuitMovement());
         // SquadBoard declares BEFORE PursuitMovement, so PursuitMovement must already be registered.
         getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.group.SquadBoard());
+        // MeleeSpacingSystem declares AFTER PursuitMovement.
+        getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.group.MeleeSpacingSystem());
         dev.warmind.hytale.anim.ClimbPoseSystem.MANTLING = dev.warmind.hytale.nav.PursuitMovement::mantling;
         dev.warmind.hytale.anim.ClimbPoseSystem.STEPPING_DOWN = dev.warmind.hytale.nav.PursuitMovement::steppingDown;
         getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.anim.ClimbPoseSystem());
