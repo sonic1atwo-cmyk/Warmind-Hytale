@@ -12,7 +12,7 @@ import dev.warmind.hytale.telemetry.Telemetry;
 /** /warmind status: version, where the decision log is, and whether our vanilla-role override is the one in use. */
 public final class WarmindCommand extends CommandBase {
     public WarmindCommand() {
-        super("warmind", "Warmind. Usage: /warmind status | /warmind mark <note> | /warmind feature [<name> on|off] | /warmind test [<course> [role]|clear|ladderyaw <deg>|mantleanim <slot> [climb|noclimb] [once|replay]|gauntlet [checkpoint] [open|blocked]]");
+        super("warmind", "Warmind. Usage: /warmind status | /warmind mark <note> | /warmind feature [<name> on|off] | /warmind test [<course> [role]|clear|ladderyaw <deg>|mantleanim <slot> [climb|noclimb] [once|replay]|gauntlet [checkpoint] [open|blocked] [1-5]|suite [m1|course ...]]");
         setAllowsExtraArguments(true);
     }
 
@@ -66,11 +66,22 @@ public final class WarmindCommand extends CommandBase {
             var ref = ctx.senderAsPlayerRef();
             var pr = ctx.senderAs(com.hypixel.hytale.server.core.universe.PlayerRef.class);
             if (ref == null || !ref.isValid()) { ctx.sendMessage(Message.raw("Couldn't find you in the world.")); return; }
+            if (t[0].equalsIgnoreCase("suite")) {
+                // MOBILITY.md M1d: /warmind test suite [m1 | course course ...]. Runs back to back, one table at the end.
+                java.util.List<String> list = new java.util.ArrayList<>();
+                for (int k = 1; k < t.length; k++) if (!t[k].equalsIgnoreCase("m1")) list.add(t[k].toLowerCase());
+                if (list.isEmpty()) list = dev.warmind.hytale.test.Suite.M1;
+                Telemetry.emit("mark", "note", "test " + a[2].trim());
+                dev.warmind.hytale.test.CourseRunner.suite(pr, ref, list);
+                return;
+            }
             if (t[0].equalsIgnoreCase("gauntlet")) {
                 // MOBILITY.md: /warmind test gauntlet [checkpoint] [open|blocked]. Course "<checkpoint>" or "<checkpoint>-blocked".
                 String cp = "fork", variant = "open";
+                int pursuers = 1;
                 for (int k = 1; k < t.length; k++) {
                     if (t[k].equalsIgnoreCase("open") || t[k].equalsIgnoreCase("blocked")) variant = t[k].toLowerCase();
+                    else if (t[k].matches("[1-5]")) pursuers = Integer.parseInt(t[k]);
                     else cp = t[k].toLowerCase();
                 }
                 String course = variant.equals("blocked") ? cp + "-blocked" : cp;
@@ -78,11 +89,11 @@ public final class WarmindCommand extends CommandBase {
                     ctx.sendMessage(Message.raw("No gauntlet checkpoint " + course + " in this build yet."));
                     return;
                 }
-                ctx.sendMessage(Message.raw("Gauntlet " + cp + " (" + variant + "), routeplan "
+                ctx.sendMessage(Message.raw("Gauntlet " + cp + " (" + variant + "), " + pursuers + (pursuers == 1 ? " skeleton" : " skeletons") + ", routeplan "
                         + (Features.enabled(Features.ROUTE_PLAN) ? "on" : "off") + ". A summary prints when it ends."));
                 Telemetry.watch(new dev.warmind.hytale.telemetry.RunSummary(course, line -> pr.sendMessage(Message.raw(line))));
-                dev.warmind.hytale.test.CourseRunner.start(pr, ref, course, null);
-                Telemetry.emit("mark", "note", "test " + a[2].trim(), "routeplan", Features.enabled(Features.ROUTE_PLAN));
+                dev.warmind.hytale.test.CourseRunner.start(pr, ref, course, null, pursuers - 1);
+                Telemetry.emit("mark", "note", "test " + a[2].trim(), "routeplan", Features.enabled(Features.ROUTE_PLAN), "pursuers", pursuers);
                 return;
             }
             if (t[0].equalsIgnoreCase("clear")) dev.warmind.hytale.test.CourseRunner.clear(pr, ref);

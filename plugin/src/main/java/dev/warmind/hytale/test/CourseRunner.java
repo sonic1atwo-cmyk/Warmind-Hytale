@@ -65,6 +65,34 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         int courseStone;
         Course course; Judge judge; String role, worldName; Ref<EntityStore> mob;
         int ox, oy, oz; double start; boolean done, warned; String mobId, forkSeen;
+        final List<Ref<EntityStore>> extras = new ArrayList<>();
+    }
+
+    /** Back-to-back runs per player (/warmind test suite). */
+    private static final Map<UUID, Suite> SUITES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Ref<EntityStore>> SUITE_PLAYER = new ConcurrentHashMap<>();
+
+    public static void suite(PlayerRef pr, Ref<EntityStore> playerRef, List<String> courses) {
+        for (String c : courses)
+            if (!Courses.ALL.containsKey(c)) { pr.sendMessage(Message.raw("Suite not started: no course " + c + " in this build.")); return; }
+        Suite s = new Suite(courses);
+        SUITES.put(pr.getUuid(), s);
+        SUITE_PLAYER.put(pr.getUuid(), playerRef);
+        pr.sendMessage(Message.raw("SUITE: " + courses.size() + " courses back to back: " + String.join(", ", courses)
+                + ". Stay where each one puts you. /warmind test clear stops the suite."));
+        Telemetry.emit("suite_start", "courses", String.join("|", courses));
+        start(pr, playerRef, s.first(), null);
+    }
+
+    private static void suiteEnded(PlayerRef pr, String course, String result, double elapsed, String why) {
+        Suite s = SUITES.get(pr.getUuid());
+        if (s == null) return;
+        s.ended(course, result, elapsed, why, Telemetry.now());
+        if (s.finished()) {
+            SUITES.remove(pr.getUuid()); SUITE_PLAYER.remove(pr.getUuid());
+            for (String line : s.table()) pr.sendMessage(Message.raw(line));
+            Telemetry.emit("suite_end", "table", String.join(" || ", s.table()));
+        } else pr.sendMessage(Message.raw("Next course in " + (int) Suite.PAUSE + " s (" + s.remaining() + " left)."));
     }
 
     private static final Map<UUID, Run> RUNS = new ConcurrentHashMap<>();
@@ -78,6 +106,11 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
     // ---- commands (all world work goes through world.execute) ----
 
     public static void start(PlayerRef pr, Ref<EntityStore> playerRef, String name, String role) {
+        start(pr, playerRef, name, role, 0);
+    }
+
+    public static void start(PlayerRef pr, Ref<EntityStore> playerRef, String name, String role, int extraPursuers) {
+        final int extra = Math.max(0, Math.min(4, extraPursuers));
         Course c = Courses.ALL.get(name);
         if (c == null) { pr.sendMessage(Message.raw("No course called " + name + ". Courses: " + String.join(", ", Courses.ALL.keySet()))); return; }
         World world = playerRef.getStore().getExternalData().getWorld();
@@ -133,6 +166,14 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                 r.mob = spawned.first();
                 UUIDComponent u = store.getComponent(r.mob, UUIDComponent.getComponentType());
                 r.mobId = u == null ? "#" + r.mob.getIndex() : u.getUuid().toString().substring(0, 8);
+                // Extra pursuers for the multi-mob cost check (MOBILITY.md: 1 vs 3 pursuers). Spawned beside the first,
+                // never judged, removed with the course.
+                for (int k = 0; k < extra; k++) {
+                    double off = (k % 2 == 0 ? 1.2 : -1.2) * (1 + k / 2);
+                    var more = NPCPlugin.get().spawnNPC(store, r.role, null,
+                            new Vector3d(r.ox + m[0] + off, r.oy + m[1], r.oz + m[2]), new Rotation3f(0, 0, 0));
+                    if (more != null) r.extras.add(more.first());
+                }
                 RUNS.put(who, r);
                 store.putComponent(playerRef, Teleport.getComponentType(), Teleport.createForPlayer(
                         new Vector3d(r.ox + q[0], r.oy + q[1] + 0.05, r.oz + q[2]), new Rotation3f(0, 0, 0)));
@@ -151,12 +192,18 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
             pr.sendMessage(Message.raw("Pass = on the ground in " + c.landing().describe() + " for " + (int) Judge.HOLD
                     + " s, alive, within " + (int) c.limit() + " s. Stay where you were put."));
             Telemetry.emit("test_start", "course", c.name(), "mob", r.mobId, "role", r.role,
-                    "ox", r.ox, "oy", r.oy, "oz", r.oz, "blocks", undo.size());
+                    "ox", r.ox, "oy", r.oy, "oz", r.oz, "blocks", undo.size(), "pursuers", 1 + r.extras.size());
             DecisionLog.write("test", "start", c.name() + " mob=" + r.mobId + " at " + r.ox + "," + r.oy + "," + r.oz);
         });
     }
 
     public static void clear(PlayerRef pr, Ref<EntityStore> playerRef) {
+        Suite stopped = SUITES.remove(pr.getUuid());
+        SUITE_PLAYER.remove(pr.getUuid());
+        if (stopped != null) {
+            pr.sendMessage(Message.raw("Suite stopped (" + stopped.remaining() + " courses not run)."));
+            for (String line : stopped.table()) pr.sendMessage(Message.raw(line));
+        }
         World world = playerRef.getStore().getExternalData().getWorld();
         world.execute(() -> {
             if (!playerRef.isValid() || !playerRef.equals(pr.getReference())) {
@@ -200,6 +247,12 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         PlayerRef pr = chunk.getComponent(index, PlayerRef.getComponentType());
         if (pr == null) return;
         Run r = RUNS.get(pr.getUuid());
+        Suite suite = SUITES.get(pr.getUuid());
+        if (suite != null) {
+            String next = suite.due(Telemetry.now());
+            Ref<EntityStore> me = SUITE_PLAYER.get(pr.getUuid());
+            if (next != null && me != null && me.isValid()) { start(pr, me, next, null); return; }
+        }
         if (r == null || r.done || !store.getExternalData().getWorld().getName().equals(r.worldName)) return;
         try {
             double t = Telemetry.now() - r.start;
@@ -269,6 +322,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
             Telemetry.emit("test_end", "course", r.course.name(), "mob", r.mobId, "result", v.result().name(),
                     "why", v.why(), "elapsed", t, "x", x, "y", y, "z", z, "health", hp, "grounded", grounded);
             DecisionLog.write("test", v.result().name().toLowerCase(Locale.ROOT), r.course.name() + ": " + v.why());
+            suiteEnded(pr, r.course.name(), v.result().name(), t, v.why());
         } catch (RuntimeException e) {
             Telemetry.emit("error", "where", "CourseRunner.tick", "msg", e.toString());
         }
@@ -353,6 +407,8 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         if (r != null && r.mob != null && r.mob.isValid()) {
             try { store.removeEntity(r.mob, RemoveReason.REMOVE); } catch (RuntimeException ignored) { }
         }
+        if (r != null) for (Ref<EntityStore> e : r.extras)
+            if (e.isValid()) try { store.removeEntity(e, RemoveReason.REMOVE); } catch (RuntimeException ignored) { }
         boolean ok = restoreBlocks(pr, who, world);
         if (ok) RUNS.remove(who);
         return ok;
