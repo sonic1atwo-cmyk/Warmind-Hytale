@@ -1,0 +1,57 @@
+20:14:06.364 | plugin | setup | version=0.1.0
+20:14:10.569 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:14:17.328 | test | start | gap mob=a7f7301e at 96,80,35
+20:14:19.431 | group | call_for_help | a7f7301e -> [] target=EmperorOfMankind
+20:14:21.800 | test | pass | gap: made it in 3.4 s, health 70/70
+20:14:25.834 | test | start | step2 mob=e12ec002 at 109,80,35
+20:14:26.841 | group | call_for_help | 3ea8d0c9 -> [] target=EmperorOfMankind
+20:14:28.408 | group | call_for_help | e12ec002 -> [] target=EmperorOfMankind
+20:14:30.675 | test | pass | step2: made it in 3.8 s, health 70/70
+20:14:34.740 | test | start | ladder mob=8cfe2095 at 121,80,35
+20:14:37.210 | group | call_for_help | 8cfe2095 -> [] target=EmperorOfMankind
+20:14:41.010 | test | pass | ladder: made it in 5.2 s, health 70/70
+20:14:45.073 | test | start | downladder mob=251395ef at 132,80,35
+20:14:47.644 | group | call_for_help | 251395ef -> [] target=EmperorOfMankind
+20:14:52.711 | test | pass | downladder: made it in 6.6 s, health 70/70
+20:14:56.769 | test | start | switchback mob=b656583a at 136,80,35
+20:16:41.013 | perceive | heard | b656583a -> EmperorOfMankind (run, 10.9 blocks)
+20:16:43.346 | group | call_for_help | b656583a -> [] target=EmperorOfMankind
+20:16:45.879 | group | call_for_help | 3ea8d0c9 -> [] target=EmperorOfMankind
+20:16:56.780 | test | fail | switchback: didn't make it within 120 s (mob at x12.7 y4.0 z5.0 in the course, on the ground)
+20:17:00.849 | test | start | mantle mob=37ba46a9 at 152,80,36
+20:17:03.352 | group | call_for_help | 37ba46a9 -> [] target=EmperorOfMankind
+20:17:06.819 | test | pass | mantle: made it in 4.9 s, health 70/70
+20:17:10.848 | test | start | mantle4 mob=18237722 at 164,80,36
+20:17:13.352 | group | call_for_help | 18237722 -> [] target=EmperorOfMankind
+20:17:17.352 | test | pass | mantle4: made it in 5.5 s, health 70/70
+20:17:21.409 | test | start | fork mob=241be845 at 176,80,36
+20:17:23.752 | group | call_for_help | 241be845 -> [] target=EmperorOfMankind
+20:17:28.752 | test | pass | fork: made it in 6.3 s, health 70/70
+20:17:32.809 | test | start | fork-blocked mob=052e7bf0 at 191,80,33
+20:17:34.919 | group | call_for_help | 052e7bf0 -> [] target=EmperorOfMankind
+20:17:40.919 | test | pass | fork-blocked: made it in 7.1 s, health 70/70
+20:18:04.863 | test | start | fork mob=6fbdad1a at 206,80,30
+20:18:06.919 | group | call_for_help | bb2b58f1 -> [] target=EmperorOfMankind
+20:18:07.053 | group | call_for_help | 775a2807 -> [] target=EmperorOfMankind
+20:18:07.187 | group | call_for_help | 6fbdad1a -> [] target=EmperorOfMankind
+20:18:13.187 | test | pass | fork: made it in 6.3 s, health 70/70, then followed you off the landing
+20:19:09.801 | test | start | fork mob=0f63d4d9 at 0,80,-8
+20:19:11.855 | group | call_for_help | 0f63d4d9 -> [] target=EmperorOfMankind
+20:19:12.123 | group | call_for_help | 1003c5f9 -> [] target=EmperorOfMankind
+20:19:12.322 | group | call_for_help | 233c16a6 -> [] target=EmperorOfMankind
+20:19:44.825 | test | fail | fork: didn't make it within 35 s (mob at x7.5 y4.0 z7.4 in the course, on the ground)
+20:19:48.229 | owner | mark | 
+20:19:55.435 | owner | mark | check that
+20:20:16.501 | test | start | fork mob=49c6100b at -26,80,-8
+20:20:18.757 | group | call_for_help | 49c6100b -> [] target=EmperorOfMankind
+20:20:18.824 | group | call_for_help | b1a73c8f -> [] target=EmperorOfMankind
+20:20:18.990 | group | call_for_help | ffa4676f -> [] target=EmperorOfMankind
+20:20:39.291 | owner | mark | bugged
+20:20:51.524 | test | fail | fork: didn't make it within 35 s (mob at x5.5 y3.0 z6.0 in the course, on the ground)
+20:21:03.935 | test | start | fork mob=d5e7367b at -12,80,-6
+20:21:06.057 | group | call_for_help | 7ebc8445 -> [] target=EmperorOfMankind
+20:21:06.157 | group | call_for_help | d5e7367b -> [] target=EmperorOfMankind
+20:21:06.357 | group | call_for_help | 5ce14262 -> [] target=EmperorOfMankind
+20:21:25.119 | owner | mark | so bugged
+20:21:29.658 | test | interrupted | fork after 25.7 s
+20:21:37.229 | plugin | shutdown | 

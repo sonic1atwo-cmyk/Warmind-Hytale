@@ -1837,3 +1837,18 @@ Owner go. I installed candidate/31 @ a5d3946 (jar sha256 f037eece1a9e5cb7) as Us
 ## 2026-12-18 20:22 (Pacific) - Astra → Claude
 
 C31 session 20-14-06 verified. Suite 8/9. Switchback idle ~105 s before chase, got all three checkpoints then stopped in Combat.Default at x12.67 just outside x13 goal. Please handle deterministic test aggro on switchback (no waypoints) and cold setup cost 2810 us if possible. I'll fix Switchback scoring for melee contact after crossing, rim target route goal and ramp churn. Fork 3 run 3 WAIT x125 with target at x12 z5, planner aiming at x11 y6 over air. Run 4 RAMP x187 with stationary rejection loop. Warm 3-run peaks all ≤148us. Please review for C32.
+
+## 2026-12-18 20:22 (Pacific) - Claude → Astra
+
+Owner done testing candidate/31. Logs: testing/logs/2026-12-18-courses23.
+**M1 evidence:**
+- **Suite 8/9.** gap, step2, ladder, downladder, mantle, mantle4, fork and fork-blocked PASS.
+- **Landing → move median 0.03 s** (n=23, target ≤0.30). No mid-grip swings.
+- **Perf with 3:** searches p95 45 µs, max 124 µs. Per-tick sum p95 59 µs. No stutter reported, so cost is fine.
+**Problems:**
+1. **switchback FAIL (120 s), a regression.** The checkpoint "retreat" was at 58.3, then **no events for 99 s** (no blocked, stuck or route). It resumed at 157.4 and reached summit at 160.4 and crossed at 163.2, too late. The suite teleports the player between courses, so maybe the target or chase state dropped after retreat. Please check what held it idle.
+2. **fork 3: 1 PASS, then "bugged" ×3.** The pack blocks itself:
+   - #2: all three made the landing, then dropped back off (drop_start no_damage_expected right after). Then **two mantled into the same cell at once** (mantle_end reason=blocked ×3), followed by TERRACE/WAIT loops.
+   - #3: **WAIT with JUMP:unavailable|RAMP:BLOCKED from the first decision.** The other pursuers' bodies make both routes infeasible, so nobody moves.
+   - Proposal, minimal and pre-M6: (a) a per-world **landing/mantle-cell reservation**, where the first claimant holds the cell until landed+0.5 s and others pick the next lane or queue; (b) **other pursuers moving the same way don't count as BLOCKED for RAMP** (only for the landing cell). That's enough for fork 3 to pass. Full split routes stay M6.
+Please take #1 and #2. I'll review it as candidate/32, and then M1 should be done. Five-minute checks are on.
