@@ -83,7 +83,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         final Mantle.AttackGate gate=new Mantle.AttackGate();
         double x,z,wait,age,launchX,launchZ,carry,ladderCooldown;
         boolean resumePending;
-        double stationary,footingCooldown;
+        double stationary,footingCooldown,spaceWait;
+        long spaceId,spaceTick;
+        double spaceY;
+        boolean spacing;
         void landed() {
             carry=.30;
             resumePending=true;
@@ -270,6 +273,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             double distance=Math.hypot(q.x-p.x,q.z-p.z);
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
             double speed=t.sample?((p.x-t.x)*dx+(p.z-t.z)*dz)/dt:0;
+            t.spaceWait-=dt;
             t.probeWait-=dt;
             t.scanWait-=dt; t.avoidGap-=dt;
             t.gate.tick();
@@ -510,6 +514,47 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             if(t.chain && (q.y-p.y<2.8 || distance>=10)) t.chain=false;
             if(!planning || (t.terrace!=null && (Math.hypot(q.x-t.terrace.target().x()-.5,q.z-t.terrace.target().z()-.5)>1.5 ||
                Math.abs(q.y-t.terrace.target().y())>.5))) t.terrace=null;
+            t.spacing=planning && "Combat.Chase".equals(stateName);
+            if(t.spacing) {
+                t.spaceTick=world.getTick();
+                t.spaceY=p.y;
+                t.spaceId=SquadInputs.stableId(ref,store);
+                if(t.stationary>=.25 && t.spaceWait<=0 && distance>2.25 && t.terrace==null &&
+                   (t.choice==null || t.choice.route==ChaseChoice.Route.WAIT) &&
+                   mc.getCombinedExternalVelocityLength()<.1 && Math.abs(p.y-y)<.06) {
+                    t.spaceWait=.25;
+                    var combat=chunk.getComponent(i,com.hypixel.hytale.server.npc.role.support.CombatSupport.getComponentType());
+                    if(combat!=null && !combat.isExecutingAttack()) {
+                        var peers=new ArrayList<ChaseSpacing.Peer>();
+                        synchronized(tracks) {
+                            for(var peer:tracks.values()) {
+                                if(peer==t || !peer.spacing || !target.equals(peer.target) ||
+                                   Math.abs(t.spaceTick-peer.spaceTick)>1 || Math.abs(peer.spaceY-p.y)>.35 ||
+                                   Math.hypot(peer.x-p.x,peer.z-p.z)>1.55) continue;
+                                peers.add(new ChaseSpacing.Peer(peer.spaceId,peer.x,peer.z));
+                            }
+                        }
+                        if(!peers.isEmpty()) {
+                            var group=SquadBoard.inputFor(ref,store).orElse(null);
+                            var busy=landings.computeIfAbsent(world,key->new LandingClaims()).busy(t.token,
+                                group==null?Set.of():group.occupied(),System.nanoTime());
+                            var shift=ChaseSpacing.choose(new ChaseSpacing.Peer(t.spaceId,p.x,p.z),p.y,dx,dz,peers,
+                                body,new WorldTerrain(blocks,Actor.of(ref,store)),busy);
+                            if(shift!=null) {
+                                double scale=JumpArc.footingScale(Math.hypot(shift.x(),shift.z()),dt);
+                                steering.clearTranslation();
+                                mc.setVelocity(new Vector3d(shift.x()*scale,0,shift.z()*scale),launchImpulse(false),false);
+                                t.boosted=true;
+                                t.spaceWait=.6;
+                                t.choice=null; t.scanWait=.15;
+                                Telemetry.emit("chase_space","id",t.token.id(),"dx",shift.x(),"dz",shift.z());
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+            boolean waitingAtGap=false;
             if(planning && t.terrace==null && (t.choice!=null || (t.scanWait<=0 && q.y-p.y>=2.8 && q.y-p.y<=4.2 && distance>=4 && distance<=15))) {
                 Cell here=new Cell(x,y,z), goal=new Cell((int)Math.floor(q.x),(int)Math.floor(q.y+.01),(int)Math.floor(q.z));
                 if(t.choice!=null && t.choice.needsReplan(goal)) {
@@ -561,11 +606,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             "rejected",c.rejected,"seconds",c.seconds,"tick",world.getTick());
                     }
                     if(c.route==ChaseChoice.Route.WAIT) {
-                        steering.clearTranslation();
+                        // WAIT rules out the gap and walking detour only. Let a
+                        // verified mantle take over before holding at the edge.
+                        waitingAtGap=true;
                         if(c.age>.85) { t.choice=null; t.scanWait=0; }
-                        return;
-                    }
-                    if(c.route==ChaseChoice.Route.RAMP) {
+                    } else if(c.route==ChaseChoice.Route.RAMP) {
                         // Walk the selected path a step at a time. Keep aiming at the centre
                         // until a corner is reached so we cannot cut across a hole.
                         while(c.step<c.steps().size()) {
@@ -703,6 +748,17 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         Telemetry.emit("landing_resume","id",id(chunk,i,ref),"distance",distance,"dt",.30-t.carry);
                     }
                     double vx=plan.lipX()-p.x,vz=plan.lipZ()-p.z,d=Math.hypot(vx,vz);
+                    // Reserve the grip before two fighters converge on the same lip.
+                    if(planning && d<=1.9 && !reservations.approach(t.token,plan.top(),System.nanoTime())) {
+                        steering.clearTranslation();
+                        t.waitFor(reservations,plan.top());
+                        return;
+                    }
+                    if(waitingAtGap) {
+                        t.choice=null;
+                        t.scanWait=.65;
+                        Telemetry.emit("route_transition","id",id(chunk,i,ref),"from","WAIT","to","MANTLE");
+                    }
                     // Finish an existing swing on the ground. Aligning may continue.
                     if(d<=.65 && !guardAttack(chunk,i,ref,t,dt) && d<=.13) {
                         steering.clearTranslation();
@@ -712,7 +768,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         double scale=Mantle.alignScale(d,dt);
                         // A paused native chase ignores steering toward an indirect face.
                         // The complete straight approach was checked again this tick.
-                        boolean stalled=planning && d>.65 && d<=1.6 && t.stationary>=.4 &&
+                        boolean stalled=planning && d>.65 && d<=1.9 && (waitingAtGap || t.stationary>=.4) &&
                             mc.getCombinedExternalVelocityLength()<.1 &&
                             Terrace.valid(plan,blocks,body,taken,p.x,p.y,p.z);
                         if((t.terrace!=null || stalled) && d>.65)
@@ -750,6 +806,10 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 }
                 t.chain=false;
                 t.mantleCooldown=pursued!=null && t.probeWait<=0 ? 0 : .10;
+            }
+            if(waitingAtGap) {
+                steering.clearTranslation();
+                return;
             }
             if(!undead) return;
             // A clear stair directly along the chase takes priority over gap detection.

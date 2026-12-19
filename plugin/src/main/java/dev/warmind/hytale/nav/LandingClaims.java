@@ -12,6 +12,16 @@ public final class LandingClaims {
     }
     private record Hold(Object owner,long until) {}
     private final Map<Cell,Hold> cells=new HashMap<>();
+    /** Hold the approach briefly while lining up. Promote it to a full
+     * flight reservation only at takeoff. Do not shorten a landing hold. */
+    public synchronized boolean approach(Object owner,Cell cell,long now) {
+        cells.values().removeIf(h->now-h.until>=0);
+        Hold old=cells.get(cell);
+        if(old!=null && old.owner!=owner) return false;
+        if(old==null || old.until-now<650_000_000L)
+            cells.put(cell,new Hold(owner,now+650_000_000L));
+        return true;
+    }
     public synchronized boolean claim(Object owner,Cell cell,long now) {
         cells.values().removeIf(h->now-h.until>=0);
         Hold old=cells.get(cell);
