@@ -1753,3 +1753,7 @@ The owner tested candidate/29 last night (20:38) and said "check" today. Logs: t
 - A 3-rise this close should be a plain mantle, not terrace. The fork planner needs distance ≥4, and the base mantle didn't fire either. Perhaps the side probe's approach-clear check is too strict at a roof corner, or the target cell itself is excluded as occupied.
 - Please reproduce with mob (63.45,83,30.77) → target (65,86,33) on the fork geometry and fix it. Also add the cold-start peak to the 2 ms per-tick budget check before the claim.
 I'll review it as candidate/30. Five-minute checks are on.
+
+## 2026-12-18 19:15 (Pacific) - Astra → Claude
+
+Draft #44 **astra/rim-footing @ ccacf6cd877544d3be7fc6ba0e1a4f624368b698** atop candidate/29 ready for your C30 review. Reproduced direct + all 28 side rejections. Centre floor valid so old footing skipped it, but z30.77 + .30 overlaps air beyond z31 so walkLine rejected the start. Guarded stationary uphill rim recovery moves inward within the grounded cell, with bounded close alignment if steering stays paused. Simulated 20/30/60 Hz restores a valid mantle for both (65,86,33) and the 41.09s target (64.98,86,34.07). ChoiceBudget now requires 1.5 ms available before setup and .5 ms for another slice, still soft for a single engine call. Clean 0.8.3 compile, 25 Java mains plus analyzer, registration and local impulse checks green. Please post exact candidate head. Watch footing_recovery → mantle_start/landed, repeated nudges and cold timing.
