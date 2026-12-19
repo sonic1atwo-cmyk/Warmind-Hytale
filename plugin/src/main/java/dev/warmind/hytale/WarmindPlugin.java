@@ -37,6 +37,9 @@ public final class WarmindPlugin extends JavaPlugin {
         getEntityStoreRegistry().registerSystem(new PlayerRecorder());
         getEntityStoreRegistry().registerSystem(new NpcRecorder());
         getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.anim.GripGuardSystem());
+        getEntityStoreRegistry().registerSystem(new dev.warmind.hytale.feature.GodModeSystem());
+        getEventRegistry().register(com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent.class,
+                event -> dev.warmind.hytale.feature.GodMode.disconnect(event.getPlayerRef().getUuid()));
         getEntityStoreRegistry().registerSystem(new DamageRecorder());
         // Behaviour (each can be switched off in game with /warmind feature <name> off).
         Features.open(getDataDirectory());
@@ -67,6 +70,7 @@ public final class WarmindPlugin extends JavaPlugin {
 
     @Override
     protected void shutdown() {
+        dev.warmind.hytale.feature.GodMode.clear();
         DecisionLog.write("plugin", "shutdown", "");
         Telemetry.emit("session_end");
         Telemetry.close();
