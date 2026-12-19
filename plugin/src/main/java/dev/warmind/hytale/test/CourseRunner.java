@@ -110,6 +110,10 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
     }
 
     public static void start(PlayerRef pr, Ref<EntityStore> playerRef, String name, String role, int extraPursuers) {
+        if (extraPursuers > 0 && !RooftopFork.matches(name)) {
+            pr.sendMessage(Message.raw("Multiple pursuers need the fork or fork-blocked start deck."));
+            return;
+        }
         final int extra = Math.max(0, Math.min(4, extraPursuers));
         Course c = Courses.ALL.get(name);
         if (c == null) { pr.sendMessage(Message.raw("No course called " + name + ". Courses: " + String.join(", ", Courses.ALL.keySet()))); return; }
@@ -169,10 +173,11 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                 // Extra pursuers for the multi-mob cost check (MOBILITY.md: 1 vs 3 pursuers). Spawned beside the first,
                 // never judged, removed with the course.
                 for (int k = 0; k < extra; k++) {
-                    double off = (k % 2 == 0 ? 1.2 : -1.2) * (1 + k / 2);
+                    double[] lane = RooftopFork.spawn(k + 1);
                     var more = NPCPlugin.get().spawnNPC(store, r.role, null,
-                            new Vector3d(r.ox + m[0] + off, r.oy + m[1], r.oz + m[2]), new Rotation3f(0, 0, 0));
-                    if (more != null) r.extras.add(more.first());
+                            new Vector3d(r.ox + lane[0], r.oy + lane[1], r.oz + lane[2]), new Rotation3f(0, 0, 0));
+                    if (more == null) throw new IllegalStateException("could not spawn pursuer " + (k + 2));
+                    r.extras.add(more.first());
                 }
                 RUNS.put(who, r);
                 store.putComponent(playerRef, Teleport.getComponentType(), Teleport.createForPlayer(
@@ -191,6 +196,11 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
             pr.sendMessage(Message.raw(c.watch()));
             pr.sendMessage(Message.raw("Pass = on the ground in " + c.landing().describe() + " for " + (int) Judge.HOLD
                     + " s, alive, within " + (int) c.limit() + " s. Stay where you were put."));
+            for (var e : r.extras) {
+                UUIDComponent uid = store.getComponent(e, UUIDComponent.getComponentType());
+                String id = uid == null ? "#" + e.getIndex() : uid.getUuid().toString().substring(0, 8);
+                Telemetry.emit("test_pursuer", "course", c.name(), "primary", r.mobId, "id", id);
+            }
             Telemetry.emit("test_start", "course", c.name(), "mob", r.mobId, "role", r.role,
                     "ox", r.ox, "oy", r.oy, "oz", r.oz, "blocks", undo.size(), "pursuers", 1 + r.extras.size());
             DecisionLog.write("test", "start", c.name() + " mob=" + r.mobId + " at " + r.ox + "," + r.oy + "," + r.oz);

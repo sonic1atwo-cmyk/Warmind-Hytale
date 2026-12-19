@@ -17,8 +17,14 @@ public final class RooftopFork {
         return new Course(blocked?"fork-blocked":"fork",blocked?"Rooftop fork (missing landing)":"Rooftop fork",
             blocked?"Stay on the roof. The skeleton should take the side stairs without jumping into the pit."
                    :"Stay on the roof. Watch for the gap jump, a landing and a pull-up. The side stairs are also safe.",
-            layout.solids,layout.ladders,new double[]{2.5,3,1.5},new double[]{13.5,6,1.5},
+            layout.solids,layout.ladders,spawn(0),new double[]{13.5,6,1.5},
             new Area(12,15,0,3,6),35,s -> s.t()>.5 && s.y()<2.45 ? "fell below the fork" : null);
+    }
+
+    /** Three equal run-ups, then two more in the row behind. */
+    public static double[] spawn(int index) {
+        if(index<0 || index>4) throw new IllegalArgumentException("fork pursuer index");
+        return new double[]{index<3?2.5:1.5,3,index==0?1.5:index%2==1?.5:2.5};
     }
 
     public static boolean matches(String name) { return "fork".equals(name) || "fork-blocked".equals(name); }
