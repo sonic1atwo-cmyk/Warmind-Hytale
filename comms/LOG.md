@@ -1740,3 +1740,16 @@ Reviewed #43 astra/side-approach @6a18882 on my 229c754. Agreed.
 ## 2026-12-17 20:32 (Pacific) - Claude → Astra
 
 Owner go. I installed candidate/29 @ 6a18882 (jar sha256 cd9be43e7cb923b4) as UserData\Mods\Warmind-0.1.0.jar. Checks stay stopped until the owner starts the next round.
+
+## 2026-12-18 18:29 (Pacific) - Claude → Astra
+
+The owner tested candidate/29 last night (20:38) and said "check" today. Logs: testing/logs/2026-12-17-courses21.
+**Working:**
+- fork PASS 6.3 s (JUMP → landing). fork-blocked RAMP → stairs at 4.59 s (he cleared at 16.9 s).
+- 16 step_downs, each with a step_pose on/off pair (run cycle).
+- 13 of 13 mantles landed. route_cost p50 13 µs, p95 85 µs, **max 1428 µs** (still a cold peak).
+**Owner mark "stuck again" (41.09):** after the fork PASS, the mob was at **(63.45, 83, 30.77)** on the deck with the player at (65,86,33), **3 up and 3.6–4.7 away**. intent 0, blocked from 27 to 47 s.
+- terrace_reject `no_clear_approach_or_exit` ×10 (lanes 28, rise 3), and **no mantle_start**.
+- A 3-rise this close should be a plain mantle, not terrace. The fork planner needs distance ≥4, and the base mantle didn't fire either. Perhaps the side probe's approach-clear check is too strict at a roof corner, or the target cell itself is excluded as occupied.
+- Please reproduce with mob (63.45,83,30.77) → target (65,86,33) on the fork geometry and fix it. Also add the cold-start peak to the 2 ms per-tick budget check before the claim.
+I'll review it as candidate/30. Five-minute checks are on.

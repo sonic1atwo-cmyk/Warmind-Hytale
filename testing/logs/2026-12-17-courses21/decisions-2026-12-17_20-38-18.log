@@ -1,0 +1,12 @@
+20:38:18.328 | plugin | setup | version=0.1.0
+20:38:22.850 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+20:38:29.508 | test | start | fork mob=6461d684 at 53,80,27
+20:38:31.740 | group | call_for_help | 6461d684 -> [] target=EmperorOfMankind
+20:38:36.777 | test | pass | fork: made it in 6.3 s, health 70/70
+20:38:56.973 | perceive | memory | 6461d684 -> EmperorOfMankind (still, 4.7 blocks)
+20:38:59.397 | owner | mark | stuck again
+20:41:06.440 | group | call_for_help | 6461d684 -> [] target=EmperorOfMankind
+20:41:25.852 | test | start | fork-blocked mob=6b7a730c at 62,80,25
+20:41:28.040 | group | call_for_help | 6b7a730c -> [] target=EmperorOfMankind
+20:41:42.740 | test | interrupted | fork-blocked after 16.9 s
+20:47:03.082 | plugin | shutdown | 
