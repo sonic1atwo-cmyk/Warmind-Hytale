@@ -78,7 +78,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
         double terraceTime,probeWait;
         boolean chain;
         double scanWait,avoidGap;
-        double mantleCooldown;
+        double mantleCooldown,upperTime;
         final Mantle.Retry retry=new Mantle.Retry();
         final Mantle.AttackGate gate=new Mantle.AttackGate();
         double x,z,wait,age,launchX,launchZ,carry,ladderCooldown;
@@ -278,6 +278,8 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             t.scanWait-=dt; t.avoidGap-=dt;
             t.gate.tick();
             t.mantleCooldown-=dt;
+            t.upperTime=Math.max(0,t.upperTime-dt);
+            if(q.y-p.y<2.8 || distance>=10) t.upperTime=0;
             if(mc.onGround()) t.retry.tick(dt);
             if((t.terraceTime-=dt)<=0) t.terrace=null;
             t.footingCooldown-=dt;
@@ -341,6 +343,22 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     } else t.retry.clear();
                     t.mantleCooldown=landed?.4:retry?.15:1.2;
                     if(landed) t.landed();
+                    if(landed && q.y-p.y>=2.8 && distance<10 && "Skeleton_Fighter".equals(name)
+                            && Features.enabled(Features.ROUTE_PLAN)) {
+                        // Finish crossing the lip before stale steering can walk us
+                        // back off it. Correct only inside the verified landing cell.
+                        double ax=plan.top().x()+.5-p.x,az=plan.top().z()+.5-p.z;
+                        double scale=JumpArc.footingScale(Math.hypot(ax,az),dt);
+                        if(role.getBodySteering()!=null) role.getBodySteering().clearTranslation();
+                        if(scale>0 && !mc.isForcePushed()) {
+                            mc.setVelocity(new Vector3d(ax*scale,0,az*scale),launchImpulse(false),false);
+                            t.boosted=true;
+                        }
+                        t.mantleCooldown=0;
+                        t.choice=null;
+                        t.upperTime=2.5;
+                        Telemetry.emit("mantle_continue","id",id(chunk,i,ref),"rise",q.y-p.y);
+                    }
                     if(t.terrace!=null) {
                         if(landed && t.terrace.upper()!=null && plan.equals(t.terrace.lower())) t.mantleCooldown=0;
                         else t.terrace=null;
@@ -555,7 +573,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 }
             }
             boolean waitingAtGap=false;
-            if(planning && t.terrace==null && (t.choice!=null || (t.scanWait<=0 && q.y-p.y>=2.8 && q.y-p.y<=4.2 && distance>=4 && distance<=15))) {
+            if(planning && t.upperTime<=0 && t.terrace==null && (t.choice!=null || (t.scanWait<=0 && q.y-p.y>=2.8 && q.y-p.y<=4.2 && distance>=4 && distance<=15))) {
                 Cell here=new Cell(x,y,z), goal=new Cell((int)Math.floor(q.x),(int)Math.floor(q.y+.01),(int)Math.floor(q.z));
                 if(t.choice!=null && t.choice.needsReplan(goal)) {
                     Telemetry.emit("route_invalidated","id",id(chunk,i,ref),"tick",world.getTick(),
@@ -771,7 +789,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                         boolean stalled=planning && d>.65 && d<=1.9 && (waitingAtGap || t.stationary>=.4) &&
                             mc.getCombinedExternalVelocityLength()<.1 &&
                             Terrace.valid(plan,blocks,body,taken,p.x,p.y,p.z);
-                        if((t.terrace!=null || stalled) && d>.65)
+                        boolean upper=planning && t.upperTime>0 && d>.65 &&
+                            Terrace.valid(plan,blocks,body,taken,p.x,p.y,p.z);
+                        if((t.terrace!=null || stalled || upper) && d>.65)
                             scale=Math.min(run/d,JumpArc.footingScale(d,dt));
                         if(scale>0) {
                             // Face-on correction independent of vanilla target-facing steering.
@@ -805,6 +825,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     return;
                 }
                 t.chain=false;
+                t.upperTime=0;
                 t.mantleCooldown=pursued!=null && t.probeWait<=0 ? 0 : .10;
             }
             if(waitingAtGap) {
