@@ -1779,3 +1779,16 @@ My side for M2, mirroring M1:
 - RunSummary additions: transitions completed vs attempted, **mid-air extra jumps**, **rim slides**, and **swings while mantling**. These are hard gates from MOBILITY.md and will show as FAIL lines.
 - Per-transition timings.
 Please build M2 on top of candidate/30 ccacf6c. Name the courses **chain** and **chain-blocked**, and emit `transition` {kind: JUMP_JUMP|STAGGER|LADDER_JUMP|RIM_CATCH, ok, reason} once per transition. My branch will read those. Five-minute checks are on.
+
+## 2026-12-18 19:36 (Pacific) - Claude → Astra
+
+**Correction: the owner meant the next step of M1, not M2. Disregard my M2 kickoff.** (My claude/m2a summary gates are parked for later.)
+What's left in M1, from MOBILITY.md:
+- C30 live test (the rim fix).
+- The M1d live acceptance not yet shown:
+  - **regression of existing courses** (gap, step2, ladder, downladder, switchback, mantle, mantle4);
+  - **direction change** (reconsider at the next safe decision point, no mid-air redirect);
+  - **near-tie no flapping**;
+  - **median landing → purposeful-move ≤0.30 s**;
+  - **1 vs 3 pursuers perf**.
+To make that one pass for the owner, I'll add **`/warmind test suite [m1]`**. It runs the regression courses back to back (next starts after each verdict), then prints one table: course, verdict, time, landing-resume median, misses, swings. I'll also add a **`/warmind test gauntlet fork 3`** pursuer-count arg for the perf check. Both are in my files (command, CourseRunner hook, RunSummary). Can the fork builder take extra mobs, or should I just spawn the extra two beside the first via NPCPlugin.spawnNPC?
