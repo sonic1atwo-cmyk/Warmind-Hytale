@@ -28,7 +28,10 @@ public final class RunSummary {
     private int replans, misses, mantles, jumps, drops;
     private double fall, longestStall;
     private String lastChoice;
-    private boolean done, started;
+    private boolean done, started, gripping;
+    private int transOk, transTried, airJumps, rimSlides, gripSwings;
+    private final Map<String, Integer> transFail = new TreeMap<>();
+    private boolean airborne;
     private String touched;
 
     public RunSummary(String course, Consumer<String> sink) { this.course = course; this.sink = sink; }
@@ -59,10 +62,18 @@ public final class RunSummary {
             }
             case "route_cost" -> { double us = num(kv.get("us")); if (!Double.isNaN(us)) cost.add(us); }
             case "move_resume", "landing_resume" -> { double dt = num(kv.get("dt")); if (!Double.isNaN(dt)) resume.add(dt); }
-            case "mantle_start" -> mantles++;
-            case "jump" -> jumps++;
+            case "mantle_start" -> { mantles++; gripping = true; }
+            case "jump" -> { jumps++; if (airborne) airJumps++; airborne = true; }
+            case "jump_end", "drop_end", "step_down_end" -> airborne = false;
+            case "transition" -> {
+                transTried++;
+                if (Boolean.TRUE.equals(kv.get("ok")) || "true".equals(str(kv.get("ok")))) transOk++;
+                else transFail.merge(str(kv.get("kind")) + ":" + str(kv.get("reason")), 1, Integer::sum);
+            }
+            case "rim_slide" -> rimSlides++;
+            case "grip_hit_blocked", "mantle_attack" -> { if (gripping) gripSwings++; }
             case "drop_start" -> drops++;
-            case "mantle_end" -> { if (!"landed".equals(str(kv.get("reason")))) misses++; }
+            case "mantle_end" -> { gripping = false; airborne = false; if (!"landed".equals(str(kv.get("reason")))) misses++; }
             case "drop_abort" -> misses++;
             case "fall" -> { double d = num(kv.get("damage")); if (!Double.isNaN(d)) fall += d; }
             case "unstuck", "unblocked" -> { double a = num(kv.get("after")); if (!Double.isNaN(a)) longestStall = Math.max(longestStall, a); }
@@ -84,6 +95,10 @@ public final class RunSummary {
         if (touched != null) l.add("Took: " + ("landing".equals(touched) ? "the jump (landing pad)" : "the ramp (" + touched + ")"));
         l.add("Route: " + (chosen.isEmpty() ? "no route_choice events" : chosen.toString())
                 + (rejected.isEmpty() ? "" : "  rejected " + rejected) + "  replans " + replans);
+        if (transTried > 0)
+            l.add(String.format(Locale.ROOT, "Transitions: %d/%d ok%s", transOk, transTried, transFail.isEmpty() ? "" : "  failed " + transFail));
+        if (airJumps + rimSlides + gripSwings > 0)
+            l.add(String.format(Locale.ROOT, "HARD GATE FAIL: %d mid-air jumps, %d rim slides, %d swings while gripping", airJumps, rimSlides, gripSwings));
         l.add(String.format(Locale.ROOT, "Moves: %d jumps, %d mantles, %d drops, %d misses, fall damage %.0f",
                 jumps, mantles, drops, misses, fall));
         l.add(String.format(Locale.ROOT, "Resume after landing: median %s, max %s. Longest stall %.1f s",
@@ -99,7 +114,8 @@ public final class RunSummary {
         m.put("course", course); m.put("touched", touched); m.put("chosen", chosen.toString()); m.put("rejected", rejected.toString());
         m.put("replans", replans); m.put("jumps", jumps); m.put("mantles", mantles); m.put("drops", drops);
         m.put("misses", misses); m.put("fall", fall); m.put("resumeMedian", pct(resume, 50)); m.put("resumeMax", pct(resume, 100));
-        m.put("longestStall", longestStall); m.put("costP95", pct(cost, 95)); m.put("costPeak", pct(cost, 100)); m.put("searches", cost.size());
+        m.put("longestStall", longestStall); m.put("transOk", transOk); m.put("transTried", transTried);
+        m.put("airJumps", airJumps); m.put("rimSlides", rimSlides); m.put("gripSwings", gripSwings); m.put("costP95", pct(cost, 95)); m.put("costPeak", pct(cost, 100)); m.put("searches", cost.size());
         return m;
     }
 

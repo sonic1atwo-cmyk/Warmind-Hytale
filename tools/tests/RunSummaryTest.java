@@ -51,6 +51,23 @@ public class RunSummaryTest {
         check("route actually taken is reported", all.contains("Took: the jump"));
         check("fields for analyze.py", f.get("replans").equals(1) && f.get("misses").equals(1) && f.get("searches").equals(3));
         check("events after test_end are ignored", r.on("jump", kv()) == null && r.fields().get("jumps").equals(1));
+        // M2 hard gates and transitions
+        RunSummary c = new RunSummary("chain", null);
+        c.on("test_start", kv("course", "chain"));
+        c.on("jump", kv()); c.on("jump_end", kv()); c.on("jump", kv()); c.on("jump_end", kv());
+        c.on("transition", kv("kind", "JUMP_JUMP", "ok", true));
+        c.on("transition", kv("kind", "LADDER_JUMP", "ok", false, "reason", "low_ceiling"));
+        List<String> cl = c.on("test_end", kv("course", "chain", "result", "PASS", "elapsed", 9.0));
+        String ca = String.join("\n", cl);
+        check("transitions counted with failure reasons", ca.contains("Transitions: 1/2 ok") && ca.contains("LADDER_JUMP:low_ceiling=1"));
+        check("clean run has no hard-gate line", !ca.contains("HARD GATE"));
+        RunSummary bad = new RunSummary("chain", null);
+        bad.on("test_start", kv("course", "chain"));
+        bad.on("jump", kv()); bad.on("jump", kv());
+        bad.on("mantle_start", kv()); bad.on("rim_slide", kv()); bad.on("mantle_attack", kv()); bad.on("mantle_end", kv("reason", "landed"));
+        bad.on("mantle_attack", kv());
+        String ba = String.join("\n", bad.on("test_end", kv("course", "chain", "result", "PASS", "elapsed", 9.0)));
+        check("mid-air jump, rim slide and grip swing all flagged: " + ba, ba.contains("HARD GATE FAIL: 1 mid-air jumps, 1 rim slides, 1 swings while gripping"));
         RunSummary empty = new RunSummary("fork", null);
         empty.on("test_start", kv("course", "fork"));
         List<String> e = empty.on("test_end", kv("course", "fork", "result", "FAIL", "elapsed", 35));
