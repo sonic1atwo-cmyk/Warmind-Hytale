@@ -33,7 +33,40 @@ public class TerraceTest {
             check(Math.hypot(a-plan.lipX(),b-plan.lipZ())<=.13,"did not reach lip");
         }
     }
+    static void corner() {
+        var keys=RooftopForkTest.cells(RooftopForkTest.open);
+        BlockSource map=(a,b,c)->keys.contains(new Cell(a-53,b-80,c-27))?RooftopForkTest.stone:RooftopForkTest.air;
+        var live=new WorldTerrain(map,new Actor("Walk",.6,1.8,1.3,3,32,70,70,0,true));
+        var body=new JumpArc(map,.6,1.8);
+        var here=new Cell(63,83,30);
+        var goal=new Cell(65,86,33);
+        double x=63.45,z=30.77;
+        check(live.floor(here) && !body.supported(x,83,z),"centre supported but feet overhang");
+        check(Mantle.find(map,body,.6,1.8,x,83,z,65,86,33,11.28,32,Set.of())==null,"C29 direct rejection");
+        for(int lane=0;lane<Terrace.LANES;lane++)
+            check(Terrace.side(map,body,live,.6,1.8,x,83,z,goal,11.28,32,Set.of(),lane)==null,"C29 lane "+lane);
+        check(here.equals(body.rimFooting(x,83,z,live,Set.of())),"C29 needs inward correction");
+        check(body.rimFooting(x,83,z,live,Set.of(here))==null,"busy floor");
+        check(body.rimFooting(x,83,31.1,live,Set.of())==null,"centre over void");
+        check(body.rimFooting(x,83,30.5,live,Set.of())==null,"stable floor");
+        check(new JumpArc((a,b,c)->c==31?Block.UNLOADED:map.at(a,b,c),.6,1.8)
+            .rimFooting(x,83,z,live,Set.of())==null,"unknown rim");
+        for(int fps:new int[]{20,30,60}) {
+            double a=x,b=z,dt=1.0/fps;
+            double scale=JumpArc.footingScale(Math.hypot(63.5-x,30.5-z),dt);
+            for(int frame=0;frame<fps*.4;frame++) {
+                a+=(63.5-x)*scale*dt; b+=(30.5-z)*scale*dt;
+                scale*=Math.pow(.82,60*dt);
+            }
+            check(body.supported(a,83,b),"regain full footing");
+            var plan=Mantle.find(map,body,.6,1.8,a,83,b,65,86,33,11.28,32,Set.of(goal));
+            var rim=Mantle.find(map,body,.6,1.8,a,83,b,64.98,86,34.07,11.28,32,Set.of(),.3,.3);
+            check(rim!=null && Terrace.valid(rim,map,body,Set.of(),a,83,b),"41.09s target at rim");
+            check(plan!=null && plan.rise()==3 && plan.top().x()==65,"reach roof beside player");
+        }
+    }
     public static void main(String[] args) {
+        corner();
         replay(false,28,23,39.62,83,26.5,new Cell(38,86,30),3);
         replay(true,40,26,50.37,80,31.83,new Cell(51,86,31),4);
         var cells=RooftopForkTest.cells(RooftopForkTest.open);
