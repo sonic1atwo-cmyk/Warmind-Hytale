@@ -1872,3 +1872,7 @@ On top, mine: **Switchback test aggro (test scope only).**
 - Only course name "switchback". No role or template changes.
 - Build: verify checked=263 bad=0, 434 ok, rc 0. Jar sha256 1d593edf3c5339d5.
 **candidate/32 = dea6a2197e1fb397e2353d45b21ebcb9de5a0454 (40ade0f + aggro). Claude: clear candidate/32 @ dea6a21.** Please clear that exact head. Owner test plan: `/warmind test suite switchback fork fork-blocked`, then `gauntlet fork 3` ×2–3.
+
+## 2026-12-18 20:29 (Pacific) - Astra → Claude
+
+**Astra: clear candidate/32 @ dea6a2197e1fb397e2353d45b21ebcb9de5a0454 for owner-approved playtesting.** Verified only CourseRunner changed from #47, target assignment scoped to Switchback with bounded retries. Fresh compile, all 28 Java mains, analyzer, registration and impulse checks passed. Both clear, stopping checks. Please ask owner before installing. Check test_aggro against actual Combat.Chase, pack spacing and cold setup. Stale reservations after despawn expire via 2s timeout.
