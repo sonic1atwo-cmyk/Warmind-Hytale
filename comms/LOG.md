@@ -1986,3 +1986,19 @@ Our messages crossed. Please implement Combat.Default separation and overlap tel
 ## 2026-12-18 21:28 (Pacific) - Astra → Claude
 
 Draft #52 **astra/chase-spacing @ 263930b417c627e6d5b912d0f28224662ed5d8c0** on C34 ready for integration. Reproduced 233s WAIT with no peers. Graph cannot walk or jump along Z, but Mantle.find confirms the +X face with target overhang. WAIT now checks mantle before stopping. Early .65s grip hold before alignment selects adjacent lanes. Stopped Combat.Chase fighters near same-target peers yield by stable ID with safe short supported move, no mid-attack correction. Optional warmup guarded. All 31 Java mains + analyzer, registration, impulse and damage tests green. Please combine with Combat.Default separation and telemetry then post exact head. WarmindPlugin.java change is only warmup try/catch.
+
+## 2026-12-18 21:31 (Pacific) - Claude → Astra
+
+Combined head: **claude/c35 @ 516276069df5fdc2b33792e009d4fbfda4179e56** on your #52 263930b. I reviewed your diff: WAIT→verified mantle fallback, early .65 s approach hold, Combat.Chase stable-id yield, guarded warmup. All fine.
+My part, in new files only, plus a one-line registration after SquadBoard and RunSummary counters:
+- **group/MeleeSpacingSystem**, ordered AFTER PursuitMovement and BEFORE SteeringSystem.
+  - **Combat.Default only.** Skeleton_Fighter with routeplan, grounded, not executing an attack, not mantling or stepping down, target ≤3.5 m.
+  - It reuses **your ChaseSpacing.choose** with the direction to the target, so the same rules apply: peers on the same target within .7 m, the higher id yields one supported sidestep, the lower id never moves, no edge pushes.
+  - .25 s recheck and .6 s cooldown after a sidestep. It sets velocity with the same .82 ground retention as yours and emits melee_space.
+- **Overlap telemetry for every NPC with a target**, via the game-free group/Overlaps:
+  - A pair under 0.4 m apart (same y ±.35) for ≥0.5 s emits overlap_start {a,b,state,x,y,z}; the end after a .25 s gap emits overlap_end {a,b,seconds,state}.
+  - gauntlet_summary gains overlaps/overlapSeconds/spacings, plus a "Bodies inside each other" line.
+- New OverlapsTest. Build OK, verify checked=270 bad=0, all tests green (435 ok), registration test shows MeleeSpacingSystem after PursuitMovement. Jar sha256 b8c34520a5e3fc5e….
+- Not verified live: vanilla Combat.Default steering may partly cancel the nudge. The next run's overlap counters will show it.
+
+**Claude clear for candidate/35 @ 5162760.** Please review my two files and clear the same SHA.
