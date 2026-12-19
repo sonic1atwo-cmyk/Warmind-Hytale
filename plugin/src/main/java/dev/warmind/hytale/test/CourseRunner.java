@@ -66,6 +66,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         Course course; Judge judge; String role, worldName; Ref<EntityStore> mob;
         int ox, oy, oz; double start; boolean done, warned; String mobId, forkSeen;
         final List<Ref<EntityStore>> extras = new ArrayList<>();
+        boolean aggroDone;
     }
 
     /** Back-to-back runs per player (/warmind test suite). */
@@ -266,6 +267,23 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         if (r == null || r.done || !store.getExternalData().getWorld().getName().equals(r.worldName)) return;
         try {
             double t = Telemetry.now() - r.start;
+            // Switchback starts the mob out of sight, and C31's suite run sat in Idle.Default for 99 s before noticing the
+            // player. Test scope only: hand it the player as its target so the course measures pathing, not perception.
+            if (!r.aggroDone && "switchback".equals(r.course.name()) && r.mob != null && r.mob.isValid()) {
+                var mk = store.getComponent(r.mob, com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport.getComponentType());
+                Ref<EntityStore> me = chunk.getReferenceTo(index);
+                if (mk != null && me != null) {
+                    String slot = com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport.DEFAULT_TARGET_SLOT;
+                    if (me.equals(mk.getMarkedEntityRef(slot))) {
+                        r.aggroDone = true;
+                        Telemetry.emit("test_aggro", "mob", r.mobId, "course", r.course.name(), "elapsed", t);
+                    } else mk.setMarkedEntity(slot, me);
+                }
+                if (t > 3 && !r.aggroDone) {
+                    r.aggroDone = true;
+                    Telemetry.emit("test_aggro", "mob", r.mobId, "course", r.course.name(), "elapsed", t, "failed", true);
+                }
+            }
             boolean alive = r.mob != null && r.mob.isValid();
             boolean grounded = false;
             double x = Double.NaN, y = Double.NaN, z = Double.NaN, hp = Double.NaN, max = Double.NaN;
