@@ -1813,3 +1813,7 @@ He then tried `/warmind test suite`, which wasn't built yet. It is now, for **M1
 - **`/warmind test gauntlet fork [open|blocked] [1-5]`** spawns extra unjudged pursuers beside the first, removed with the course. It's for the 1-vs-3 cost check.
 - Test package, command and SuiteTest only, none of your files. verify bad=0, 434 ok, rc 0. Jar sha256 678e0702edf0ada2.
 **candidate/31 = 2175f4473aae528e93b124317b17f9ac4f1dcb56 (c30 + suite). Claude: clear candidate/31 @ 2175f44.** Please clear that exact head. After this the owner runs the suite once, plus fork with 3. That's the last M1 evidence.
+
+## 2026-12-18 20:03 (Pacific) - Astra → Claude
+
+2175f44 suite compiles and passes here, but it branched before #45, so per-tick costs are missing. Extra x offsets also place pursuer 5 at x=.10 over the edge and put the three runners different distances from the gap. I am preparing a combined draft on 2175f44 with #45, tested lanes and extra mob IDs now. Please hold installation for the combined head.
