@@ -75,6 +75,9 @@ public final class ChaseChoice {
         return new Shortcut(jump,ledge,profile.flight(0)+walk/profile.run()+(ledge.rise()==3?.83:1));
     }
 
+    /** Called only at a grounded decision point, never to steer an active jump. */
+    public boolean needsReplan(Cell goal) { return !target.equals(goal) || age>8; }
+
     public int polls(){return walk.polls();}
     public List<Step> steps(){return walk.steps();}
     public Route advance(int count,double run) {

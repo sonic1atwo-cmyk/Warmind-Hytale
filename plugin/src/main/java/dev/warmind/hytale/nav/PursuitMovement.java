@@ -472,7 +472,12 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                Math.abs(q.y-t.terrace.target().y())>.5))) t.terrace=null;
             if(planning && t.terrace==null && (t.choice!=null || (t.scanWait<=0 && q.y-p.y>=2.8 && q.y-p.y<=4.2 && distance>=4 && distance<=15))) {
                 Cell here=new Cell(x,y,z), goal=new Cell((int)Math.floor(q.x),(int)Math.floor(q.y+.01),(int)Math.floor(q.z));
-                if(t.choice!=null && (!goal.equals(t.choice.target) || t.choice.age>8)) t.choice=null;
+                if(t.choice!=null && t.choice.needsReplan(goal)) {
+                    Telemetry.emit("route_invalidated","id",id(chunk,i,ref),"tick",world.getTick(),
+                        "reason",goal.equals(t.choice.target)?"expired":"target_moved",
+                        "from",t.choice.target.toString(),"to",goal.toString());
+                    t.choice=null;
+                }
                 var live=new WorldTerrain(blocks,Actor.of(ref,store));
                 var input=SquadBoard.inputFor(ref,store).orElse(null);
                 Set<Cell> busy=input==null?Set.of():input.occupied();
@@ -480,6 +485,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     var budget=choiceBudgets.computeIfAbsent(world,key->new ChoiceBudget());
                     if(budget.claim(world.getTick(),t.choice==null)) {
                         long begin=System.nanoTime();
+                        int nodes=0;
                         boolean initial=t.choice==null;
                         if(initial) {
                             t.choice=ChaseChoice.begin(blocks,live,here,goal,width,height,profile,travel,
@@ -492,9 +498,11 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             long limit=ChoiceBudget.SLICE;
                             for(int count=0;!initial && count<16 && System.nanoTime()-begin<limit;count++)
                                 if(t.choice.advance(1,run)!=ChaseChoice.Route.SEARCH) break;
-                            Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",elapsed(budget,begin)/1000.0,
-                                "nodes",t.choice.polls()-before);
-                        } else elapsed(budget,begin);
+                            nodes=t.choice.polls()-before;
+                        }
+                        long cost=elapsed(budget,begin);
+                        Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",cost/1000.0,
+                            "nodes",nodes,"tick",world.getTick(),"phase",!initial?"search":t.choice==null?"skip":"setup");
                     } else if(t.choice==null) {
                         t.scanWait=.10;
                     }
@@ -600,7 +608,9 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                             Telemetry.emit("terrace_reject","id",id(chunk,i,ref),"reason","no_clear_approach_or_exit",
                                 "rise",finish.y()-y,"target",finish.toString(),"lanes",paired+Terrace.LANES);
                         }
-                        Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",elapsed(budget,started)/1000.0,"nodes",1);
+                        long cost=elapsed(budget,started);
+                        Telemetry.emit("route_cost","id",id(chunk,i,ref),"us",cost/1000.0,"nodes",1,
+                            "tick",world.getTick(),"phase","terrace");
                         if(t.terrace!=null) {
                             t.terraceTime=6;
                             Telemetry.emit("route_choice","id",id(chunk,i,ref),"chosen","TERRACE","rejected","MANTLE:no_direct_path",
