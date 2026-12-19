@@ -297,7 +297,11 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                 EntityStatValue h = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
                 if (h != null) { hp = h.get(); max = h.getMax(); }
             }
-            Course.Verdict v = r.judge.judge(new Course.Sample(t, alive, grounded, x, y, z, hp, max));
+            Course.Sample sample = new Course.Sample(t, alive, grounded, x, y, z, hp, max);
+            TransformComponent owner = r.extras.isEmpty() ? null : chunk.getComponent(index, TransformComponent.getComponentType());
+            Vector3d target = owner == null ? null : owner.getPosition();
+            Course.Verdict v = target == null ? r.judge.judge(sample)
+                    : r.judge.judge(sample, target.x - r.ox, target.y - r.oy, target.z - r.oz);
             // Rooftop fork (MOBILITY.md M1): report the route the mob actually touched, once per change.
             String forkPoint=r.judge.forkRoute();
             if(forkPoint!=null && !forkPoint.equals(r.forkSeen)) {

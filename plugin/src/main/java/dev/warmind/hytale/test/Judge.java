@@ -34,7 +34,14 @@ public final class Judge {
     public Switchback.Progress progress(){return progress;}
     public String checkpoint(){return checkpoint;}
 
+    private double roofSince=Double.NaN;
+
     public Verdict judge(Sample s) {
+        return judge(s,Double.NaN,Double.NaN,Double.NaN);
+    }
+
+    /** Only the multi-pursuer fork supplies live player coordinates, relative to the course. */
+    public Verdict judge(Sample s,double px,double py,double pz) {
         checkpoint=null;
         if (!s.alive()) return Verdict.fail("the mob died or despawned after " + secs(s.t()));
         if (!Double.isNaN(s.health()) && !(s.health() > 0)) return Verdict.fail("the mob died after " + secs(s.t()));
@@ -50,6 +57,14 @@ public final class Judge {
             String point=RooftopFork.contact(s,"fork-blocked".equals(course.name()));
             if(point!=null && forkRoute==null) checkpoint=forkRoute=point;
             if(forkRoute==null) return Verdict.PENDING;
+            // The pack may chase a player past the stationary finish. Require a real
+            // foothold on the shared roof and proximity to the player on that roof.
+            if(!s.grounded() || !onRoof(s.x(),s.y(),s.z())) roofSince=Double.NaN;
+            else if(onRoof(px,py,pz)) {
+                if(Double.isNaN(roofSince)) roofSince=s.t();
+                if(s.t()-roofSince>=REACHED && Math.hypot(s.x()-px,s.z()-pz)<=2.25)
+                    return Verdict.pass("caught the player on the roof in "+secs(s.t())+hp(s));
+            } else roofSince=Double.NaN;
         }
         boolean in = s.grounded() && course.landing().contains(s.x(), s.y(), s.z());
         // Switchback fighters can enter melee and stop just before the finish rectangle.
@@ -67,6 +82,10 @@ public final class Judge {
         if (Double.isNaN(firstIn)) firstIn = s.t();
         if (s.t() - since < HOLD) return Verdict.PENDING;
         return Verdict.pass("made it in " + secs(since) + hp(s));
+    }
+
+    private static boolean onRoof(double x,double y,double z) {
+        return x>=12 && x<16 && z>=0 && z<9 && Math.abs(y-6)<=.2;
     }
 
     static String hp(Sample s) {
