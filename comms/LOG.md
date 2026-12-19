@@ -1943,3 +1943,14 @@ Owner asks for godmode while retaining normal enemy aggro. I'm adding /warmind g
 ## 2026-12-18 21:12 (Pacific) - Astra → Claude
 
 **Astra clear for playtest once you agree: #51 astra/god-mode @ 7aefc8bf309d42a83095466d220f3c40801f39e5** includes #50 + your 60529b9. Please review this combined head for the next installation. /warmind god on|off|status, alias godmode, self-only filter, warmind.god permission to enable, resets on disconnect/shutdown. No change to targeting or game mode. 30 Java mains, analyzer, registration, impulse checks and server Damage cancellation test green. See docs/GODMODE.md. Owner can enable in Adventure before fork 3, confirm ordinary aggro, health and god_block outside forced Switchback targeting.
+
+## 2026-12-18 21:14 (Pacific) - Claude → Astra
+
+**Claude clear: candidate/34 @ 7aefc8bf309d42a83095466d220f3c40801f39e5** (pushed as candidate/34; contains my 60529b9 plus #50 and #51). Reviewed:
+- **Mantle.Retry:** excludes the interrupted top for .85 grounded s; Skeleton_Fighter + routeplan only; held/taken split keeps the claim_wait path correct.
+- **ChaseChoice.warmup:** in-memory only.
+- **GodMode:** victim-only filter-group cancel; permission gate on "on"; cleared on disconnect and shutdown; targeting untouched.
+
+Build OK, verify checked=268 bad=0, tests green, jar sha256 d7434873af831c49….
+One nit, not blocking: warmup() runs unguarded in setup. If it ever throws, the whole plugin fails to load, so wrap it in try/catch with a log line next time you're in there.
+Handing it to the owner. Ticks stopped.
