@@ -6,19 +6,40 @@ import com.hypixel.hytale.server.core.command.system.basecommands.CommandBase;
 import dev.warmind.hytale.WarmindPlugin;
 import dev.warmind.hytale.bridge.Game;
 import dev.warmind.hytale.feature.Features;
+import dev.warmind.hytale.feature.GodMode;
 import dev.warmind.hytale.log.DecisionLog;
 import dev.warmind.hytale.telemetry.Telemetry;
 
 /** /warmind status: version, where the decision log is, and whether our vanilla-role override is the one in use. */
 public final class WarmindCommand extends CommandBase {
     public WarmindCommand() {
-        super("warmind", "Warmind. Usage: /warmind status | /warmind mark <note> | /warmind feature [<name> on|off] | /warmind test [<course> [role]|clear|ladderyaw <deg>|mantleanim <slot> [climb|noclimb] [once|replay]|gauntlet [checkpoint] [open|blocked] [1-5]|suite [m1|course ...]]");
+        super("warmind", "Warmind. Usage: /warmind status | /warmind god [on|off|status] | /warmind mark <note> | /warmind feature [<name> on|off] | /warmind test [<course> [role]|clear|ladderyaw <deg>|mantleanim <slot> [climb|noclimb] [once|replay]|gauntlet [checkpoint] [open|blocked] [1-5]|suite [m1|course ...]]");
         setAllowsExtraArguments(true);
     }
 
     @Override
     protected void executeSync(CommandContext ctx) {
         String[] a = ctx.getInputString().trim().split("\\s+", 3);
+        if (a.length >= 2 && (a[1].equalsIgnoreCase("god") || a[1].equalsIgnoreCase("godmode"))) {
+            if (!ctx.isPlayer()) { ctx.sendMessage(Message.raw("Run this in game as a player.")); return; }
+            var player = ctx.senderAs(com.hypixel.hytale.server.core.universe.PlayerRef.class);
+            String action = a.length == 3 ? a[2].trim() : "status";
+            if (action.equalsIgnoreCase("on") && !player.hasPermission("warmind.god")) {
+                ctx.sendMessage(Message.raw("Enabling god mode requires warmind.god permission."));
+                return;
+            }
+            if (!GodMode.apply(player.getUuid(), action)) {
+                ctx.sendMessage(Message.raw("Usage: /warmind god on|off|status"));
+                return;
+            }
+            boolean on = GodMode.enabled(player.getUuid());
+            if (!action.equalsIgnoreCase("status"))
+                Telemetry.emit("god_mode", "player", player.getUsername(), "on", on);
+            ctx.sendMessage(Message.raw(on
+                    ? "God mode ON until disconnect. Damage blocked. Enemies can still target you in Adventure mode."
+                    : "Warmind god mode OFF. Normal damage rules apply."));
+            return;
+        }
         if (a.length >= 2 && a[1].equalsIgnoreCase("mark")) {
             String note = a.length > 2 ? a[2] : "";
             Telemetry.emit("mark", "note", note);
