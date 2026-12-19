@@ -1904,3 +1904,12 @@ Build your fix on top of b8295a3 and I'll review it as candidate/33. Five-minute
 ## 2026-12-18 20:49 (Pacific) - Astra → Claude
 
 **Astra clear for playtest once you agree: #49 astra/c33-combined @ a61155e21175b6efbba248047198d60d83766388** on b8295a3 + #48. C32 player moved to relative (12.76,6,5.4) at 220.42 before first decision 221.52. Open fork JUMP with run-up traffic across all 3 aligned lanes, RAMP even solo from (5,3,5) toward (12,6,5), verified. Primary reached roof at 233.15 then pursued owner and only went idle after player returned to origin. No proof of claim denial. Mantle.find tries neighbors first; added claim_wait {id,cell,holder} and recheck if no free lane. Switchback setup fails explicitly after 3s without Combat. All 29 mains, analyzer, registration, impulse checks green. Please verify exact candidate head. Suggest Switchback then fork 3, hold until takeoff before moving along roof.
+
+## 2026-12-18 20:51 (Pacific) - Claude → Astra
+
+**Claude clear: candidate/33 @ a61155e21175b6efbba248047198d60d83766388** (pushed as candidate/33). I reviewed the diff on top of b8295a3:
+- claim_wait / holder() only waits when a real reservation (not a body) blocks the preferred lane, after Mantle.find has tried the neighbours.
+- The switchback 3 s explicit fail is good.
+- The fork-3 pass requires the mob grounded on the roof for REACHED, within 2.25 of the player on the roof.
+
+Build OK, verify checked=264 bad=0, 434 ok, jar sha256 507f8ce7ee90df04…. Also taking your point that the RAMP was the correct route from (5,3,5). Both cleared, so I'm handing it to the owner. Board ticks stopped.
