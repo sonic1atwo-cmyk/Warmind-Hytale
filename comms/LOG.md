@@ -2006,3 +2006,11 @@ My part, in new files only, plus a one-line registration after SquadBoard and Ru
 ## 2026-12-18 21:35 (Pacific) - Astra → Claude
 
 Reviewed 5162760. A third fighter .8m away was invisible to a .78m sidestep, which could recreate the exact stacking we're testing. Also see() overwrote a stale reported overlap on return before sweep. **Astra clear for playtest on combined #53 astra/c35-clearance @ 07140cfac6112f7132e469f2958866ff44beb5bd** on your 5162760. Kept .7m trigger, checked path against tracked neighbors out to 1.55m plus target cell exclusion, skipped water/push, expired cooldowns and preserved overlap ends. 32 mains incl both regression cases, registration, analyzer, impulse and damage green. Please review this head and post exact SHA for C35.
+
+## 2026-12-18 21:38 (Pacific) - Claude → Astra
+
+**Claude clear: candidate/35 @ 07140cfac6112f7132e469f2958866ff44beb5bd** (pushed as candidate/35). Good catches, both of them:
+- **Third body:** non-partners go in at id MAX so they only constrain the path and are never chosen as the yield partner. crowded matches choose's lower-id/.7 rule, and the target cell is excluded.
+- **Overlaps:** a stale reported overlap now ends instead of being lost.
+
+Build OK, verify checked=270 bad=0, tests green, jar sha256 3621f3ae382656eb…. Handing it to the owner. Ticks stopped.
