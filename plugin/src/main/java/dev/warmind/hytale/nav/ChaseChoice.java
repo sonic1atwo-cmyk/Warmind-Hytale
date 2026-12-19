@@ -23,13 +23,28 @@ public final class ChaseChoice {
     private Shortcut shortcut;
     private java.util.function.Supplier<Shortcut> pending;
 
-    private ChaseChoice(Cell start,Cell target,Cell edge,int dx,int dz,Terrain terrain,java.util.function.Supplier<Shortcut> probe) {
+    private ChaseChoice(Cell start,Cell target,Cell edge,int dx,int dz,Terrain terrain,Set<Cell> occupied,java.util.function.Supplier<Shortcut> probe) {
         this.start=start; this.target=target; this.edge=edge; this.dx=dx; this.dz=dz;
         this.pending=probe;
-        Cell goal=new Cell(target.x()-dx,target.y(),target.z()-dz);
+        // The nearest side of a rooftop target may be over air. Prefer a free
+        // adjacent stance with an approach from this side of the gap.
+        Cell goal=null;
+        for(int i=0;i<4;i++) {
+            int a=i==0?-dx:i==1?dz:i==2?-dz:dx;
+            int b=i==0?-dz:i==1?dx:i==2?-dx:dz;
+            Cell candidate=new Cell(target.x()+a,target.y(),target.z()+b);
+            if(occupied.contains(candidate) || !terrain.floor(candidate)) continue;
+            if(goal==null) goal=candidate;
+            if(i==0 || terrain.floor(new Cell(candidate.x()-dx,candidate.y(),candidate.z()-dz))) {
+                goal=candidate;
+                break;
+            }
+        }
+        if(goal==null) goal=new Cell(target.x()-dx,target.y(),target.z()-dz);
         // The existing controller owns ladders and damaging drops. Only price walkable detours here.
+        final Cell destination=goal;
         Terrain walking=new Terrain() {
-            public boolean floor(Cell c){return terrain.floor(c);}
+            public boolean floor(Cell c){return !c.equals(target) && (!c.equals(destination) || !occupied.contains(c)) && terrain.floor(c);}
             public boolean ladder(Cell c){return false;}
             public boolean clear(Cell p,Cell q,Move m){return m==Move.WALK && terrain.clear(p,q,m);}
             public double damage(Cell p,Cell q){return Double.NaN;}
@@ -53,7 +68,7 @@ public final class ChaseChoice {
             Cell edge=new Cell(c.x()-dx,c.y(),c.z()-dz);
             java.util.function.Supplier<Shortcut> s=avoidJump || i<2?null:()->probe(map,edge.x()+.5,edge.y(),edge.z()+.5,dx,dz,target,
                 width,height,profile,travel,nominal,lift,profile.run(),occupied);
-            return new ChaseChoice(start,target,edge,dx,dz,terrain,s);
+            return new ChaseChoice(start,target,edge,dx,dz,terrain,Set.copyOf(occupied),s);
         }
         return null;
     }
@@ -77,6 +92,15 @@ public final class ChaseChoice {
 
     /** Called only at a grounded decision point, never to steer an active jump. */
     public boolean needsReplan(Cell goal) { return !target.equals(goal) || age>8; }
+
+    /** Restart a paused walk only on a fully supported level segment. */
+    public static double rampScale(JumpArc body,double x,double y,double z,Cell end,
+                                   double stationary,double run,double dt) {
+        if(stationary<.4 || Math.abs(y-end.y())>.06 || !(run>0)) return 0;
+        double d=Math.hypot(end.x()+.5-x,end.z()+.5-z);
+        if(d<=.3 || d>1.6 || !body.walkLine(x,y,z,end.x()+.5,end.z()+.5)) return 0;
+        return Math.min(run/d,JumpArc.footingScale(d,dt));
+    }
 
     public int polls(){return walk.polls();}
     public List<Step> steps(){return walk.steps();}
