@@ -81,6 +81,7 @@ public final class MeleeSpacingSystem extends EntityTickingSystem<EntityStore> {
             // Overlap telemetry: the lower id of each pair reports it, every NPC with a target counts.
             double now = Telemetry.now();
             Overlaps table = overlaps.computeIfAbsent(worldName, k -> new Overlaps());
+            boolean crowded = false;
             var near = new ArrayList<ChaseSpacing.Peer>();
             for (var e : snaps.entrySet()) {
                 Snap o = e.getValue();
@@ -92,8 +93,11 @@ public final class MeleeSpacingSystem extends EntityTickingSystem<EntityStore> {
                     if (ev != null) Telemetry.emit("overlap_start", "a", Long.toHexString(id), "b", Long.toHexString(o.id),
                             "state", ev.state(), "x", p.x, "y", p.y, "z", p.z);
                 }
-                if (d < .7 && target.equals(o.target) && "Combat.Default".equals(o.state))
-                    near.add(new ChaseSpacing.Peer(o.id, o.x, o.z));
+                // Trigger only for melee partners. Check the whole sidestep against
+                // other bodies too, including a third fighter just beyond .7 m.
+                boolean partner = target.equals(o.target) && "Combat.Default".equals(o.state);
+                if (partner && d < .7 && o.id < id) crowded = true;
+                if (d < 1.55) near.add(new ChaseSpacing.Peer(partner ? o.id : Long.MAX_VALUE, o.x, o.z));
             }
             Long last = swept.get(worldName);
             if (last == null || tick - last >= 5) {
@@ -101,11 +105,12 @@ public final class MeleeSpacingSystem extends EntityTickingSystem<EntityStore> {
                 for (var ev : table.sweep(now))
                     Telemetry.emit("overlap_end", "a", Long.toHexString(ev.pair().a()), "b", Long.toHexString(ev.pair().b()),
                             "seconds", ev.seconds(), "state", ev.state());
-                if (snaps.size() > 64) snaps.values().removeIf(s -> s.world.equals(worldName) && tick - s.tick > 40);
+                snaps.values().removeIf(s -> s.world.equals(worldName) && tick - s.tick > 40);
+                cooldown.values().removeIf(until -> until <= now);
             }
 
             // Separation, Combat.Default only (Combat.Chase belongs to PursuitMovement).
-            if (!Features.enabled(Features.ROUTE_PLAN) || !"Combat.Default".equals(stateName) || near.isEmpty()) return;
+            if (!Features.enabled(Features.ROUTE_PLAN) || !"Combat.Default".equals(stateName) || !crowded) return;
             var npc = chunk.getComponent(i, NPCComponent.getComponentType());
             if (npc == null || !"Skeleton_Fighter".equals(npc.getRoleName())) return;
             if (PursuitMovement.mantling(ref) || PursuitMovement.steppingDown(ref)) return;
@@ -113,7 +118,7 @@ public final class MeleeSpacingSystem extends EntityTickingSystem<EntityStore> {
             if (until != null && now < until) return;
             var role = npc.getRole();
             if (role == null || !(role.getActiveMotionController() instanceof MotionControllerWalk mc)) return;
-            if (!mc.onGround() || mc.getCombinedExternalVelocityLength() >= .1 || !(dt > 0 && dt < .25)) return;
+            if (!mc.onGround() || mc.isForcePushed() || mc.inWater() || mc.getCombinedExternalVelocityLength() >= .1 || !(dt > 0 && dt < .25)) return;
             var combat = chunk.getComponent(i, CombatSupport.getComponentType());
             if (combat != null && combat.isExecutingAttack()) return;
             var other = store.getComponent(target, TransformComponent.getComponentType());
@@ -126,7 +131,8 @@ public final class MeleeSpacingSystem extends EntityTickingSystem<EntityStore> {
             var blocks = new Blocks(world);
             var body = new JumpArc(blocks, actor.width(), actor.height());
             var shift = ChaseSpacing.choose(new ChaseSpacing.Peer(id, p.x, p.z), p.y, (q.x - p.x) / dist, (q.z - p.z) / dist,
-                    near, body, new WorldTerrain(blocks, actor), Set.of());
+                    near, body, new WorldTerrain(blocks, actor), Set.of(new dev.warmind.hytale.nav.VerticalRoute.Cell(
+                        (int)Math.floor(q.x), (int)Math.floor(q.y+.01), (int)Math.floor(q.z))));
             if (shift == null) return;
             double scale = JumpArc.footingScale(Math.hypot(shift.x(), shift.z()), dt);
             mc.setVelocity(new Vector3d(shift.x() * scale, 0, shift.z() * scale), nudge(), false);

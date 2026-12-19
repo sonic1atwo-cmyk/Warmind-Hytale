@@ -23,6 +23,7 @@ public final class Overlaps {
     public record Event(Pair pair, String kind, double seconds, String state) {}
 
     private static final class Open { double since, last; String state; boolean reported; }
+    private final List<Event> ended = new ArrayList<>();
     private final Map<Pair, Open> open = new HashMap<>();
 
     /** Record that a and b are overlapping now. Returns a "start" event once the overlap has lasted MIN seconds. */
@@ -30,7 +31,7 @@ public final class Overlaps {
         Pair p = Pair.of(a, b);
         Open o = open.get(p);
         if (o == null || now - o.last > GAP) {
-            if (o != null && o.reported) { /* stale; the sweep reports its end */ }
+            if (o != null && o.reported) ended.add(new Event(p, "end", o.last - o.since, o.state));
             o = new Open(); o.since = now; open.put(p, o);
         }
         o.last = now;
@@ -41,7 +42,8 @@ public final class Overlaps {
 
     /** Close pairs that separated. Only overlaps that were reported as started produce an "end". */
     public synchronized List<Event> sweep(double now) {
-        List<Event> out = new ArrayList<>();
+        List<Event> out = new ArrayList<>(ended);
+        ended.clear();
         var it = open.entrySet().iterator();
         while (it.hasNext()) {
             var e = it.next();
@@ -59,5 +61,5 @@ public final class Overlaps {
         return n;
     }
 
-    public synchronized void clear() { open.clear(); }
+    public synchronized void clear() { ended.clear(); open.clear(); }
 }
