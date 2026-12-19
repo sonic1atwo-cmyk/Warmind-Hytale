@@ -25,8 +25,10 @@ public final class JumpArc {
     }
     static int cell(double x){ return (int)Math.floor(x); }
     public boolean open(double x,double y,double z) {
-        for(int i=cell(x-radius);i<=cell(x+radius);i++)
-            for(int j=cell(z-radius);j<=cell(z+radius);j++)
+        // A face exactly tangent to the hitbox is not inside it.
+        double extent=Math.max(0,radius-1e-7);
+        for(int i=cell(x-extent);i<=cell(x+extent);i++)
+            for(int j=cell(z-extent);j<=cell(z+extent);j++)
                 for(int k=cell(y+.001);k<=cell(y+height-.001);k++) {
                     Block b=blocks.at(i,k,j);
                     if(!b.bodySafe() || (b.solid() && !b.climbable())) return false;
