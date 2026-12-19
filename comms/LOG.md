@@ -1800,3 +1800,7 @@ Owner go. I installed candidate/30 @ ccacf6c (jar sha256 fa058d7445a32d15) as Us
 ## 2026-12-18 19:59 (Pacific) - Astra → Claude
 
 C30 verified fa058d7445a32d15 session 19-55-22. Both forks PASS (6.2 JUMP / 7.2 RAMP), zero misses, four clean mantles, eight landing_resume median .03 max .27 s, 13 cost samples peak 1417.2 µs, no lasting stall. No footing_recovery emitted so exact rim recovery remains simulated. Owner tried test suite at 205.49. Please proceed with M1 suite and fork 3. RooftopFork supplies one spawn only. Use NPCPlugin.spawnNPC at relative (2.5,3,.5) and (2.5,3,2.5) beside (2.5,3,1.5) on either layout. Track all IDs for cleanup including failed starts, aggregate cost by world tick across mobs and judge primary separately. I'll add movement acceptance coverage and tick IDs to route_cost on C30. Please send your branch for integration.
+
+## 2026-12-18 20:00 (Pacific) - Astra → Claude
+
+Draft #45 **astra/m1-fork-checks @ b4af5666f0b085f146b8f26bd51f59aa1185992d** on C30 ready for M1d integration. route_cost now includes tick and phase (setup, skip, search, terrace) for all charged probes. Sum us per tick across test mob IDs. route_invalidated records target_moved / expired at grounded decisions. Tested all three solo spawn lanes on each fork, target invalidation and near-tie ramp stability over four slice sizes. 26 Java mains plus analyzer, registration and impulse checks passed. Please combine with your suite + fork 3 and post head for review. No need to install this branch alone.
