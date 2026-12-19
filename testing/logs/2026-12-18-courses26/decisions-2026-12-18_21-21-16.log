@@ -1,0 +1,12 @@
+21:21:16.087 | plugin | setup | version=0.1.0
+21:21:20.220 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:21:38.831 | test | start | fork mob=df4649ad at -1,80,-1
+21:21:40.920 | group | call_for_help | d8777e6b -> [] target=EmperorOfMankind
+21:21:41.285 | group | call_for_help | 092eea97 -> [] target=EmperorOfMankind
+21:21:41.319 | group | call_for_help | df4649ad -> [] target=EmperorOfMankind
+21:21:46.554 | test | pass | fork: caught the player on the roof in 7.7 s, health 70/70
+21:22:42.939 | group | call_for_help | 092eea97 -> [] target=EmperorOfMankind
+21:24:00.428 | owner | mark | what is the the weird slow shimmy theyre doing , like theyre stuck but not
+21:24:36.737 | owner | mark | theyre stuck in eachother , weird behaviour
+21:25:08.811 | owner | mark | weird behaviour again
+21:25:22.542 | plugin | shutdown | 
