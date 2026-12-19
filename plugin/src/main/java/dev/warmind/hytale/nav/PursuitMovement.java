@@ -47,7 +47,18 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
     public static boolean mantling(Ref<EntityStore> ref) { return gripping.contains(ref); }
 
     private static final class Track {
-        final Object token=new Object();
+        LandingClaims.Owner token;
+        Cell waitingFor;
+        String waitingOn;
+        boolean waitFor(LandingClaims table,Cell cell) {
+            String holder=table.holder(token,cell,System.nanoTime());
+            if(holder==null) return false;
+            if(!cell.equals(waitingFor) || !holder.equals(waitingOn))
+                Telemetry.emit("claim_wait","id",token.id(),"cell",cell.toString(),"holder",holder);
+            waitingFor=cell;
+            waitingOn=holder;
+            return true;
+        }
         Cell reserved;
         LandingClaims claims;
         boolean reserve(LandingClaims table,Cell cell) {
@@ -253,6 +264,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
             var p=transform.getPosition();
             var q=other.getPosition();
             Track t=tracks.computeIfAbsent(ref,k->new Track());
+            if(t.token==null) t.token=new LandingClaims.Owner(id(chunk,i,ref));
             t.target=target;
             double distance=Math.hypot(q.x-p.x,q.z-p.z);
             double dx=(q.x-p.x)/Math.max(distance,.001),dz=(q.z-p.z)/Math.max(distance,.001);
@@ -616,9 +628,22 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                 double halfX=footprint==null?0:footprint.width()*.5;
                 double halfZ=footprint==null?0:footprint.depth()*.5;
                 var reservations=landings.computeIfAbsent(world,key->new LandingClaims());
-                Set<Cell> taken=reservations.busy(t.token,input==null?Set.of():input.occupied(),System.nanoTime());
+                Set<Cell> bodies=input==null?Set.of():input.occupied();
+                Set<Cell> taken=reservations.busy(t.token,bodies,System.nanoTime());
                 var plan=Mantle.find(blocks,body,width,height,p.x,p.y,p.z,q.x,q.y,q.z,lift,g,
                     taken,halfX,halfZ);
+                // Mantle.find tries both adjacent lanes first. Only wait if a real
+                // reservation prevents the approach. Never launch the diagnostic plan.
+                if(plan==null && t.terrace==null && taken!=bodies && planning) {
+                    var preferred=Mantle.find(blocks,body,width,height,p.x,p.y,p.z,q.x,q.y,q.z,lift,g,
+                        Set.of(),halfX,halfZ);
+                    if(preferred!=null && t.waitFor(reservations,preferred.top())) {
+                        steering.clearTranslation();
+                        return;
+                    }
+                }
+                t.waitingFor=null;
+                t.waitingOn=null;
                 var pursued=planning && plan==null && t.terrace==null && t.probeWait<=0 && q.y-p.y>=2.9 && q.y-p.y<=8.1
                     ? store.getComponent(target,PlayerRef.getComponentType()) : null;
                 if(pursued!=null && NpcRecorder.BLOCKED.blockedOn(ref,"player:"+pursued.getUsername())) {
@@ -697,7 +722,7 @@ public final class PursuitMovement extends EntityTickingSystem<EntityStore> {
                     }
                     if(!t.reserve(reservations,plan.top())) {
                         steering.clearTranslation();
-                        t.mantleCooldown=.15;
+                        t.waitFor(reservations,plan.top());
                         return;
                     }
                     t.release(); t.mantle=plan; t.phase=Mantle.Phase.JUMP;

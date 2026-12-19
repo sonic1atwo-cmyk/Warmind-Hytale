@@ -267,6 +267,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         if (r == null || r.done || !store.getExternalData().getWorld().getName().equals(r.worldName)) return;
         try {
             double t = Telemetry.now() - r.start;
+            boolean activationFailed = false;
             // Switchback starts the mob out of sight, and C31's suite run sat in Idle.Default for 99 s before noticing the
             // player. Test scope only: hand it the player as its target so the course measures pathing, not perception.
             if (!r.aggroDone && "switchback".equals(r.course.name()) && r.mob != null && r.mob.isValid()) {
@@ -285,6 +286,7 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                     } else if (ss != null) ss.setState(r.mob, "Combat", "Chase", buffer);
                 }
                 if (t > 3 && !r.aggroDone) {
+                    activationFailed = true;
                     r.aggroDone = true;
                     Telemetry.emit("test_aggro", "mob", r.mobId, "course", r.course.name(), "elapsed", t, "failed", true);
                 }
@@ -302,7 +304,13 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
                 EntityStatValue h = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
                 if (h != null) { hp = h.get(); max = h.getMax(); }
             }
-            Course.Verdict v = r.judge.judge(new Course.Sample(t, alive, grounded, x, y, z, hp, max));
+            Course.Sample sample = new Course.Sample(t, alive, grounded, x, y, z, hp, max);
+            TransformComponent owner = r.extras.isEmpty() ? null : chunk.getComponent(index, TransformComponent.getComponentType());
+            Vector3d target = owner == null ? null : owner.getPosition();
+            Course.Verdict v = target == null ? r.judge.judge(sample)
+                    : r.judge.judge(sample, target.x - r.ox, target.y - r.oy, target.z - r.oz);
+            if (activationFailed && v.result() == Course.Result.PENDING)
+                v = Course.Verdict.fail("test setup failed to enter combat within 3 s");
             // Rooftop fork (MOBILITY.md M1): report the route the mob actually touched, once per change.
             String forkPoint=r.judge.forkRoute();
             if(forkPoint!=null && !forkPoint.equals(r.forkSeen)) {
