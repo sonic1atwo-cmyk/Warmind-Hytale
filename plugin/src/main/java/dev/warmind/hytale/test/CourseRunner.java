@@ -66,7 +66,9 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
         Course course; Judge judge; String role, worldName; Ref<EntityStore> mob;
         int ox, oy, oz; double start; boolean done, warned; String mobId, forkSeen;
         final List<Ref<EntityStore>> extras = new ArrayList<>();
-        boolean aggroDone;
+        boolean aggroDone, aggroFailed;
+        String aggroLost;
+        int reaggro;
     }
 
     /** Back-to-back runs per player (/warmind test suite). */
@@ -270,24 +272,32 @@ public final class CourseRunner extends EntityTickingSystem<EntityStore> {
             boolean activationFailed = false;
             // Switchback starts the mob out of sight, and C31's suite run sat in Idle.Default for 99 s before noticing the
             // player. Test scope only: hand it the player as its target so the course measures pathing, not perception.
-            if (!r.aggroDone && "switchback".equals(r.course.name()) && r.mob != null && r.mob.isValid()) {
+            // C33 live: the forced chase lasted 1.4 s, then the mob lost sight of the player (Search.Confused, then
+            // Idle.Default) and wandered for the rest of the 120 s. Hold the aggro for the whole course run.
+            if (!r.aggroFailed && "switchback".equals(r.course.name()) && r.mob != null && r.mob.isValid()) {
                 var mk = store.getComponent(r.mob, com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport.getComponentType());
                 Ref<EntityStore> me = chunk.getReferenceTo(index);
                 if (mk != null && me != null) {
                     String slot = com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport.DEFAULT_TARGET_SLOT;
                     if (!me.equals(mk.getMarkedEntityRef(slot))) mk.setMarkedEntity(slot, me);
-                    // C32 live: a marked target alone left the mob in Idle.Default for the whole 120 s. Also put its
-                    // state machine into the chase state it uses when it notices a player itself.
                     var ss = store.getComponent(r.mob, com.hypixel.hytale.server.npc.role.support.StateSupport.getComponentType());
                     String state = ss == null ? null : ss.getStateName();
                     if (state != null && state.startsWith("Combat")) {
-                        r.aggroDone = true;
-                        Telemetry.emit("test_aggro", "mob", r.mobId, "course", r.course.name(), "elapsed", t, "state", state);
-                    } else if (ss != null) ss.setState(r.mob, "Combat", "Chase", buffer);
+                        if (!r.aggroDone) {
+                            r.aggroDone = true;
+                            Telemetry.emit("test_aggro", "mob", r.mobId, "course", r.course.name(), "elapsed", t, "state", state);
+                        } else if (r.aggroLost != null) {
+                            Telemetry.emit("test_reaggro", "mob", r.mobId, "from", r.aggroLost, "count", r.reaggro, "elapsed", t);
+                        }
+                        r.aggroLost = null;
+                    } else if (ss != null) {
+                        if (r.aggroDone && r.aggroLost == null) { r.aggroLost = String.valueOf(state); r.reaggro++; }
+                        ss.setState(r.mob, "Combat", "Chase", buffer);
+                    }
                 }
                 if (t > 3 && !r.aggroDone) {
                     activationFailed = true;
-                    r.aggroDone = true;
+                    r.aggroFailed = true;
                     Telemetry.emit("test_aggro", "mob", r.mobId, "course", r.course.name(), "elapsed", t, "failed", true);
                 }
             }
