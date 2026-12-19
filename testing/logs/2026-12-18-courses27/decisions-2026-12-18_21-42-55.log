@@ -1,0 +1,21 @@
+21:42:56.001 | plugin | setup | version=0.1.0
+21:43:02.704 | plugin | start | Skeleton_Archer_Patrol origin=OURS uri=jar:file:///C:/Users/sonic/AppData/Roaming/Hytale/UserData/Mods/Warmind-0.1.0.jar!/Server/NPC/Roles/Undead/Skeleton/Skeleton/Skeleton_Archer_Patrol.json
+21:43:07.519 | group | call_for_help | 092eea97 -> [] target=EmperorOfMankind
+21:43:07.596 | group | call_for_help | d8777e6b -> [] target=EmperorOfMankind
+21:43:07.631 | group | call_for_help | df4649ad -> [] target=EmperorOfMankind
+21:44:09.840 | perceive | memory | d8777e6b -> EmperorOfMankind (still, 11.5 blocks)
+21:44:11.907 | perceive | memory | 092eea97 -> EmperorOfMankind (run, 13.6 blocks)
+21:44:57.026 | test | start | switchback mob=077c7c38 at 9,80,23
+21:44:57.041 | group | call_for_help | 077c7c38 -> [] target=EmperorOfMankind
+21:46:57.043 | test | fail | switchback: didn't make it within 120 s (mob at x3.9 y0.0 z6.5 in the course, on the ground)
+21:47:33.291 | test | start | fork mob=28557d40 at 25,80,23
+21:47:35.376 | group | call_for_help | 1a456396 -> [] target=EmperorOfMankind
+21:47:35.442 | group | call_for_help | 28557d40 -> [] target=EmperorOfMankind
+21:47:35.476 | group | call_for_help | e68c316a -> [] target=EmperorOfMankind
+21:47:39.943 | test | pass | fork: caught the player on the roof in 6.7 s, health 70/70
+21:47:55.422 | owner | mark | still inside eachother
+21:48:36.810 | group | call_for_help | e68c316a -> [] target=EmperorOfMankind
+21:48:45.246 | owner | mark | they seem to get stuck and then resume
+21:50:01.914 | owner | mark | theyre climbing up and then jumping off
+21:51:05.731 | owner | mark | still doing the shimmy
+21:51:08.129 | plugin | shutdown | 
