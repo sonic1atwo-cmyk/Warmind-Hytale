@@ -38,6 +38,12 @@ public class SwitchbackTest {
         j.judge(at(20,11.5,4,5.5)); check("crossed".equals(j.checkpoint()));
         j.judge(at(22,13.5,4,4.5));
         check(j.judge(at(23.1,13.5,4,4.5)).result()==Course.Result.PASS);
+        j=new Judge(c);
+        j.judge(at(1,1.5,0,4.5));
+        j.judge(at(2,5.5,4,1.5));
+        check(j.judge(at(3,12.1,4,5.03)).result()==Course.Result.PENDING);
+        check(j.judge(at(5,12.67,4,5.03)).result()==Course.Result.PENDING);
+        check(j.judge(at(6.1,12.67,4,5.03)).result()==Course.Result.PASS);
         var initial=path(false,new Cell(3,0,4));
         check(initial.steps().get(0).to().x()==2);
         check(initial.steps().stream().anyMatch(s->s.move()==Move.LADDER));

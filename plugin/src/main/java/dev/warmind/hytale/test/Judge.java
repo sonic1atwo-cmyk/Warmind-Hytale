@@ -52,6 +52,10 @@ public final class Judge {
             if(forkRoute==null) return Verdict.PENDING;
         }
         boolean in = s.grounded() && course.landing().contains(s.x(), s.y(), s.z());
+        // Switchback fighters can enter melee and stop just before the finish rectangle.
+        // All three checkpoints and the normal hold duration still apply.
+        if(progress!=null && s.grounded() && Math.abs(s.y()-course.landing().y())<=.2)
+            in |= Math.hypot(s.x()-course.player()[0],s.z()-course.player()[2])<=2.05;
         if (!in) {
             if (!Double.isNaN(since)) best = Math.max(best, s.t() - since);
             since = Double.NaN;
