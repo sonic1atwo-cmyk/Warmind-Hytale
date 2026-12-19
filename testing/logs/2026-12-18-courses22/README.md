@@ -1,0 +1,1 @@
+# 2026-12-18 courses22 - candidate/30 @ ccacf6c. fork PASS 6.2 s (JUMP to landing, mantle 0.83 s). fork-blocked PASS 7.2 s (RAMP to stairs). After the fork the mob followed the owner and mantled 3 more times (rise 3/4/4, all landed). No stalls, no owner marks. route_cost 13 searches, p50 310 us, p95 647 us, max 1417 us. The owner tried '/warmind test suite' (not built yet).
